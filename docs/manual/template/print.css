@@ -27,18 +27,25 @@
 @page {
   size: A4 portrait;
   margin: 18mm 14mm 18mm 14mm;
+  @top-left {
+    content: "Sistem Manajemen CV. ANDARA — Buku Panduan Resmi";
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 8pt;
+    font-weight: 500;
+    color: #64748B;
+  }
   @top-right {
-    content: "Sistem Manajemen CV. ANDARA";
+    content: "Pedoman Operasional & Tata Kelola Keuangan";
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 8pt;
     font-weight: 600;
-    color: #64748B;
+    color: var(--primary-navy);
   }
   @bottom-left {
-    content: "Dokumen Resmi Serah Terima (BAST) • Rahasia & Terbatas";
+    content: "Sistem Manajemen Operasional & Transaksi CV. ANDARA";
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 7.5pt;
-    color: #94A3B8;
+    color: #64748B;
   }
   @bottom-right {
     content: "Halaman " counter(page);
@@ -51,6 +58,7 @@
 
 @page :first {
   margin: 0;
+  @top-left { content: normal; }
   @top-right { content: normal; }
   @bottom-left { content: normal; }
   @bottom-right { content: normal; }
@@ -623,5 +631,81 @@ table.action-matrix-table th {
   background: #1E3A8A;
   border-color: #1E3A8A;
 }
+
+/* ==========================================================================
+   MINIBANK-STYLE LARGE STEP-BY-STEP SCENARIO FIGURES & BROWSER MOCKUPS
+   ========================================================================== */
+figure.scenario-figure {
+  margin: 10px 0 14px 0;
+  padding: 6px;
+  background: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 8px;
+  page-break-inside: avoid;
+  break-inside: avoid;
+  text-align: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+}
+
+figure.scenario-figure.full-width {
+  width: 100%;
+}
+
+figure.scenario-figure img {
+  max-width: 100%;
+  max-height: 480px;
+  height: auto;
+  border-radius: 5px;
+  border: 1px solid #CBD5E1;
+  display: block;
+  margin: 0 auto;
+}
+
+.browser-header-mockup {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 6px 8px;
+  border-bottom: 1px solid #E2E8F0;
+  margin-bottom: 6px;
+}
+
+.browser-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.browser-dot.red { background: #EF4444; }
+.browser-dot.yellow { background: #F59E0B; }
+.browser-dot.green { background: #10B981; }
+
+.browser-url-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 6.5pt;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 9999px;
+  padding: 1px 12px;
+  color: #64748B;
+  margin-left: 8px;
+  flex: 1;
+  text-align: left;
+}
+
+.scenario-badge {
+  display: inline-block;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  color: var(--primary-navy);
+  font-size: 7.5pt;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
 
 

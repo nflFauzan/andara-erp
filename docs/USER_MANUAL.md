@@ -1,55 +1,95 @@
-# BUKU PANDUAN PENGGUNA (USER MANUAL & HANDOVER GUIDE)
-## SISTEM MANAJEMEN OPERASIONAL & TRANSAKSI CV. ANDARA
-**Versi:** 1.0 Final — **Tahun Rilis:** 2026  
-**Dokumen Serah Terima Resmi (BAST):** Panduan Operasional Staf & Manajemen  
-**Alamat Sistem Produksi:** [https://cvandaraerp.web.id](https://cvandaraerp.web.id)  
-**Tanggal Dokumen:** ................................... 2026
+# BUKU PANDUAN PENGGUNAAN SISTEM CV. ANDARA
+## PEDOMAN OPERASIONAL LENGKAP BERDASARKAN PERAN (ROLE-BASED MANUAL)
+**Versi Aplikasi:** 1.0 Final — **Tahun Rilis:** 2026  
+**Dokumen Serah Terima Resmi (BAST):** Standar Operasional Prosedur (SOP) Staf & Manajemen  
+**Alamat Portal Produksi:** [https://cvandaraerp.web.id](https://cvandaraerp.web.id)  
+**Tanggal Pengesahan:** ................................... 2026
 
 ---
 
-# LEMBAR PENGESAHAN DOKUMEN
+# LEMBAR PENGESAHAN DOKUMEN & HAK CIPTA
 
-Buku Panduan Pengguna ini disusun sebagai bagian tak terpisahkan dari Berita Acara Serah Terima (BAST) pekerjaan pengembangan perangkat lunak **Sistem Manajemen Operasional & Transaksi CV. ANDARA**. Dokumen ini menjadi rujukan baku operasional (*Standard Operating Procedure / SOP*) bagi seluruh jajaran manajemen, staf operator keuangan, dan administrator lapangan.
+Buku Panduan Penggunaan (*User Manual & Handover Guide*) ini disusun sebagai bagian tak terpisahkan dari Berita Acara Serah Terima (BAST) pekerjaan pengembangan perangkat lunak **Sistem Manajemen Operasional & Transaksi CV. ANDARA**. Dokumen ini menjadi rujukan baku operasional (*Standard Operating Procedure / SOP*) bagi seluruh jajaran manajemen eksekutif, staf kasir/keuangan, dan administrator operasional lapangan.
 
-| Pihak Pengembang | Pihak Pemilik Sistem / Klien |
+| Pihak Pengembang Perangkat Lunak | Pihak Pemilik Sistem / Klien |
 | :--- | :--- |
-| **Tim Pengembang Perangkat Lunak** | **Manajemen CV. ANDARA** |
+| **Tim Pengembang Sistem CV. ANDARA** | **Manajemen CV. ANDARA** |
 | Tanda Tangan: ____________________ | Tanda Tangan: ____________________ |
 | Tanggal: ................................... 2026 | Tanggal: ................................... 2026 |
 
 ---
 
-# KARTU KREDENSIAL LOGIN RESMI (*DEFAULT ACCESS CARDS*)
+# KARTU KREDENSIAL PENGGUNA RESMI (*DEFAULT ACCESS CARDS*)
 
 Sistem CV. ANDARA dilengkapi dua akun bawaan resmi sesuai dengan pemisahan tugas (*separation of duties*). Simpan dan gunakan kredensial ini dengan bijak:
 
-| Peran (Role) | Nama Pengguna (*Username*) | Kata Sandi (*Password*) | Lingkup Wewenang & Batasan Akses |
+| Peran (Role) | Nama Pengguna (*Username*) | Kata Sandi (*Password*) | Lingkup Wewenang & Batasan Akses Sistem |
 | :--- | :--- | :--- | :--- |
 | **OPERATOR** | `operator` | `operator123` | **Hak Akses Penuh Finansial & Kasir:**<br>Berwenang mencatat penerimaan kas/bank, mengunggah bukti transfer, mengalokasikan pembayaran ke faktur, mencairkan atau memotong saldo deposit pelanggan, dan mengelola seluruh transaksi operasional. |
 | **ADMIN** | `admin` | `admin123` | **Hak Akses Operasional Lapangan (Non-Kasir):**<br>Berwenang mengelola data customer, membuat proyek kegiatan, katalog item pekerjaan, surat penawaran harga (SPH), dan menerbitkan faktur penjualan.<br>**Batasan Ketat:** Terkunci dalam mode *Read-Only* dari transaksi kas masuk, pencatatan pembayaran, dan pemotongan saldo deposit. |
 
 ---
 
-# DAFTAR ISI
+# DAFTAR ISI PANDUAN
 
-- [Peta Besar Alur Bisnis CV. ANDARA (Dari Proyek Menjadi Kas Lunas)](#peta-besar-alur-bisnis-cv-andara)
-- [Bab 1: Pendahuluan, Hak Akses & Autentikasi Pengguna](#bab-1-pendahuluan-hak-akses--autentikasi-pengguna)
-- [Bab 2: Navigasi Antarmuka & Dashboard Eksekutif](#bab-2-navigasi-antarmuka--dashboard-eksekutif)
-- [Bab 3: Manajemen Master Data Customer (Pelanggan)](#bab-3-manajemen-master-data-customer-pelanggan)
-- [Bab 4: Manajemen Kegiatan/Proyek & Katalog Item Pekerjaan](#bab-4-manajemen-kegiatanproyek--katalog-item-pekerjaan)
-- [Bab 5: Pembuatan & Pengelolaan Surat Penawaran Harga (SPH)](#bab-5-pembuatan--pengelolaan-surat-penawaran-harga-sph)
-- [Bab 6: Pembuatan Faktur Penjualan (Invoice) & Penagihan Bertahap](#bab-6-pembuatan-faktur-penjualan-invoice--penagihan-bertahap)
-- [Bab 7: Pencatatan Pembayaran Masuk & Alokasi Pelunasan Faktur](#bab-7-pencatatan-pembayaran-masuk--alokasi-pelunasan-faktur)
-- [Bab 8: Pengelolaan Deposit Pelanggan & Buku Kas (Ledger)](#bab-8-pengelolaan-deposit-pelanggan--buku-kas-ledger)
-- [Bab 9: Penerbitan & Cetak Kwitansi Resmi](#bab-9-penerbitan--cetak-kwitansi-resmi)
-- [Bab 10: Rekapitulasi Laporan Keuangan Eksekutif & Ekspor Excel](#bab-10-rekapitulasi-laporan-keuangan-eksekutif--ekspor-excel)
-- [Bab 11: Konfigurasi Format Penomoran Dokumen Otomatis](#bab-11-konfigurasi-format-penomoran-dokumen-otomatis)
-- [Bab 12: Panduan Pemecahan Masalah (Troubleshooting & FAQ)](#bab-12-panduan-pemecahan-masalah-troubleshooting--faq)
-- [Lampiran Khusus: Panduan Praktis 8 Studi Kasus Transaksi Riil Lapangan](#lampiran-khusus-panduan-praktis-8-studi-kasus-transaksi-riil-lapangan)
+- [BAB 1: PENGENALAN DAN ARSITEKTUR SISTEM CV. ANDARA](#bab-1-pengenalan-dan-arsitektur-sistem-cv-andara)
+  - 1.1 Sekilas Mengenai Sistem CV. ANDARA
+  - 1.2 Peta Besar Rantai Bisnis 9 Simpul & 4 Filosofi Transaksi
+  - 1.3 Prinsip Pengendalian Finansial & Pemisahan Wewenang (Separation of Duties)
+  - 1.4 Matriks Hak Akses & Pembagian Wewenang (RBAC Matrix)
+  - 1.5 Akun Standar Pengguna (Default Access Cards)
+  - 1.6 Alur Akses Awal: Login, Error Handling & Mode Tema (Dark/Light)
+- [BAB 2: PANDUAN OPERASIONAL PERAN ADMIN (OPERASIONAL PROYEK & PENAGIHAN)](#bab-2-panduan-operasional-peran-admin-operasional-proyek--penagihan)
+  - 2.1 Profil Peran & Navigasi Sidebar Admin
+  - 2.2 Dashboard Khusus Admin
+  - 2.3 Skenario 1: Pendaftaran Master Customer Baru (Client Profiling)
+  - 2.4 Skenario 2: Pencarian & Pemeliharaan Data Mitra (Customer Inquiry & Edit)
+  - 2.5 Skenario 3: Pembuatan Kegiatan/Proyek Lapangan Baru
+  - 2.6 Skenario 4: Inventarisasi Rincian Item Pekerjaan (Volume × Tarif)
+  - 2.7 Skenario 5: Pengelolaan Katalog Tarif Standar (Bahan Baku, Jasa, Alat)
+  - 2.8 Skenario 6: Pembuatan Dokumen Surat Penawaran Harga (SPH) dari Kegiatan
+  - 2.9 Skenario 7: Pengajuan SPH ke Pelanggan & Alur Persetujuan (Approval Flow)
+  - 2.10 Skenario 8: Penerbitan SPH Addendum (Pekerjaan Tambah/Kurang Lapangan)
+  - 2.11 Skenario 9: Penerbitan Faktur Penjualan Sekaligus (Pelunasan 100%)
+  - 2.12 Skenario 10: Penerbitan Faktur Termin Bertahap (DP 30%, Progres 50% Potong DP, Pelunasan 20%)
+  - 2.13 Skenario 11: Penerbitan Faktur Gabungan (Konsolidasi Multi-SPH dalam 1 Faktur)
+  - 2.14 Skenario 12: Penagihan Retensi Konstruksi (Masa Pemeliharaan 5%)
+  - 2.15 Skenario 13: Konfigurasi Pola Format Penomoran Dokumen Otomatis
+  - 2.16 Skenario 14: Pengawasan Status Sistem & Proteksi Akses Finansial
+- [BAB 3: PANDUAN OPERASIONAL PERAN OPERATOR (KASIR & FINANSIAL)](#bab-3-panduan-operasional-peran-operator-kasir--finansial)
+  - 3.1 Profil Peran & Navigasi Sidebar Operator
+  - 3.2 Dashboard Khusus Operator
+  - 3.3 Skenario 1: Pencatatan Pembayaran Masuk Kas/Bank & Upload Bukti Transfer
+  - 3.4 Skenario 2: Alokasi Pelunasan Faktur Tunggal
+  - 3.5 Skenario 3: Alokasi Multi-Faktur Sekaligus (1 Transfer Melunasi Banyak Faktur)
+  - 3.6 Skenario 4: Penanganan Pembayaran Lebih (Overpayment) & Otomasi Masuk Saldo Deposit
+  - 3.7 Skenario 5: Pembayaran Kombinasi (Split Funding: Kas Baru + Potong Saldo Deposit)
+  - 3.8 Skenario 6: Monitoring Buku Kas Deposit Pelanggan (Buku Besar Ledger)
+  - 3.9 Skenario 7: Pengembalian Sisa Dana Deposit Pelanggan (Deposit Refund)
+  - 3.10 Skenario 8: Penerbitan & Cetak Kwitansi Tanda Terima Resmi
+  - 3.11 Skenario 9: Rekapitulasi Laporan Keuangan Eksekutif & Ekspor Excel (.xlsx)
+- [BAB 4: PANDUAN MANAJEMEN & PIMPINAN (EXECUTIVE MONITORING & AUDIT)](#bab-4-panduan-manajemen--pimpinan-executive-monitoring--audit)
+  - 4.1 Pemantauan Kesehatan Finansial & Portofolio Proyek CV. ANDARA
+  - 4.2 Analisis Piutang Tertunggak (Aging Receivables) per Customer
+  - 4.3 Evaluasi Mutasi Kas Masuk & Saldo Titipan Deposit Mengendap
+  - 4.4 Pengawasan Integritas Data & Jejak Audit (Audit Trail Compliance)
+- [BAB 5: SKENARIO LENGKAP END-TO-END (CROSS-ROLE LIVING WORKFLOWS)](#bab-5-skenario-lengkap-end-to-end-cross-role-living-workflows)
+  - 5.1 Alur Hidup Proyek Standar: Dari Survei Lapangan Hingga Kas Lunas
+  - 5.2 Alur Proyek Konstruksi Bertahap (Termin DP 30%, Progres 50% Potong DP, Pelunasan 20%)
+  - 5.3 Alur Kelebihan Pembayaran & Investasi Ulang Deposit (Overpayment to Split Funding)
+- [BAB 6: PANDUAN PEMECAHAN MASALAH (TROUBLESHOOTING & FAQ)](#bab-6-panduan-pemecahan-masalah-troubleshooting--faq)
+  - 6.1 Matriks Penanganan Galat & Validasi Formulir
+  - 6.2 Prosedur Darurat Gangguan Jaringan / Server Offline
+  - 6.3 Kontak Bantuan Teknis & Garansi Pemeliharaan
 
 ---
 
-# PETA BESAR ALUR BISNIS CV. ANDARA
+# BAB 1: PENGENALAN DAN ARSITEKTUR SISTEM CV. ANDARA
+
+## 1.1 Sekilas Mengenai Sistem CV. ANDARA
+Sistem Manajemen Operasional & Transaksi CV. ANDARA adalah platform tata kelola terintegrasi berbasis web (*enterprise resource planning / ERP*) yang dibangun khusus untuk memodernisasi seluruh siklus bisnis di CV. ANDARA. Sistem ini menghubungkan pekerjaan survei fisik di lapangan, penyusunan estimasi rincian biaya, penerbitan surat penawaran harga resmi (SPH), penagihan faktur bertahap (termin uang muka & progres fisik), pencatatan penerimaan kas bank, pencairan deposit pelanggan (*split funding*), hingga otomatisasi pencetakan kwitansi sah dan pelaporan eksekutif.
+
+## 1.2 Peta Besar Rantai Bisnis 9 Simpul & 4 Filosofi Transaksi
 
 ```mermaid
 flowchart LR
@@ -64,494 +104,226 @@ flowchart LR
     F & G --> I["9. REKAP & DASHBOARD<br>(Laporan Eksekutif)"]
 ```
 
-### Filosofi Rantai Transaksi:
-1. **Mengapa Kegiatan dibuat sebelum SPH?** Tim lapangan melakukan survei fisik dan menginventarisasi kebutuhan material/jasa (Kegiatan & Item). Setelah angka riil terkumpul, barulah marketing/keuangan menerbitkan Surat Penawaran Harga (SPH) resmi kepada calon pelanggan.
-2. **Mengapa SPH harus Disetujui sebelum jadi Faktur?** Untuk menjamin keabsahan hukum penagihan. Faktur tidak boleh diterbitkan sebelum kesepakatan harga disetujui (*Approved*) oleh pelanggan.
-3. **Mengapa 1 SPH bisa dipecah menjadi beberapa Faktur?** Proyek bernilai besar di CV. ANDARA seringkali menggunakan skema pembayaran bertahap (Uang Muka / DP, Termin Progres Fisik, dan Pelunasan).
-4. **Mengapa kelebihan bayar masuk ke Deposit?** Sesuai standar tata kelola keuangan, uang berlebih transfer klien adalah titipan sah yang tercatat di buku kas CV. ANDARA. Saldo ini dapat digunakan untuk melunasi tagihan proyek berikutnya atau dikembalikan (*refund*).
+### Empat Filosofi Rantai Transaksi Sistem:
+1. **Mengapa Kegiatan dibuat sebelum SPH?** Tim teknis lapangan melakukan survei dan menginventarisasi kebutuhan material/jasa (Kegiatan & Item). Setelah angka riil terkumpul di database, barulah tim administrasi menerbitkan Surat Penawaran Harga (SPH) resmi kepada calon pelanggan tanpa risiko salah hitung manual.
+2. **Mengapa SPH harus Disetujui (Approved) sebelum diterbitkan Faktur?** Untuk menjamin kepastian hukum penagihan. Faktur tidak boleh diterbitkan secara sepihak sebelum kesepakatan harga dan spesifikasi disetujui resmi oleh klien.
+3. **Mengapa 1 SPH bisa dipecah menjadi beberapa Faktur?** Proyek bernilai besar di CV. ANDARA seringkali menggunakan skema pembayaran bertahap (Uang Muka / DP 30%, Termin Progres Fisik 50%, dan Pelunasan 20%). Sistem mendukung penagihan termin persentase dengan proteksi anti-double billing.
+4. **Mengapa kelebihan transfer otomatis masuk ke Deposit Customer?** Sesuai standar tata kelola keuangan (*good corporate governance*), uang lebih yang ditransfer klien adalah dana titipan sah yang tercatat di buku kas CV. ANDARA. Saldo ini siap dipotongkan untuk tagihan proyek berikutnya (*Split Funding*) atau dikembalikan (*refund*).
+
+## 1.3 Prinsip Pengendalian Finansial & Pemisahan Wewenang (Separation of Duties)
+Salah satu pilar integritas tertinggi pada sistem CV. ANDARA adalah **Pemisahan Wewenang Nyata (*Separation of Duties / Four-Eyes Principle*)**. Dalam tata kelola keuangan yang sehat, pihak yang membuat tagihan proyek (Admin) tidak boleh merangkap sebagai pihak yang menerima uang fisik atau memutasi kas masuk (Operator Kasir).
+
+> [!CAUTION]
+> **Aturan Keamanan Finansial (AGENTS.md Bagian 11):**  
+> Staf ber-role ADMIN memiliki wewenang penuh membuat proyek, SPH, dan faktur tagihan, namun **dilarang keras mencatat penerimaan kas, mengalokasikan pembayaran, atau memotong saldo deposit pelanggan**. Sistem backend Spring Boot memblokir upaya mutasi kas oleh Admin dengan status keamanan `403 Forbidden`.
+
+## 1.4 Matriks Hak Akses & Pembagian Wewenang (RBAC Matrix)
+
+| Menu Navigasi Sidebar | Role OPERATOR (Kasir) | Role ADMIN (Proyek) | Keterangan Kebijakan Sistem |
+| :--- | :---: | :---: | :--- |
+| **Dashboard Utama** | ✅ Akses Penuh | ✅ Akses Penuh | Tampilan KPI disesuaikan wewenang |
+| **Master Pelanggan (Customer)** | ✅ Akses Penuh | ✅ Akses Penuh | Kelola database profil mitra |
+| **Kegiatan & Item Pekerjaan** | ✅ Akses Penuh | ✅ Akses Penuh | Inventarisasi volume & tarif proyek |
+| **Katalog Tarif Master** | ✅ Akses Penuh | ✅ Akses Penuh | Standardisasi tarif bahan & jasa |
+| **Penawaran Harga (SPH)** | ✅ Akses Penuh | ✅ Akses Penuh | Buat, ajukan, dan setujui SPH |
+| **Faktur Penjualan (Invoice)** | ✅ Akses Penuh | ✅ Akses Penuh | Terbitkan faktur termin & pelunasan |
+| **Pembayaran Masuk (Kas/Bank)** | ✅ Akses Penuh | ❌ Terkunci (Read-Only) | Admin dilarang memutasi transaksi kas |
+| **Deposit Customer (Buku Kas)** | ✅ Akses Penuh | ❌ Terkunci (Read-Only) | Admin dilarang memotong saldo titipan |
+| **Kwitansi Resmi & Rekap** | ✅ Akses Penuh | ✅ Akses Penuh | Admin dapat melihat dan mencetak |
+| **Konfigurasi Format Nomor** | ✅ Akses Penuh | ✅ Akses Penuh | Atur pola penomoran surat resmi |
+
+## 1.5 Alur Akses Awal: Login, Error Handling & Mode Tema (Dark/Light)
+
+```
+[1. Buka cvandaraerp.web.id] ──> [2. Masukkan Username & Password] ──> [3. Klik Masuk] ──> [4. Tiba di Dashboard]
+```
+
+![Halaman Login Utama](manual/assets/screenshots/01_login_page.png)  
+*Gambar 1.1: Halaman Login Autentikasi Pengguna Sistem CV. ANDARA*
+
+![Validasi Error Login](manual/assets/screenshots/02_login_error_validation.png)  
+*Gambar 1.2: Peringatan Sistem jika Form Kosong atau Kredensial Tidak Sesuai*
+
+![Login Dark Mode](manual/assets/screenshots/31_login_dark_mode.png)  
+*Gambar 1.3: Tampilan Antarmuka Login dalam Mode Gelap (Dark Theme)*
 
 ---
 
-# Bab 1: Pendahuluan, Hak Akses & Autentikasi Pengguna
+# BAB 2: PANDUAN OPERASIONAL PERAN ADMIN (OPERASIONAL PROYEK & PENAGIHAN)
 
-### 1.1 Pita Alur Kerja 3 Detik (Autentikasi Pengguna)
-$$\text{[ 1. Buka cvandaraerp.web.id ]} \longrightarrow \text{[ 2. Masukkan Username & Password ]} \longrightarrow \text{[ 3. Klik Masuk ]} \longrightarrow \text{[ 4. Menuju Dashboard ]}$$
+## 2.1 Profil Peran & Navigasi Sidebar Admin
+Administrator Operasional bertanggung jawab atas pencatatan harian data mitra rekanan (*clients*), proyek pekerjaan lapangan, inventarisasi volume dan tarif item pekerjaan, penerbitan Surat Penawaran Harga (SPH), serta penerbitan Faktur Penjualan (Invoices) bertahap.
 
----
+![Dashboard Admin](manual/assets/screenshots/29_dashboard_admin.png)  
+*Gambar 2.1: Tampilan Dashboard Operasional Pengguna Role Admin*
 
-### 1.2 "Ini Untuk Apa & Kenapa Ada?"
-Layar Login adalah pintu gerbang keamanan sistem. Tujuannya adalah memastikan setiap staf yang masuk memiliki identitas yang jelas dan menjalankan transaksi sesuai batas wewenangnya (Operator Kasir vs Admin Lapangan).
+## 2.2 Skenario 1: Pendaftaran Master Customer Baru (Client Profiling)
+Setiap proyek baru wajib terikat pada satu mitra yang terdaftar di basis data Master Pelanggan.
 
----
+![Daftar Pelanggan](manual/assets/screenshots/05_customer_list.png)  
+*Gambar 2.2: Tabel Master Pelanggan Lengkap dengan Pencarian Instan dan Monitoring Saldo Deposit*
 
-### 1.3 Anatomi Layar Login & Tangkapan Layar Terfokus
-
-![Layar Login CV. ANDARA](manual/assets/screenshots/01_login_page.png)  
-*Gambar 1.1: Layar Autentikasi Utama CV. ANDARA*
-
-![Zoom Kartu Login](manual/assets/screenshots/zoom_01_login_credentials_card.png)  
-*Gambar 1.2: Pembesaran Fokus Kartu Kredensial & Tombol Masuk*
-
-**Urutan Interaksi Visual:**
-- **Pin ① (Nama Pengguna):** Masukkan username terdaftar (`operator` atau `admin`).
-- **Pin ② (Kata Sandi):** Masukkan password terdaftar (`operator123` atau `admin123`).
-- **Pin ③ (Ikon Mata):** Klik jika ingin memeriksa ketikan kata sandi agar tidak keliru.
-- **Pin ④ (Tombol Masuk):** Klik untuk memvalidasi sesi dan masuk ke sistem.
-
----
-
-### 1.4 Kamus Formulir Login: "Ini Diisi Apa?"
+![Modal Tambah Customer](manual/assets/screenshots/06_customer_create_modal.png)  
+*Gambar 2.3: Formulir Modal Pendaftaran Customer Baru*
 
 | Kolom Input | Status | Contoh Isian | Dampak / Aturan Pengisian |
 | :--- | :--- | :--- | :--- |
-| **Nama Pengguna** | Wajib | `operator` | Harus tepat, case-sensitive. Jangan gunakan spasi. |
-| **Kata Sandi** | Wajib | `operator123` | Minimal 6 karakter. Diacak aman dengan hash bcrypt di server. |
+| **Kode Pelanggan** | Wajib | `CUST-001` | Identitas unik sistem untuk relasi transaksi faktur. |
+| **Nama Customer** | Wajib | PT. Mahakarya Citra Sejahtera | Nama resmi instansi yang tercetak di KOP penawaran dan faktur. |
+| **Kontak PIC** | Wajib | Bambang Wijaya | Nama staf rekanan untuk konfirmasi penagihan dan surat jalan. |
+| **Telepon / WhatsApp** | Wajib | 021-5551234 / 08123456789 | Nomor aktif untuk pengiriman notifikasi invoice. |
+| **Alamat Kantor** | Wajib | Gedung Mahakarya Lt. 12, Jakarta | Alamat tujuan fisik pengiriman surat tagihan resmi. |
+| **Email Resmi** | Opsional | finance@mahakarya.co.id | Tujuan pengiriman softcopy invoice PDF digital. |
+
+## 2.3 Skenario 2: Pencarian & Pemeliharaan Data Mitra (Customer Inquiry & Edit)
+![Detail Profil Pelanggan](manual/assets/screenshots/07_customer_detail_profile.png)  
+*Gambar 2.4: Informasi Profil Pelanggan Lengkap, Riwayat Proyek, dan Saldo Deposit Mengendap*
+
+## 2.4 Skenario 3 & 4: Pembuatan Kegiatan & Inventarisasi Item Lapangan
+![Daftar Kegiatan Proyek](manual/assets/screenshots/08_kegiatan_list.png)  
+*Gambar 2.5: Daftar Kegiatan Proyek Lapangan yang Sedang Berjalan*
+
+![Detail Item Pekerjaan Kegiatan](manual/assets/screenshots/09_kegiatan_detail_items.png)  
+*Gambar 2.6: Tabel Rincian Item Pekerjaan, Volume, Satuan, dan Harga Satuan*
+
+$$\text{Subtotal Item} = \text{Volume Fisik} \times \text{Harga Satuan (Rp)}$$
+
+## 2.5 Skenario 5: Pengelolaan Database Katalog Tarif Master
+![Katalog Master Item dan Tarif](manual/assets/screenshots/10_item_catalog_list.png)  
+*Gambar 2.7: Database Master Katalog Bahan Material, Sewa Alat, dan Jasa Tenaga Kerja*
+
+## 2.6 Skenario 6 & 7: Pembuatan SPH & Alur Persetujuan (Approval Flow)
+![Daftar Dokumen SPH](manual/assets/screenshots/11_sph_list.png)  
+*Gambar 2.8: Direktori Dokumen SPH dengan Status (Draft, Diajukan, Disetujui, Addendum)*
+
+![Form Buat SPH](manual/assets/screenshots/12_sph_create_form.png)  
+*Gambar 2.9: Formulir Penarikan Item Kegiatan Menjadi Dokumen Penawaran Formal*
+
+![Detail SPH](manual/assets/screenshots/13_sph_detail_view.png)  
+*Gambar 2.10: Halaman Detail Dokumen SPH dengan Tombol Ajukan, Setujui, dan Cetak PDF*
+
+![Format Cetak SPH](manual/assets/screenshots/14_sph_print_preview.png)  
+*Gambar 2.11: Dokumen Cetak Resmi SPH KOP CV. ANDARA Lengkap dengan Kolom Tanda Tangan*
+
+## 2.7 Skenario 8 s/d 12: Penagihan Faktur Penjualan (Termin DP, Progres, & Retensi)
+![Daftar Faktur Penjualan](manual/assets/screenshots/15_invoice_list.png)  
+*Gambar 2.12: Daftar Faktur Penjualan dengan Tagihan, Terbayar, dan Sisa Piutang*
+
+![Form Pembuatan Faktur](manual/assets/screenshots/16_invoice_create_from_sph.png)  
+*Gambar 2.13: Form Pembuatan Faktur Mendukung Termin Persentase & Potongan DP Terdahulu*
+
+![Detail Faktur Penjualan](manual/assets/screenshots/17_invoice_detail_view.png)  
+*Gambar 2.14: Rincian Faktur Penjualan dengan Riwayat Alokasi Pembayaran Kas & Status Piutang*
+
+![Format Cetak Faktur](manual/assets/screenshots/18_invoice_print_preview.png)  
+*Gambar 2.15: Dokumen Cetak Invoice Resmi CV. ANDARA dengan Rekening Bank & QR Code*
+
+## 2.8 Skenario 13 & 14: Konfigurasi Penomoran & Proteksi Role Admin
+![Konfigurasi Penomoran Dokumen](manual/assets/screenshots/27_numbering_settings.png)  
+*Gambar 2.16: Formulir Konfigurasi Pola Format Penomoran Dokumen Otomatis*
+
+![Proteksi Akses Pembayaran Admin](manual/assets/screenshots/30_admin_restricted_payment.png)  
+*Gambar 2.17: Banner Peringatan Kepatuhan Regulasi Finansial saat Admin Membuka Modul Kas*
 
 ---
 
-### 1.5 Matriks Tombol: "Kalau Diklik Bakal Gimana?"
+# BAB 3: PANDUAN OPERASIONAL PERAN OPERATOR (KASIR & FINANSIAL)
 
-| Tombol Aksi | Prasyarat Klik | Efek di Layar (Visual) | Efek di Sistem / Database |
-| :--- | :--- | :--- | :--- |
-| **`Masuk ke Sistem`** | Username & Password terisi | Muncul indikator putar *loading*, lalu layar berpindah ke Dashboard Utama | Sesi login terenkripsi dibentuk di browser, token keamanan tersimpan |
-| **`Lihat Kata Sandi`** (Ikon Mata) | Password sudah diketik | Titik-titik sandi berubah menjadi teks terbaca | Tidak mengubah data apa pun di server |
-| **`Toggle Tema`** (Kanan Atas) | Kapan saja | Warna antarmuka berganti antara mode gelap (*dark*) dan terang (*light*) | Preferensi tema tersimpan di memori browser lokal |
-
----
-
-### 1.6 Tabel Troubleshooting Cepat: "Jika X Terjadi, Lakukan Y"
-
-| Masalah yang Sering Terjadi | Penyebab Masalah | Solusi Konkret yang Harus Dilakukan |
-| :--- | :--- | :--- |
-| Muncul pesan merah: *"Nama pengguna atau kata sandi salah"* | Huruf besar/kecil tidak sesuai atau ada salah ketik huruf. | Pastikan Caps Lock mati, ketik ulang `operator` dan `operator123` dengan teliti. |
-| Layar berputar lama / tidak merespons | Koneksi internet terputus atau server sedang restart. | Cek koneksi internet Anda, lalu refresh halaman browser dengan menekan tombol `F5`. |
-| Sesi tiba-tiba keluar sendiri ke halaman login | Anda tidak aktif dalam waktu lama (*session timeout*). | Masukkan kembali username dan password Anda untuk memperbarui sesi kerja yang aman. |
-
----
-
-# Bab 2: Navigasi Antarmuka & Dashboard Eksekutif
-
-### 2.1 Pita Alur Kerja 3 Detik (Monitoring Finansial)
-$$\text{[ 1. Buka Dashboard ]} \longrightarrow \text{[ 2. Cek Total Piutang ]} \longrightarrow \text{[ 3. Pantau Kas Masuk ]} \longrightarrow \text{[ 4. Evaluasi Omzet Bulanan ]}$$
-
----
-
-### 2.2 "Ini Untuk Apa & Kenapa Ada?"
-Dashboard adalah layar kontrol pimpinan dan staf keuangan untuk mengetahui kondisi kesehatan bisnis CV. ANDARA dalam sekali lirik, tanpa harus menghitung tumpukan kertas secara manual.
-
----
-
-### 2.3 Anatomi Antarmuka & Pembesaran Kartu KPI
+## 3.1 Profil Peran & Dashboard Khusus Operator
+Petugas Operator Keuangan (*Cashier & Finance*) memegang wewenang penuh atas penerimaan uang tunai dan transfer bank riil, pengunggahan bukti bayar, alokasi settlement ke faktur piutang, pengelolaan buku kas mutasi deposit pelanggan (*deposit ledger*), dan penerbitan bukti kwitansi tanda terima sah.
 
 ![Dashboard Utama Operator](manual/assets/screenshots/03_dashboard_operator.png)  
-*Gambar 2.1: Tampilan Dashboard Eksekutif Pengguna Role Operator*
+*Gambar 3.1: Tampilan Dashboard Eksekutif Pengguna Role Operator*
 
-![Zoom Kartu KPI Dashboard](manual/assets/screenshots/zoom_02_dashboard_kpi_cards.png)  
-*Gambar 2.2: Pembesaran Fokus 4 Kartu Indikator Finansial Utama*
+![Detail Kartu KPI Keuangan](manual/assets/screenshots/04_dashboard_metrics_detail.png)  
+*Gambar 3.2: Rincian Kartu Metrik KPI Finansial, Likuiditas Kas, dan Sisa Piutang*
 
-**Penjelasan 4 Kartu Indikator Utama:**
-- **Pin ① (Total Omzet Penjualan):** Total nilai proyek yang telah resmi ditagihkan melalui Faktur.
-- **Pin ② (Total Kas/Bank Diterima):** Total rupiah riil yang sudah berhasil ditarik dan masuk ke kas perusahaan.
-- **Pin ③ (Total Sisa Piutang / Outstanding):** Sisa tagihan yang masih berada di tangan klien dan wajib ditagih.
-- **Pin ④ (Saldo Deposit Pelanggan):** Total dana titipan / kelebihan bayar milik klien yang mengendap di kas CV. ANDARA.
-
----
-
-### 2.4 Matriks Perbandingan Menu: Operator vs Admin
-
-| Menu di Sidebar Navigasi | Akun OPERATOR | Akun ADMIN | Keterangan Aturan Sistem |
-| :--- | :---: | :---: | :--- |
-| **Data Pelanggan & Katalog** | Akses Penuh | Akses Penuh | Bebas kelola mitra dan daftar tarif |
-| **Kegiatan & Item Pekerjaan** | Akses Penuh | Akses Penuh | Bebas input rencana kerja fisik |
-| **Penawaran Harga (SPH)** | Akses Penuh | Akses Penuh | Buat penawaran dan cetak dokumen |
-| **Faktur Penjualan (Invoice)** | Akses Penuh | Akses Penuh | Terbitkan faktur termin dan penagihan |
-| **Pembayaran Masuk** | **Akses Penuh** | **Terkunci (Read-Only)** | **Admin dilarang memutasi transaksi kas** |
-| **Deposit Customer** | **Akses Penuh** | **Terkunci (Read-Only)** | **Admin dilarang memotong saldo deposit** |
-| **Kwitansi Resmi & Rekap** | Akses Penuh | Akses Penuh | Admin dapat melihat dan mencetak laporan |
-
----
-
-# Bab 3: Manajemen Master Data Customer (Pelanggan)
-
-### 3.1 Pita Alur Kerja 3 Detik (Customer Baru)
-$$\text{[ 1. Menu Pelanggan ]} \longrightarrow \text{[ 2. Klik + Tambah ]} \longrightarrow \text{[ 3. Isi Identitas & PIC ]} \longrightarrow \text{[ 4. Simpan Data ]}$$
-
----
-
-### 3.2 "Ini Untuk Apa & Kenapa Ada?"
-Modul Customer menyimpan identitas legal seluruh mitra kerja, korporasi swasta, dan instansi pemerintah. Setiap dokumen SPH, Faktur, dan Kwitansi mengambil data dari modul ini sehingga alamat dan nama kontak tercetak otomatis dan konsisten.
-
----
-
-### 3.3 Formulir Pendaftaran Customer Baru & Pembesaran Layar
-
-![Daftar Pelanggan](manual/assets/screenshots/05_customer_list.png)  
-*Gambar 3.1: Tabel Master Pelanggan Lengkap dengan Pemantauan Saldo Deposit*
-
-![Zoom Modal Tambah Customer](manual/assets/screenshots/zoom_03_customer_modal_inputs.png)  
-*Gambar 3.2: Pembesaran Formulir Modal Tambah Customer Baru*
-
-**Urutan Pengisian Formulir (Pin Merah):**
-- **Pin ① (Nama Perusahaan/Instansi):** Masukkan nama resmi badan usaha (contoh: *PT. Mahakarya Citra Sejahtera*).
-- **Pin ② (Kontak PIC & Telepon):** Masukkan nama penanggung jawab lapangan dan nomor WhatsApp aktif.
-- **Pin ③ (Alamat Lengkap):** Masukkan alamat kantor yang akan tercetak di lembar faktur.
-- **Pin ④ (Nomor NPWP):** Masukkan NPWP untuk keperluan penerbitan bukti potong pajak.
-- **Pin ⑤ (Tombol Simpan Customer):** Klik untuk menyimpan data mitra ke database.
-
----
-
-### 3.4 Kamus Formulir Customer: "Ini Diisi Apa?"
-
-| Kolom Input | Status | Contoh Isian | Dampak / Konsekuensi Pengisian |
-| :--- | :--- | :--- | :--- |
-| **Nama Customer** | Wajib | PT. Mahakarya Citra Sejahtera | Nama ini tercetak di KOP penawaran dan lembar faktur resmi. |
-| **Nama Kontak PIC** | Wajib | Bambang Wijaya | Nama staf rekanan untuk konfirmasi penagihan dan surat jalan. |
-| **Nomor Telepon / WA** | Wajib | 021-5551234 / 08123456789 | Nomor kontak darurat untuk notifikasi jatuh tempo invoice. |
-| **Alamat Kantor** | Wajib | Gedung Mahakarya Lt. 12, Jakarta | Alamat tujuan fisik pengiriman surat tagihan. |
-| **Nomor NPWP** | Opsional | 01.234.567.8-012.000 | Jika diisi, mempermudah rekonsiliasi faktur pajak. |
-
----
-
-### 3.5 Tabel Troubleshooting Cepat: Modul Pelanggan
-
-| Masalah yang Sering Terjadi | Penyebab Masalah | Solusi Konkret yang Harus Dilakukan |
-| :--- | :--- | :--- |
-| Tombol *"Simpan Customer"* tidak bisa diklik | Kolom wajib (Nama, PIC, atau Telepon) masih kosong. | Periksa kolom bertanda bintang merah (*), pastikan seluruhnya sudah terisi. |
-| Nama customer tidak muncul saat membuat SPH | Customer berstatus non-aktif (*inactive*). | Buka menu Data Pelanggan, ubah filter status menjadi "Semua", lalu aktifkan kembali tombol toggle status customer tersebut. |
-
----
-
-# Bab 4: Manajemen Kegiatan/Proyek & Katalog Item Pekerjaan
-
-### 4.1 Pita Alur Kerja 3 Detik (Kegiatan & Rincian Item)
-$$\text{[ 1. Buat Kegiatan ]} \longrightarrow \text{[ 2. Tambah Rincian Item ]} \longrightarrow \text{[ 3. Isi Volume & Satuan ]} \longrightarrow \text{[ 4. Subtotal Otomatis Terhitung ]}$$
-
----
-
-### 4.2 "Ini Untuk Apa & Kenapa Ada?"
-Kegiatan adalah wadah inventarisasi fisik pekerjaan proyek. Di sini tim teknis memasukkan ukuran volume fisik di lapangan (misal: panjang partisi, luas pengecatan, titik instalasi) dan harga satuan.
-
----
-
-### 4.3 Anatomi Layar Kegiatan & Pembesaran Kalkulasi Volume
-
-![Daftar Kegiatan Proyek](manual/assets/screenshots/08_kegiatan_list.png)  
-*Gambar 4.1: Daftar Seluruh Kegiatan Proyek yang Sedang Berjalan*
-
-![Zoom Rincian Volume dan Subtotal](manual/assets/screenshots/zoom_04_kegiatan_volume_calc.png)  
-*Gambar 4.2: Pembesaran Tabel Item Pekerjaan dan Perhitungan Subtotal Otomatis*
-
-$$\text{Subtotal Item} = \text{Volume} \times \text{Harga Satuan}$$
-
----
-
-### 4.4 Matriks Tombol: "Kalau Diklik Bakal Gimana?"
-
-| Tombol Aksi | Prasyarat Klik | Efek di Layar (Visual) | Efek di Database & Modul Lain |
-| :--- | :--- | :--- | :--- |
-| **`+ Tambah Item Pekerjaan`** | Masuk ke detail kegiatan | Muncul modal baris item baru | Menyiapkan slot item di database |
-| **`Pilih dari Katalog`** | Modal item terbuka | Muncul daftar bahan & tarif standar CV. ANDARA | Mengisi nama item, satuan, dan standar harga secara otomatis |
-| **`Simpan Item`** | Volume & harga terisi $> 0$ | Baris item masuk ke tabel, subtotal langsung terhitung | Mengunci kalkulasi di database backend |
-
----
-
-# Bab 5: Pembuatan & Pengelolaan Surat Penawaran Harga (SPH)
-
-### 5.1 Pita Alur Kerja 3 Detik (Siklus Dokumen SPH)
-$$\text{[ 1. Buat SPH Baru ]} \longrightarrow \text{[ 2. Centang Item Pekerjaan ]} \longrightarrow \text{[ 3. Simpan Draft ]} \longrightarrow \text{[ 4. Ajukan ke Klien ]} \longrightarrow \text{[ 5. Disetujui (Approved) ]}$$
-
----
-
-### 5.2 "Ini Untuk Apa & Kenapa Ada?"
-SPH adalah dokumen penawaran harga resmi berkop CV. ANDARA yang diajukan kepada calon pelanggan. Penawaran ini ditarik langsung dari Kegiatan agar data rincian pekerjaan tidak perlu diketik ulang dua kali (*efisiensi kerja dan pencegahan salah ketik*).
-
----
-
-### 5.3 Formulir Pembuatan SPH & Pembesaran Opsi Item
-
-![Daftar Dokumen SPH](manual/assets/screenshots/11_sph_list.png)  
-*Gambar 5.1: Daftar Dokumen SPH dengan Status (Draft, Disetujui, Addendum)*
-
-![Zoom Pemilihan Item SPH](manual/assets/screenshots/zoom_05_sph_item_selection.png)  
-*Gambar 5.2: Pembesaran Form Pemilihan Item Pekerjaan dan Penentuan Diskon*
-
-![Zoom Tombol Aksi SPH](manual/assets/screenshots/zoom_06_sph_status_actions.png)  
-*Gambar 5.3: Pembesaran Bilah Tombol Aksi: Ajukan, Setujui, dan Cetak PDF*
-
----
-
-### 5.4 Matriks Tombol SPH: "Kalau Diklik Bakal Gimana?"
-
-| Tombol Aksi | Prasyarat Klik | Efek Langsung di Layar | Efek di Database & Status Sistem |
-| :--- | :--- | :--- | :--- |
-| **`Simpan Draft`** | Customer & Kegiatan dipilih | Halaman kembali ke daftar SPH dengan badge abu-abu `DRAFT` | Dokumen tersimpan sebagai draft; belum bisa ditagihkan ke Faktur |
-| **`Ajukan Penawaran`** | SPH berstatus `DRAFT` | Badge status berubah menjadi kuning `DIAJUKAN (SENT)` | Data penawaran terkunci; tercatat tanggal pengajuan resmi |
-| **`Setujui SPH (Approve)`**| Klien menyepakati penawaran | Badge berubah menjadi hijau `DISETUJUI`, tombol "Buat Faktur" muncul | Status menjadi `APPROVED`. Item pekerjaan resmi berstatus *Billable* |
-| **`Cetak SPH (PDF)`** | Dokumen SPH tersimpan | Membuka lembar cetak A4 bersih KOP CV. ANDARA | Siap dicetak fisik atau disimpan PDF untuk dikirim via WA/Email |
-
----
-
-### 5.5 Tabel Troubleshooting Cepat: Modul SPH
-
-| Masalah yang Sering Terjadi | Penyebab Masalah | Solusi Konkret yang Harus Dilakukan |
-| :--- | :--- | :--- |
-| Kenapa tombol *"Buat Faktur"* tidak muncul di SPH? | Status penawaran masih `DRAFT` atau `DIAJUKAN`. | Klik tombol hijau **"Setujui SPH"** terlebih dahulu agar status berubah menjadi `APPROVED`. |
-| Klien minta perubahan volume setelah SPH disetujui | SPH yang disetujui tidak boleh diedit sembarangan demi histori audit. | Terbitkan **SPH Addendum** melalui tombol "Tambah Addendum" untuk memuat pekerjaan tambah/kurang. |
-
----
-
-# Bab 6: Pembuatan Faktur Penjualan (Invoice) & Penagihan Bertahap
-
-### 6.1 Pita Alur Kerja 3 Detik (Penagihan Faktur)
-$$\text{[ 1. Buat Faktur ]} \longrightarrow \text{[ 2. Pilih Mode Penagihan (Termin / Volume) ]} \longrightarrow \text{[ 3. Centang Potong DP (Jika Termin 2) ]} \longrightarrow \text{[ 4. Terbitkan Faktur ]}$$
-
----
-
-### 6.2 "Ini Untuk Apa & Kenapa Ada?"
-Faktur Penjualan adalah surat tagihan pembayaran berkekuatan hukum. Faktur diterbitkan dari SPH yang telah disetujui, mendukung penagihan termin (uang muka DP, termin progres, dan pelunasan) serta retensi proyek konstruksi 5%.
-
----
-
-### 6.3 Formulir Faktur & Pembesaran Opsi Termin DP
-
-![Daftar Faktur Penjualan](manual/assets/screenshots/15_invoice_list.png)  
-*Gambar 6.1: Daftar Faktur Penjualan dengan Tagihan, Terbayar, dan Sisa Piutang*
-
-![Zoom Toggle Termin dan Potong DP](manual/assets/screenshots/zoom_07_invoice_termin_toggle.png)  
-*Gambar 6.2: Pembesaran Opsi Mode Penagihan Termin dan Centang Potong DP Terdahulu*
-
-> [!WARNING]
-> **Aturan Emas Anti-Penagihan Ganda (Anti-Double Billing):**
-> Saat menagih Termin 2 (Progres 50%), wajib mencentang opsi **"Potong DP Terdahulu"**. Sistem akan otomatis memuat faktur DP yang sudah terbit sebelumnya dan menambahkan baris pemotongan (*deduction*), sehingga uang muka tidak pernah tertagih ganda kepada klien.
-
----
-
-### 6.4 Matriks Tombol Faktur: "Kalau Diklik Bakal Gimana?"
-
-| Tombol Aksi | Prasyarat Klik | Efek Langsung di Layar | Efek di Database & Modul Kas |
-| :--- | :--- | :--- | :--- |
-| **`Centang Potong DP`** | Mode termin persentase | Muncul dropdown Faktur DP terdahulu dan menambahkan baris minus | Tagihan bruto dipotong nilai DP, nilai tagihan neto otomatis disesuaikan |
-| **`Simpan & Terbitkan`** | Data termin/item valid | Faktur resmi terbit dengan nomor unik (misal: `INV-AND/2026/10/0003`) | Tercatat di laporan piutang (*outstanding*), status awal: `BELUM BAYAR` |
-| **`Cetak Invoice (PDF)`**| Faktur sudah terbit | Membuka lembar tagihan resmi dengan rekening bank & QR Code | Siap dikirimkan ke bagian finance klien untuk diproses pembayarannya |
-
----
-
-### 6.5 Tabel Troubleshooting Cepat: Modul Faktur
-
-| Masalah yang Sering Terjadi | Penyebab Masalah | Solusi Konkret yang Harus Dilakukan |
-| :--- | :--- | :--- |
-| Nilai tagihan termin kedua terlalu besar / DP tidak terpotong | Staf lupa mencentang opsi "Potong DP Terdahulu". | Buka edit faktur, centang opsi "Potong DP Terdahulu", lalu pilih nomor faktur DP terdahulunya. |
-| Status faktur tetap *"Belum Bayar"* padahal klien sudah transfer | Uang masuk belum dicatat dan dialokasikan di menu Pembayaran Masuk. | Buka menu **Pembayaran Masuk**, catat transfer bank tersebut, lalu alokasikan dana ke faktur ini. |
-
----
-
-# Bab 7: Pencatatan Pembayaran Masuk & Alokasi Pelunasan Faktur
-
-### 7.1 Pita Alur Kerja 3 Detik (Kas Masuk & Alokasi)
-$$\text{[ 1. Catat Pembayaran ]} \longrightarrow \text{[ 2. Masukkan Nominal Bank ]} \longrightarrow \text{[ 3. Alokasikan ke Faktur ]} \longrightarrow \text{[ 4. Konfirmasi (Kwitansi Terbit Otomatis) ]}$$
-
----
-
-### 7.2 "Ini Untuk Apa & Kenapa Ada?"
-Menu Pembayaran adalah tempat mencatat uang fisik atau transfer bank riil yang masuk ke rekening CV. ANDARA. Setiap uang masuk langsung dialokasikan untuk melunasi tagihan faktur.
-- **Wewenang Eksklusif: Hanya dapat dijalankan oleh Role OPERATOR.**
-
----
-
-### 7.3 Formulir Pembayaran & Pembesaran Alokasi Multi-Faktur
-
+## 3.2 Skenario 1 & 2: Pencatatan Kas Masuk & Alokasi Faktur Tunggal
 ![Daftar Pembayaran Masuk](manual/assets/screenshots/19_payment_list.png)  
-*Gambar 7.1: Riwayat Transaksi Kas dan Transfer Bank yang Terkonfirmasi*
+*Gambar 3.3: Riwayat Transaksi Kas dan Transfer Bank yang Terkonfirmasi*
 
-![Zoom Alokasi Pembayaran dan Excess](manual/assets/screenshots/zoom_08_payment_allocation_excess.png)  
-*Gambar 7.2: Pembesaran Tabel Alokasi Settlement Multi-Faktur dan Kotak Kelebihan Bayar Masuk Deposit*
+![Form Catat Pembayaran](manual/assets/screenshots/20_payment_create_form.png)  
+*Gambar 3.4: Formulir Catat Pembayaran dengan Upload Bukti Transfer dan Pilihan Sumber Dana*
 
-> [!IMPORTANT]
-> **Aturan Invarian Finansial Sistem:**
-> $$\sum \text{Alokasi Pembayaran ke Faktur} \le \text{Nominal Pembayaran Diterima}$$
-> Sistem secara otomatis mencegah over-alokasi (*alokasi melebihi uang yang diterima*). Jika pelanggan mentransfer lebih dari total tagihan faktur, kelebihan uang tersebut **otomatis masuk ke Saldo Deposit Customer**.
+## 3.3 Skenario 3 & 4: Alokasi Multi-Faktur & Kelebihan Bayar Masuk Deposit
+![Alokasi Pembayaran dan Excess Deposit](manual/assets/screenshots/21_payment_allocation_excess.png)  
+*Gambar 3.5: Alokasi Pelunasan Multi-Faktur dan Otomasi Kelebihan Bayar Masuk Saldo Deposit*
 
----
+![Detail Pembayaran Masuk](manual/assets/screenshots/22_payment_detail_view.png)  
+*Gambar 3.6: Rincian Pembayaran Masuk Terkonfirmasi dengan Bukti Transfer dan Daftar Faktur Terpotong*
 
-### 7.4 Matriks Tombol Pembayaran: "Kalau Diklik Bakal Gimana?"
+$$\sum \text{Alokasi Pembayaran ke Faktur} \le \text{Nominal Pembayaran Diterima}$$
 
-| Tombol Aksi | Prasyarat Klik | Efek Langsung di Layar | Efek di Database & Keuangan |
-| :--- | :--- | :--- | :--- |
-| **`Sumber Dana: Kas/Bank`**| Login Operator | Form transfer bank & unggah bukti aktif | Dana dicatat sebagai uang baru masuk kas |
-| **`Sumber Dana: Potong Deposit`**| Klien punya saldo deposit $> 0$ | Form pemakaian deposit aktif, saldo terpotong | Tidak ada uang tunai baru; saldo deposit klien terdebit via `DEPOSIT_USED` |
-| **`Konfirmasi Pembayaran`**| Nominal & alokasi valid | Notifikasi hijau sukses, dokumen Kwitansi terbit otomatis | Faktur berubah jadi `LUNAS`, sisa dana masuk deposit (`DEPOSIT_IN`), kas bertambah |
-
----
-
-### 7.5 Tabel Troubleshooting Cepat: Modul Pembayaran
-
-| Masalah yang Sering Terjadi | Penyebab Masalah | Solusi Konkret yang Harus Dilakukan |
-| :--- | :--- | :--- |
-| Tombol *"Simpan Pembayaran"* terkunci / abu-abu | Anda sedang login menggunakan akun ber-role `admin`. | Logout dari sistem, lalu login menggunakan akun `operator` (password: `operator123`). |
-| Klien transfer Rp 40 juta untuk tagihan Rp 38,5 juta, ke mana sisa Rp 1,5 jutanya? | Sistem mendeteksi overpayment dan memindahkannya ke saldo titipan klien. | Buka menu **Deposit Customer**, saldo Rp 1,5 juta otomatis tercatat aman di akun klien tersebut. |
-
----
-
-# Bab 8: Pengelolaan Deposit Pelanggan & Buku Kas (Ledger)
-
-### 8.1 Pita Alur Kerja 3 Detik (Mutasi Buku Kas Deposit)
-$$\text{[ 1. Buka Deposit Customer ]} \longrightarrow \text{[ 2. Cek Saldo Aktif ]} \longrightarrow \text{[ 3. Lihat Histori Mutasi ]} \longrightarrow \text{[ 4. Gunakan untuk Faktur Baru ]}$$
-
----
-
-### 8.2 "Ini Untuk Apa & Kenapa Ada?"
-Buku Kas Deposit mencatat dana titipan pelanggan secara transparan. Saldo deposit adalah kewajiban perusahaan yang siap dipakai untuk memotong tagihan proyek di masa depan atau di-refund bila proyek telah selesai.
+## 3.4 Skenario 5, 6, & 7: Split Funding, Buku Kas Deposit, & Refund
+![Buku Kas Mutasi Deposit](manual/assets/screenshots/23_deposit_ledger_list.png)  
+*Gambar 3.7: Buku Kas Mutasi Saldo Deposit Customer (DEPOSIT_IN, DEPOSIT_USED, DEPOSIT_REFUND)*
 
 $$\text{Saldo Deposit} = \sum \text{DEPOSIT\_IN} - \sum \text{DEPOSIT\_USED} - \sum \text{DEPOSIT\_REFUND}$$
 
----
+## 3.5 Skenario 8: Penerbitan & Cetak Kwitansi Tanda Terima Resmi
+![Daftar Kwitansi Resmi](manual/assets/screenshots/24_receipt_list.png)  
+*Gambar 3.8: Daftar Seluruh Dokumen Kwitansi Tanda Terima Resmi CV. ANDARA*
 
-### 8.3 Anatomi Layar Deposit & Pembesaran Mutasi Buku Kas
+![Format Cetak Kwitansi Resmi](manual/assets/screenshots/25_receipt_detail_print.png)  
+*Gambar 3.9: Lembar Kwitansi Resmi CV. ANDARA dengan Terbilang Rupiah Otomatis & Kolom Bea Meterai*
 
-![Zoom Buku Kas Deposit](manual/assets/screenshots/zoom_09_deposit_ledger_types.png)  
-*Gambar 8.1: Pembesaran Riwayat Mutasi Buku Kas Deposit (DEPOSIT_IN, DEPOSIT_USED, DEPOSIT_REFUND)*
+## 3.6 Skenario 9: Rekapitulasi Laporan Keuangan Eksekutif & Ekspor Excel
+![Rekapitulasi Keuangan dan Filter](manual/assets/screenshots/26_rekap_dashboard_filter.png)  
+*Gambar 3.10: Layar Rekap Keuangan dengan Filter Tanggal & Tombol Ekspor Spreadsheet (.xlsx)*
 
-**3 Jenis Mutasi Buku Kas:**
-1. **`DEPOSIT_IN`:** Uang masuk dari kelebihan pembayaran faktur atau setoran awal klien.
-2. **`DEPOSIT_USED`:** Pemakaian saldo deposit untuk memotong tagihan faktur baru (*Split Funding*).
-3. **`DEPOSIT_REFUND`:** Pengembalian dana sisa deposit kepada rekening pelanggan.
-
----
-
-### 8.4 Cara Membayar Faktur dengan Saldo Deposit (*Split Funding*)
-1. Buka menu **Pembayaran Masuk** $\rightarrow$ Klik **"+ Catat Pembayaran"**.
-2. Pilih Customer yang memiliki deposit.
-3. Klik tombol **"Potong Deposit"** (atau kombinasi transfer kas baru + potong deposit).
-4. Masukkan nominal pemakaian deposit $\rightarrow$ Alokasikan ke faktur baru tersebut $\rightarrow$ Simpan.
-5. Faktur otomatis **LUNAS**, dan saldo deposit terpotong tercatat di buku kas dengan bukti `DEPOSIT_USED`.
+![Rekap Filtered View](manual/assets/screenshots/32_rekap_filtered_view.png)  
+*Gambar 3.11: Agregasi Laporan Keuangan dengan Filter Customer dan Rentang Tanggal Terpilih*
 
 ---
 
-# Bab 9: Penerbitan & Cetak Kwitansi Resmi
+# BAB 4: PANDUAN MANAJEMEN & PIMPINAN (EXECUTIVE MONITORING & AUDIT)
 
-### 9.1 Pita Alur Kerja 3 Detik (Penerbitan Kwitansi)
-$$\text{[ 1. Pembayaran Tervalidasi ]} \longrightarrow \text{[ 2. Kwitansi Terbit Otomatis ]} \longrightarrow \text{[ 3. Terbilang Rupiah Otomatis ]} \longrightarrow \text{[ 4. Cetak Lembar Sah ]}$$
+## 4.1 Pemantauan Portofolio Finansial & Piutang Tertunggak (Aging Receivables)
+![Customer Statement View](manual/assets/screenshots/33_customer_statement_view.png)  
+*Gambar 4.1: Lembar Laporan Rekening Koran Piutang dan Saldo Deposit per Mitra Pelanggan*
 
----
-
-### 9.2 "Ini Untuk Apa & Kenapa Ada?"
-Kwitansi adalah bukti tanda terima pembayaran resmi yang sah di mata hukum dan perpajakan, yang diserahkan CV. ANDARA kepada pihak pembayar.
-
----
-
-### 9.3 Format Cetak Kwitansi Resmi & Pembesaran Terbilang
-
-![Zoom Cetak Kwitansi](manual/assets/screenshots/zoom_10_receipt_terbilang_box.png)  
-*Gambar 9.1: Pembesaran Lembar Kwitansi dengan Nominal Terbilang Rupiah Otomatis & Kolom Tanda Tangan*
-
-**Kelengkapan Lembar Kwitansi:**
-- Nomor unik bukti tanda terima (misal: `REC-AND/2026/10/0001`).
-- Nama pembayar (*Telah terima dari*).
-- Jumlah uang angka dan kalimat terbilang bahasa Indonesia otomatis.
-- Rincian pelunasan faktur proyek yang bersangkutan.
-- Kolom tanda tangan penerima kas, stempel digital, dan ruang bea meterai.
+## 4.2 Pengawasan Integritas Data & Jejak Audit (Audit Trail Compliance)
+![Status Server dan Database](manual/assets/screenshots/28_system_status.png)  
+*Gambar 4.2: Halaman Status Kesehatan Server REST API, Database PostgreSQL, dan Storage R2*
 
 ---
 
-# Bab 10: Rekapitulasi Laporan Keuangan Eksekutif & Ekspor Excel
+# BAB 5: SKENARIO LENGKAP END-TO-END (CROSS-ROLE LIVING WORKFLOWS)
 
-### 10.1 Pita Alur Kerja 3 Detik (Laporan & Ekspor Excel)
-$$\text{[ 1. Buka Rekap Keuangan ]} \longrightarrow \text{[ 2. Tentukan Rentang Tanggal ]} \longrightarrow \text{[ 3. Evaluasi Metrik ]} \longrightarrow \text{[ 4. Klik Ekspor Excel (.xlsx) ]}$$
+### 5.1 Alur Hidup Proyek Standar: Dari Survei Lapangan Hingga Kas Lunas
+1. **Tim Lapangan & Admin:** Melakukan survei fisik di lokasi klien, membuat data **Customer** baru, lalu membuat data **Kegiatan** dan memasukkan rincian item (volume &times; harga satuan).
+2. **Admin:** Menarik item kegiatan ke dalam dokumen **SPH** &rarr; Mengklik *"Ajukan Penawaran"* untuk dikirimkan ke calon pelanggan.
+3. **Klien / Pihak Mitra:** Menyetujui harga dan menandatangani surat pesanan.
+4. **Admin:** Mengubah status SPH menjadi *"Disetujui (Approved)"* &rarr; Menerbitkan **Faktur Penjualan** resmi berkop CV. ANDARA dan mengirimkannya ke finance klien.
+5. **Klien:** Mentransfer pembayaran ke rekening bank CV. ANDARA.
+6. **Operator Kasir:** Membuka menu **Pembayaran Masuk** &rarr; Mencatat transfer bank, mengunggah bukti transfer, dan mengalokasikan dana ke faktur tersebut.
+7. **Sistem:** Otomatis menerbitkan dokumen **Kwitansi Sah** ber-terbilang rupiah otomatis, mengubah status faktur menjadi **LUNAS**, dan memperbarui metrik kas pada **Dashboard Eksekutif**.
 
----
+### 5.2 Alur Proyek Konstruksi Bertahap (Termin DP 30%, Progres 50% Potong DP, Pelunasan 20%)
+1. **Admin:** Menerbitkan Faktur 1 (mode `TERMIN_PERCENTAGE` 30%) untuk uang muka.
+2. **Operator:** Menerima transfer DP 30%, mengalokasikan ke Faktur 1 (Status: LUNAS), kwitansi DP terbit.
+3. **Admin:** Saat progres fisik mencapai 50%, terbitkan Faktur 2 (50%) dan **centang Potong DP Terdahulu**. Sistem otomatis memotong uang muka proporsional agar tidak tertagih ganda.
+4. **Operator:** Menerima transfer termin kedua, mengalokasikan dana ke Faktur 2 (Status: LUNAS).
+5. **Admin:** Menerbitkan Faktur 3 untuk pelunasan 20% sisa pekerjaan fisik.
+6. **Operator:** Melunasi Faktur 3. Seluruh proyek selesai tuntas tanpa selisih pembukuan.
 
-### 10.2 "Ini Untuk Apa & Kenapa Ada?"
-Laporan Rekapitulasi mengagregasi seluruh transaksi penjualan, kas masuk, piutang tertunggak (*aging receivables*), dan saldo deposit mengendap dalam rentang tanggal yang fleksibel untuk arsip pembukuan dan perpajakan internal.
-
----
-
-### 10.3 Prosedur Ekspor Data ke Excel (.xlsx)
-1. Masuk ke menu **Rekap Keuangan** pada sidebar navigasi.
-2. Atur **Tanggal Mulai** dan **Tanggal Akhir** periode pembukuan.
-3. Pilih filter **Customer** jika ingin mencetak rekapitulasi spesifik satu mitra.
-4. Klik tombol hijau **"Ekspor Excel (.xlsx)"** di sudut kanan atas. Berkas spreadsheet akan otomatis terunduh ke komputer Anda.
-
----
-
-# Bab 11: Konfigurasi Format Penomoran Dokumen Otomatis
-
-### 11.1 Pita Alur Kerja 3 Detik (Format Penomoran)
-$$\text{[ 1. Menu Format Nomor ]} \longrightarrow \text{[ 2. Pilih Dokumen (SPH/Faktur/Kwitansi) ]} \longrightarrow \text{[ 3. Atur Pola Variabel ]} \longrightarrow \text{[ 4. Simpan Pengaturan ]}$$
-
----
-
-### 11.2 "Ini Untuk Apa & Kenapa Ada?"
-Generator penomoran otomatis menjamin seluruh nomor surat dan transaksi penagihan selalu rapi, terstruktur, dan tidak pernah terduplikasi meskipun dibuat bersamaan oleh banyak staf (*anti-race condition / concurrency lock*).
+### 5.3 Alur Kelebihan Pembayaran & Investasi Ulang Deposit (*Split Funding*)
+1. **Operator:** Menemukan klien mentransfer Rp 40 jt untuk faktur Rp 38,5 jt. Operator mengalokasikan Rp 38,5 jt ke faktur (LUNAS), sisa Rp 1,5 jt otomatis masuk ke saldo deposit pelanggan via `DEPOSIT_IN`.
+2. **Admin:** Di bulan berikutnya menerbitkan faktur proyek baru senilai Rp 10 jt untuk klien yang sama.
+3. **Operator:** Menerima transfer baru Rp 8,5 jt dari klien. Pada form pembayaran, Operator memasukkan transfer baru Rp 8,5 jt ditambah centang potong saldo deposit Rp 1,5 jt (*Split Funding*). Faktur baru langsung LUNAS dan saldo deposit terpotong via `DEPOSIT_USED`.
 
 ---
 
-### 11.3 Formulir Pengaturan Penomoran & Pembesaran Variabel
+# BAB 6: PANDUAN PEMECAHAN MASALAH (TROUBLESHOOTING & FAQ)
 
-![Zoom Editor Penomoran](manual/assets/screenshots/zoom_11_numbering_tag_editor.png)  
-*Gambar 11.1: Pembesaran Editor Pola Variabel Penomoran Dokumen Otomatis*
-
-### Daftar Variabel Pola Penomoran yang Didukung:
-
-| Variabel Tag | Contoh Hasil Render | Penjelasan Fungsi Variabel |
+| Kendala Operasional | Akar Penyebab | Langkah Solusi Konkret |
 | :--- | :--- | :--- |
-| `{PREFIX}` | `INV-AND` / `Q-AND` | Singkatan kode jenis dokumen resmi CV. ANDARA. |
-| `{YYYY}` | `2026` | Tahun 4 digit saat transaksi diterbitkan. |
-| `{YY}` | `26` | Tahun 2 digit. |
-| `{MM}` | `10` | Bulan 2 digit (01 sampai 12). |
-| `{ROMAN_MM}` | `X` | Bulan berjalan dalam format angka Romawi (I s/d XII). |
-| `{COUNTER:4}` | `0001`, `0002` | Nomor urut 4 digit dengan penambahan angka nol di depan. |
+| Tombol *"Buat Faktur"* tidak muncul pada dokumen SPH | Status penawaran SPH masih berada dalam status `DRAFT` atau `DIAJUKAN`. | Klik tombol hijau **"Setujui SPH (Approve)"** terlebih dahulu agar status berubah menjadi `APPROVED`. |
+| Tombol *"Simpan Pembayaran"* terkunci / berwarna abu-abu | Anda sedang masuk menggunakan akun dengan role `admin`. | Logout dari sistem, lalu login menggunakan akun `operator` (password: `operator123`). |
+| Tagihan termin kedua terlalu besar / DP tidak terpotong | Staf lupa mencentang opsi *"Potong DP Terdahulu"* saat membuat invoice. | Buka edit faktur, centang opsi "Potong DP Terdahulu", lalu pilih nomor faktur DP sebelumnya. |
+| Klien transfer Rp 40 jt untuk tagihan Rp 38,5 jt, ke mana selisih Rp 1,5 jt? | Sistem mendeteksi overpayment dan memindahkannya ke saldo titipan klien. | Buka menu **Deposit Customer**, saldo Rp 1,5 juta otomatis tercatat aman di akun klien tersebut. |
+| Nomor dokumen meloncat saat terjadi pembatalan transaksi | Sistem menggunakan sequence locking anti-duplikasi nomor surat. | Kondisi ini wajar (*by design*), nomor yang sudah pernah diterbitkan tidak boleh dipakai ulang demi audit trail. |
 
 ---
 
-# Bab 12: Panduan Pemecahan Masalah (Troubleshooting & FAQ)
-
-### 12.1 Status Server & Pemantauan Kesehatan Sistem
-Jika aplikasi terasa lambat atau ada data yang tidak muncul, buka menu **Status Koneksi Server** (`/status`). Pastikan seluruh lampu indikator berwarna hijau:
-- **Database PostgreSQL:** `CONNECTED`
-- **REST API Spring Boot:** `ONLINE`
-- **Cloudflare R2 Storage:** `ACTIVE`
-
----
-
-### 12.2 Penegakan Aturan Finansial (Pembatasan Role Admin)
-
-![Zoom Banner Pembatasan Admin](manual/assets/screenshots/zoom_12_admin_disabled_payment.png)  
-*Gambar 12.1: Banner Peringatan Kepatuhan Regulasi Finansial saat Admin Membuka Modul Pembayaran*
-
-> [!CAUTION]
-> **Penegakan Regulasi Keamanan (AGENTS.md Bagian 11):**  
-> Demi kepatuhan audit keuangan CV. ANDARA, staf ber-role ADMIN **dilarang keras memutasi kas pembayaran atau memotong deposit**. Jika upaya mutasi dilakukan melalui jalur API luar, server Spring Boot akan langsung memblokir dengan status keamanan `403 Forbidden`.
-
----
-
-# Lampiran Khusus: Panduan Praktis 8 Studi Kasus Transaksi Riil Lapangan
-
-Berikut adalah rangkuman solusi cepat untuk 8 situasi transaksi yang paling sering dihadapi di lapangan:
-
-### 1. Kasus 1 SPH $\rightarrow$ Banyak Faktur (DP 30%, Progres 50% Potong DP, Pelunasan 20%)
-* **Langkah:** Faktur 1 diterbitkan untuk DP 30% via mode `TERMIN_PERCENTAGE`. Saat proyek fisik mencapai 50%, terbitkan Faktur 2 (50%) dan **centang opsi Potong DP Terdahulu**. Sistem otomatis memotong uang muka proporsional agar uang tidak tertagih ganda. Faktur 3 diterbitkan untuk pelunasan 20%.
-
-### 2. Kasus Banyak SPH $\rightarrow$ 1 Faktur (Konsolidasi Multi-SPH Gabungan)
-* **Langkah:** Klien memesan beberapa pekerjaan terpisah (3 nomor SPH) dan meminta 1 lembar faktur gabungan. Buka form Faktur $\rightarrow$ pilih Customer $\rightarrow$ centang item billable dari ketiga SPH tersebut. Terbit 1 invoice tagihan tunggal yang rapi.
-
-### 3. Kasus 1 Pembayaran Transfer $\rightarrow$ Melunasi Banyak Faktur Sekaligus
-* **Langkah:** Klien mentransfer 1 kali dana Rp 50 jt untuk 3 faktur terpisah (Rp 10 jt, Rp 15 jt, Rp 25 jt). Operator mencatat 1 pembayaran kas/bank Rp 50 jt $\rightarrow$ isi kolom alokasi pada masing-masing faktur. Ketiga faktur berubah menjadi **LUNAS** secara bersamaan.
-
-### 4. Kasus 1 Faktur $\rightarrow$ Banyak Kali Pembayaran (Cicilan Parsial)
-* **Langkah:** Tagihan Rp 60 jt dicicil 3 kali (Rp 20 jt, Rp 25 jt, Rp 15 jt). Pembayaran 1 mengubah status menjadi `SEBAGIAN DIBAYAR` (sisa Rp 40 jt). Pembayaran 2 sisa Rp 15 jt. Pembayaran 3 melunasi faktur menjadi `LUNAS`. Kwitansi sah terbit tersendiri per tahap cicilan.
-
-### 5. Kasus Pembayaran Lebih (Overpayment) $\rightarrow$ Otomatis Masuk Saldo Deposit
-* **Langkah:** Tagihan Rp 38,5 jt ditransfer bulat Rp 40 jt. Operator memasukkan nominal riil bank Rp 40 jt dan alokasikan Rp 38,5 jt ke faktur. Faktur langsung LUNAS, dan selisih lebih Rp 1,5 jt otomatis masuk ke saldo deposit pelanggan dengan mutasi `DEPOSIT_IN`.
-
-### 6. Kasus Pembayaran Kombinasi (Transfer Bank + Potong Saldo Deposit)
-* **Langkah:** Tagihan Rp 12 jt dibayar dengan kombinasi: transfer baru Rp 10 jt + potong saldo deposit mengendap Rp 2 jt. Di form pembayaran, masukkan transfer bank Rp 10 jt dan centang opsi potong deposit Rp 2 jt. Faktur langsung LUNAS dan deposit terpotong via `DEPOSIT_USED`.
-
-### 7. Kasus Retensi Konstruksi (Masa Pemeliharaan 5% Ditagihkan Terpisah)
-* **Langkah:** Pada faktur pelunasan fisik, masukkan retensi 5%. Nilai tagihan fisik menjadi 95% (dibayar lunas klien). Setelah masa pemeliharaan 3 bulan usai, operator klik *Terbitkan Faktur Retensi* untuk menagih sisa 5% tersebut.
-
-### 8. Kasus Pekerjaan Tambah/Kurang Lapangan (Addendum SPH)
-* **Langkah:** Terbitkan dokumen SPH Addendum berelasi untuk menampung pekerjaan tambahan di lapangan tanpa mengubah histori penawaran awal. Saat penagihan faktur, item dari SPH awal dan SPH Addendum dapat ditagihkan bersama-sama.
-
----
-
-*Buku Panduan Pengguna ini disusun secara resmi oleh Tim Pengembang untuk CV. ANDARA. Seluruh hak cipta dilindungi undang-undang.*
+*Buku Panduan Penggunaan Sistem ini diterbitkan secara resmi oleh Tim Pengembang untuk CV. ANDARA sebagai kelengkapan Berita Acara Serah Terima (BAST). Seluruh hak cipta dilindungi undang-undang.*

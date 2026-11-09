@@ -2,41 +2,52 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <title>Buku Panduan Pengguna - Sistem Manajemen CV. ANDARA</title>
+  <title>Buku Panduan Penggunaan Sistem CV. ANDARA</title>
   <link rel="stylesheet" href="print.css">
 </head>
 <body>
 
   <!-- ==========================================================================
-       HALAMAN COVER RESMI (EXECUTIVE COVER PAGE)
+       HALAMAN COVER RESMI (EXECUTIVE COVER PAGE) - STANDAR MINIBANK
        ========================================================================== -->
   <div class="cover-page">
     <div class="cover-header">
-      <div class="cover-badge">Dokumen Serah Terima Resmi (BAST)</div>
-      <h1 class="cover-title">BUKU PANDUAN PENGGUNA<br>(USER MANUAL &amp; HANDOVER GUIDE)</h1>
-      <div class="cover-subtitle">Pedoman Operasional Lengkap, Kamus Formulir &amp; Tata Kelola Keuangan Terintegrasi</div>
-      <div class="cover-project">Sistem Manajemen Operasional &amp; Transaksi CV. ANDARA</div>
+      <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 25px;">
+        <img src="../assets/logo_andara.jpg" alt="Logo CV. ANDARA" style="width: 85px; height: auto; border-radius: 8px; background: white; padding: 4px; box-shadow: 0 3px 10px rgba(0,0,0,0.25);">
+        <div>
+          <div style="font-size: 16pt; font-weight: 800; color: #FFFFFF; letter-spacing: 1px;">CV. ANDARA</div>
+          <div style="font-size: 9pt; color: #93C5FD; font-weight: 600; letter-spacing: 0.5px;">SISTEM MANAJEMEN OPERASIONAL &amp; TRANSAKSI</div>
+        </div>
+      </div>
+
+      <div class="cover-badge">BUKU PANDUAN RESMI SISTEM (BAST)</div>
+      <h1 class="cover-title">BUKU PANDUAN PENGGUNAAN<br>SISTEM CV. ANDARA</h1>
+      <div class="cover-subtitle">Pedoman Operasional Lengkap Berdasarkan Peran (Role-Based Operational Manual)</div>
+      <div class="cover-project">CV. ANDARA Core ERP &amp; Financial Management System v1.0</div>
     </div>
 
     <div class="cover-footer">
-      <div class="cover-meta-grid">
+      <div class="cover-meta-grid" style="grid-template-columns: 1fr 1fr 1fr 1fr;">
         <div class="cover-meta-item">
-          <strong>Pemilik Sistem &amp; Klien:</strong>
-          <span>CV. ANDARA</span>
+          <strong>SISTEM APLIKASI</strong>
+          <span>CV. ANDARA Core ERP v1.0</span>
         </div>
         <div class="cover-meta-item">
-          <strong>Versi Perangkat Lunak:</strong>
-          <span>1.0 Final (Produksi)</span>
+          <strong>SASARAN PENGGUNA</strong>
+          <span>Admin Proyek &amp; Operator Kas</span>
         </div>
         <div class="cover-meta-item">
-          <strong>Portal Akses Web:</strong>
-          <span>https://cvandaraerp.web.id</span>
+          <strong>PORTAL AKSES WEB</strong>
+          <span>cvandaraerp.web.id</span>
         </div>
         <div class="cover-meta-item">
-          <strong>Tanggal Rilis Dokumen:</strong>
-          <span>Tanggal: ................................... 2026</span>
+          <strong>TAHUN DOKUMEN</strong>
+          <span>Tanggal: .................... 2026</span>
         </div>
       </div>
+      <p style="color: #94A3B8; font-size: 7pt; margin-top: 20px; text-align: center;">
+        &copy; 2026 CV. ANDARA. Dokumen ini digunakan sebagai Standar Operasional Prosedur (SOP) resmi dan kelengkapan Berita Acara Serah Terima (BAST).
+      </p>
     </div>
   </div>
 
@@ -45,28 +56,28 @@
        ========================================================================== -->
   <div class="page-break">
     <h1 class="chapter-title">
-      LEMBAR PENGESAHAN DOKUMEN
+      LEMBAR PENGESAHAN DOKUMEN &amp; HAK CIPTA
       <span class="chapter-tag">BAST-AND-2026</span>
     </h1>
 
-    <p>Buku Panduan Pengguna (*User Manual &amp; Handover Guide*) ini disusun sebagai bagian tak terpisahkan dari Berita Acara Serah Terima (BAST) pekerjaan pengembangan perangkat lunak <strong>Sistem Manajemen Operasional &amp; Transaksi CV. ANDARA</strong>. Dokumen ini menjadi rujukan baku operasional (*Standard Operating Procedure / SOP*) bagi seluruh jajaran manajemen, staf kasir/keuangan, dan administrator lapangan.</p>
+    <p>Buku Panduan Penggunaan (*User Manual &amp; Handover Guide*) ini disusun sebagai bagian tak terpisahkan dari Berita Acara Serah Terima (BAST) pekerjaan pengembangan perangkat lunak <strong>Sistem Manajemen Operasional &amp; Transaksi CV. ANDARA</strong>. Dokumen ini menjadi rujukan baku operasional (*Standard Operating Procedure / SOP*) bagi seluruh jajaran manajemen eksekutif, staf kasir/keuangan, dan administrator operasional lapangan.</p>
 
     <div class="avoid-break" style="margin: 20px 0;">
       <table class="manual-table" style="text-align: center;">
         <thead>
           <tr>
-            <th style="width: 50%; text-align: center;">PIHAK PENGEMBANG SISTEM</th>
+            <th style="width: 50%; text-align: center;">PIHAK PENGEMBANG PERANGKAT LUNAK</th>
             <th style="width: 50%; text-align: center;">PIHAK PEMILIK SISTEM / KLIEN</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td style="height: 85px; vertical-align: bottom; text-align: center;">
-              <strong>( Tim Pengembang Perangkat Lunak )</strong><br>
+            <td style="height: 95px; vertical-align: bottom; text-align: center;">
+              <strong>( Tim Pengembang Sistem CV. ANDARA )</strong><br>
               <span style="font-size: 7.5pt; color: #64748B;">Tanggal: ................................... 2026</span>
             </td>
-            <td style="height: 85px; vertical-align: bottom; text-align: center;">
-              <strong>( Manajemen CV. ANDARA )</strong><br>
+            <td style="height: 95px; vertical-align: bottom; text-align: center;">
+              <strong>( Direktur Utama CV. ANDARA )</strong><br>
               <span style="font-size: 7.5pt; color: #64748B;">Tanggal: ................................... 2026</span>
             </td>
           </tr>
@@ -77,79 +88,133 @@
     <!-- KARTU KREDENSIAL LOGIN RESMI -->
     <div class="credential-box">
       <div style="font-weight: 800; color: #1E3A8A; font-size: 10pt; text-transform: uppercase; letter-spacing: 0.5px;">
-        Kartu Kredensial Login Resmi (Default Access Cards)
+        Kartu Kredensial Pengguna Resmi (Default Access Cards)
       </div>
       <p style="font-size: 8pt; color: #64748B; margin: 4px 0 10px 0;">
-        Gunakan akun bawaan sistem di bawah ini untuk mengakses lingkungan produksi <a href="https://cvandaraerp.web.id">https://cvandaraerp.web.id</a> sesuai batas wewenang:
+        Gunakan akun bawaan sistem di bawah ini untuk mengakses portal produksi <code>https://cvandaraerp.web.id</code> sesuai pembagian tugas:
       </p>
 
       <div class="credential-grid">
         <div class="credential-card operator">
           <div class="credential-role-badge">Role OPERATOR (Kasir &amp; Finansial)</div>
-          <div style="font-size: 8pt; margin: 4px 0;">
+          <div style="font-size: 8.5pt; margin: 4px 0;">
             <strong>Username:</strong> <code>operator</code><br>
             <strong>Password:</strong> <code>operator123</code>
           </div>
           <p style="font-size: 7.5pt; color: #065F46; margin: 4px 0 0 0;">
-            <strong>Hak Akses Penuh:</strong> Bebas mencatat kas masuk, upload bukti transfer, alokasi faktur, dan pemotongan saldo deposit pelanggan.
+            <strong>Wewenang Penuh Finansial:</strong> Berhak mencatat penerimaan kas/bank, upload bukti transfer, alokasi faktur, dan pemotongan deposit pelanggan.
           </p>
         </div>
 
         <div class="credential-card admin">
           <div class="credential-role-badge">Role ADMIN (Operasional Proyek)</div>
-          <div style="font-size: 8pt; margin: 4px 0;">
+          <div style="font-size: 8.5pt; margin: 4px 0;">
             <strong>Username:</strong> <code>admin</code><br>
             <strong>Password:</strong> <code>admin123</code>
           </div>
           <p style="font-size: 7.5pt; color: #92400E; margin: 4px 0 0 0;">
-            <strong>Hak Akses Proyek:</strong> Kelola data mitra, kegiatan, item, SPH, dan faktur. <em>Terkunci Read-Only dari mutasi kas &amp; deposit.</em>
+            <strong>Wewenang Proyek &amp; Penawaran:</strong> Berhak mengelola mitra, proyek kegiatan, katalog tarif, SPH, dan faktur. <em>Terkunci Read-Only dari transaksi kas &amp; deposit.</em>
           </p>
         </div>
       </div>
     </div>
-
-    <h2 style="margin-top: 18px;">Daftar Isi Buku Panduan</h2>
-    <table class="manual-table">
-      <thead>
-        <tr>
-          <th style="width: 14%;">Bab</th>
-          <th style="width: 58%;">Topik &amp; Modul Operasional</th>
-          <th style="width: 28%;">Klasifikasi Wewenang</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>Alur Bisnis</strong></td><td>Peta Besar Alur Transaksi CV. ANDARA &amp; Filosofi Rantai Sistem</td><td>Seluruh Pengguna</td></tr>
-        <tr><td><strong>Bab 1</strong></td><td>Pendahuluan, Hak Akses &amp; Autentikasi Pengguna</td><td>Operator &amp; Admin</td></tr>
-        <tr><td><strong>Bab 2</strong></td><td>Navigasi Antarmuka &amp; Dashboard Eksekutif</td><td>Operator &amp; Admin</td></tr>
-        <tr><td><strong>Bab 3</strong></td><td>Manajemen Master Data Customer (Pelanggan)</td><td>Operator &amp; Admin</td></tr>
-        <tr><td><strong>Bab 4</strong></td><td>Manajemen Kegiatan/Proyek &amp; Katalog Item Pekerjaan</td><td>Operator &amp; Admin</td></tr>
-        <tr><td><strong>Bab 5</strong></td><td>Pembuatan &amp; Pengelolaan Surat Penawaran Harga (SPH)</td><td>Operator &amp; Admin</td></tr>
-        <tr><td><strong>Bab 6</strong></td><td>Pembuatan Faktur Penjualan (Invoice) &amp; Penagihan Bertahap</td><td>Operator &amp; Admin</td></tr>
-        <tr><td><strong>Bab 7</strong></td><td>Pencatatan Pembayaran Masuk &amp; Alokasi Pelunasan Faktur</td><td><strong style="color: #1E3A8A;">Khusus Operator</strong></td></tr>
-        <tr><td><strong>Bab 8</strong></td><td>Pengelolaan Deposit Pelanggan &amp; Buku Kas (Ledger)</td><td><strong style="color: #1E3A8A;">Khusus Operator</strong></td></tr>
-        <tr><td><strong>Bab 9</strong></td><td>Penerbitan &amp; Cetak Kwitansi Resmi</td><td>Operator &amp; Admin</td></tr>
-        <tr><td><strong>Bab 10</strong></td><td>Rekapitulasi Laporan Keuangan Eksekutif &amp; Ekspor Excel</td><td>Operator &amp; Admin</td></tr>
-        <tr><td><strong>Bab 11</strong></td><td>Konfigurasi Format Penomoran Dokumen Otomatis</td><td>Operator &amp; Admin</td></tr>
-        <tr><td><strong>Bab 12</strong></td><td>Panduan Pemecahan Masalah (Troubleshooting &amp; FAQ)</td><td>Operator &amp; Admin</td></tr>
-        <tr><td><strong>Lampiran</strong></td><td>Panduan Praktis 8 Studi Kasus Transaksi Riil Lapangan</td><td>Panduan Kasus SOP</td></tr>
-      </tbody>
-    </table>
   </div>
 
   <!-- ==========================================================================
-       PETA BESAR ALUR BISNIS CV. ANDARA
+       DAFTAR ISI LENGKAP PANDUAN (2 HALAMAN)
        ========================================================================== -->
   <div class="page-break">
     <h1 class="chapter-title">
-      PETA BESAR ALUR BISNIS CV. ANDARA
-      <span class="chapter-tag">ARSITEKTUR TRANSAKSI</span>
+      DAFTAR ISI BUKU PANDUAN PENGGUNA
+      <span class="chapter-tag">SISTEMATIKA DOKUMEN</span>
     </h1>
 
-    <p>Sistem dirancang mengikuti alur bisnis riil CV. ANDARA: bermula dari pendataan calon mitra klien, berlanjut ke penyusunan kebutuhan lapangan, pengajuan penawaran harga, penagihan bertahap, hingga pencatatan penerimaan kas dan penerbitan kwitansi sah.</p>
+    <h2 style="margin-top: 10px;">BAB 1: PENGENALAN DAN ARSITEKTUR SISTEM CV. ANDARA</h2>
+    <ul style="font-size: 8pt; line-height: 1.6; margin-bottom: 12px;">
+      <li><strong>1.1 Sekilas Mengenai Sistem CV. ANDARA:</strong> Visi, cakupan kerja, dan digitalisasi siklus operasional bisnis.</li>
+      <li><strong>1.2 Peta Besar Rantai Bisnis 9 Simpul &amp; 4 Filosofi Transaksi:</strong> Alur dari survei fisik hingga kas lunas.</li>
+      <li><strong>1.3 Prinsip Pengendalian Finansial &amp; Pemisahan Wewenang (Separation of Duties):</strong> Mengapa Admin tidak bisa mutasi kas.</li>
+      <li><strong>1.4 Matriks Hak Akses &amp; Pembagian Wewenang (RBAC Matrix):</strong> Tabel izin granular menu sistem.</li>
+      <li><strong>1.5 Akun Standar Pengguna (Default Access Cards):</strong> Kredensial bawaan resmi lingkungan produksi.</li>
+      <li><strong>1.6 Alur Akses Awal: Login, Error Handling &amp; Pengalihan Tema:</strong> Panduan autentikasi dan mode gelap/terang.</li>
+    </ul>
 
-    <div class="avoid-break" style="background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 14px; margin: 12px 0;">
+    <h2>BAB 2: PANDUAN OPERASIONAL PERAN ADMIN (OPERASIONAL PROYEK &amp; PENAGIHAN)</h2>
+    <ul style="font-size: 8pt; line-height: 1.6; margin-bottom: 12px;">
+      <li><strong>2.1 Profil Peran &amp; Struktur Navigasi Sidebar Admin:</strong> Pengenalan menu kerja harian administrator.</li>
+      <li><strong>2.2 Dashboard Khusus Admin:</strong> Monitoring proyek berjalan, omzet, dan status dokumen penawaran.</li>
+      <li><strong>2.3 Skenario 1: Pendaftaran Master Customer Baru (Client Profiling):</strong> Input identitas legal, NPWP, dan kontak PIC.</li>
+      <li><strong>2.4 Skenario 2: Pencarian &amp; Pemeliharaan Data Mitra (Customer Inquiry &amp; Edit):</strong> Pencarian cepat dan edit nomor kontak.</li>
+      <li><strong>2.5 Skenario 3: Pembuatan Kegiatan/Proyek Lapangan Baru:</strong> Pembuatan SPK kerja, penentuan lokasi, dan tanggal kerja.</li>
+      <li><strong>2.6 Skenario 4: Inventarisasi Rincian Item Pekerjaan:</strong> Input volume fisik, satuan, dan rumus subtotal otomatis.</li>
+      <li><strong>2.7 Skenario 5: Pengelolaan Database Katalog Tarif Master:</strong> Standardisasi bahan material, sewa alat, dan upah jasa.</li>
+      <li><strong>2.8 Skenario 6: Pembuatan Dokumen Surat Penawaran Harga (SPH):</strong> Penarikan item kegiatan menjadi SPH formal.</li>
+      <li><strong>2.9 Skenario 7: Pengajuan SPH ke Pelanggan &amp; Alur Persetujuan (Approval Flow):</strong> Dari Draft, Diajukan, hingga Disetujui.</li>
+      <li><strong>2.10 Skenario 8: Penerbitan SPH Addendum:</strong> Mengelola pekerjaan tambah/kurang tanpa merusak histori audit.</li>
+      <li><strong>2.11 Skenario 9: Penerbitan Faktur Penjualan Sekaligus (Pelunasan 100%):</strong> Tagihan pekerjaan langsung selesai.</li>
+      <li><strong>2.12 Skenario 10: Penerbitan Faktur Termin Bertahap (DP 30%, Progres 50% Potong DP, Pelunasan 20%):</strong> Anti-double billing.</li>
+      <li><strong>2.13 Skenario 11: Penerbitan Faktur Gabungan (Konsolidasi Multi-SPH dalam 1 Faktur):</strong> Tagihan multi-proyek 1 invoice.</li>
+      <li><strong>2.14 Skenario 12: Penagihan Retensi Konstruksi (Masa Pemeliharaan 5%):</strong> Penagihan terpisah pasca masa garansi.</li>
+      <li><strong>2.15 Skenario 13: Konfigurasi Pola Format Penomoran Dokumen Otomatis:</strong> Tag variabel {PREFIX}, {YYYY}, {MM}, {COUNTER:4}.</li>
+      <li><strong>2.16 Skenario 14: Pengawasan Status Sistem &amp; Proteksi Akses Finansial:</strong> Larangan mutasi kas admin dan kode 403 Forbidden.</li>
+    </ul>
+
+    <h2>BAB 3: PANDUAN OPERASIONAL PERAN OPERATOR (KASIR &amp; FINANSIAL)</h2>
+    <ul style="font-size: 8pt; line-height: 1.6; margin-bottom: 12px;">
+      <li><strong>3.1 Profil Peran &amp; Struktur Navigasi Sidebar Operator:</strong> Wewenang penuh kasir dan buku kas deposit.</li>
+      <li><strong>3.2 Dashboard Khusus Operator:</strong> Pemantauan saldo kas riil, sisa piutang tertunggak, dan saldo deposit mengendap.</li>
+      <li><strong>3.3 Skenario 1: Pencatatan Pembayaran Masuk Kas/Bank &amp; Upload Bukti Transfer:</strong> Verifikasi mutasi rekening koran.</li>
+      <li><strong>3.4 Skenario 2: Alokasi Pelunasan Faktur Tunggal:</strong> Mengubah status tagihan menjadi LUNAS instan.</li>
+      <li><strong>3.5 Skenario 3: Alokasi Multi-Faktur Sekaligus:</strong> 1 transfer bank melunasi 3 faktur proyek sekaligus.</li>
+      <li><strong>3.6 Skenario 4: Penanganan Pembayaran Lebih (Overpayment):</strong> Otomasi kelebihan transfer masuk ke saldo deposit.</li>
+      <li><strong>3.7 Skenario 5: Pembayaran Kombinasi (Split Funding):</strong> Transfer kas baru + potong saldo deposit mengendap.</li>
+      <li><strong>3.8 Skenario 6: Monitoring Buku Kas Deposit Pelanggan (Ledger):</strong> Mutasi DEPOSIT_IN, DEPOSIT_USED, DEPOSIT_REFUND.</li>
+      <li><strong>3.9 Skenario 7: Pengembalian Sisa Dana Deposit Pelanggan (Deposit Refund):</strong> Pencairan kembali saldo titipan.</li>
+      <li><strong>3.10 Skenario 8: Penerbitan &amp; Cetak Kwitansi Tanda Terima Resmi:</strong> Angka terbilang rupiah otomatis dan bea meterai.</li>
+      <li><strong>3.11 Skenario 9: Rekapitulasi Laporan Keuangan Eksekutif &amp; Ekspor Excel (.xlsx):</strong> Filter tanggal dan unduh spreadsheet.</li>
+    </ul>
+
+    <h2>BAB 4: PANDUAN MANAJEMEN &amp; PIMPINAN (EXECUTIVE MONITORING &amp; AUDIT)</h2>
+    <ul style="font-size: 8pt; line-height: 1.6; margin-bottom: 12px;">
+      <li><strong>4.1 Pemantauan Kesehatan Finansial &amp; Portofolio Proyek CV. ANDARA:</strong> Evaluasi likuiditas dan omzet tahun berjalan.</li>
+      <li><strong>4.2 Analisis Piutang Tertunggak (Aging Receivables) per Customer:</strong> Menentukan prioritas penagihan rekanan.</li>
+      <li><strong>4.3 Evaluasi Mutasi Kas Masuk &amp; Saldo Titipan Deposit:</strong> Kewajiban lancar perusahaan yang siap dipotongkan.</li>
+      <li><strong>4.4 Pengawasan Integritas Data &amp; Kepatuhan Keuangan (Audit Compliance):</strong> Perlindungan riwayat transaksi legal.</li>
+    </ul>
+
+    <h2>BAB 5: SKENARIO LENGKAP END-TO-END (CROSS-ROLE LIVING WORKFLOWS)</h2>
+    <ul style="font-size: 8pt; line-height: 1.6; margin-bottom: 12px;">
+      <li><strong>5.1 Alur Hidup Proyek Standar:</strong> Dari Survei Lapangan, SPH Approved, Faktur Terbit, Kas Masuk, sampai Kwitansi Sah.</li>
+      <li><strong>5.2 Alur Proyek Konstruksi Bertahap:</strong> SPH -> Faktur DP 30% -> Kas DP -> Faktur Termin 50% Potong DP -> Faktur Pelunasan.</li>
+      <li><strong>5.3 Alur Kelebihan Pembayaran &amp; Investasi Ulang Deposit:</strong> Dari overpayment faktur A dipakai melunasi faktur B.</li>
+    </ul>
+
+    <h2>BAB 6: PANDUAN PEMECAHAN MASALAH (TROUBLESHOOTING &amp; FAQ)</h2>
+    <ul style="font-size: 8pt; line-height: 1.6;">
+      <li><strong>6.1 Matriks Penanganan Galat &amp; Validasi Formulir:</strong> Solusi cepat pesan error yang sering muncul di layar.</li>
+      <li><strong>6.2 Prosedur Darurat Gangguan Jaringan / Server Offline:</strong> Langkah diagnosa koneksi API dan database.</li>
+      <li><strong>6.3 Kontak Bantuan Teknis &amp; Garansi Pemeliharaan:</strong> Dukungan resmi pengembang sesuai kontrak.</li>
+    </ul>
+  </div>
+
+  <!-- ==========================================================================
+       BAB 1: PENGENALAN DAN ARSITEKTUR SISTEM CV. ANDARA
+       ========================================================================== -->
+  <div class="page-break">
+    <h1 class="chapter-title">
+      BAB 1: PENGENALAN &amp; ARSITEKTUR SISTEM CV. ANDARA
+      <span class="chapter-tag">ARSITEKTUR &amp; RBAC</span>
+    </h1>
+
+    <h2 class="section-title">1.1 Sekilas Mengenai Sistem CV. ANDARA</h2>
+    <p><strong>Sistem Manajemen Operasional &amp; Transaksi CV. ANDARA</strong> adalah platform tata kelola terintegrasi berbasis web (*enterprise resource planning / ERP*) yang dibangun khusus untuk memodernisasi seluruh siklus bisnis di CV. ANDARA. Sistem ini menghubungkan pekerjaan survei fisik di lapangan, penyusunan estimasi rincian biaya, penerbitan surat penawaran harga resmi (SPH), penagihan faktur bertahap (termin uang muka &amp; progres fisik), pencatatan penerimaan kas bank, pencairan deposit pelanggan (*split funding*), hingga otomatisasi pencetakan kwitansi sah dan pelaporan eksekutif.</p>
+
+    <h2 class="section-title">1.2 Peta Besar Rantai Bisnis 9 Simpul &amp; 4 Filosofi Transaksi</h2>
+    <p>Seluruh modul sistem dihubungkan oleh alur data searah yang logis dan berkekuatan hukum:</p>
+
+    <div class="avoid-break" style="background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 12px; margin: 12px 0;">
       <div style="font-size: 8.5pt; font-weight: 700; color: #1E3A8A; margin-bottom: 8px; text-transform: uppercase; text-align: center;">
-        Rantai Sembilan Tahap Transaksi CV. ANDARA (End-to-End)
+        Rantai Sembilan Tahap Transaksi CV. ANDARA (End-to-End Workflow)
       </div>
       <div class="ribbon-flow" style="justify-content: center; background: none; border: none; padding: 0;">
         <span class="ribbon-step"><strong>1.</strong> CUSTOMER</span>
@@ -173,93 +238,97 @@
       </div>
     </div>
 
-    <h2>Filosofi Rantai Transaksi Sistem (Mengapa Didesain Seperti Ini?)</h2>
+    <p><strong>Empat Filosofi Utama Rantai Transaksi Sistem:</strong></p>
     <ol class="step-list">
-      <li><strong>Mengapa Kegiatan dibuat sebelum SPH?</strong> Tim lapangan melakukan survei fisik dan menginventarisasi kebutuhan material/jasa (Kegiatan &amp; Item). Setelah angka riil terkumpul, barulah marketing/keuangan menerbitkan Surat Penawaran Harga (SPH) resmi kepada calon pelanggan tanpa risiko salah hitung.</li>
-      <li><strong>Mengapa SPH harus Disetujui (Approved) sebelum jadi Faktur?</strong> Untuk menjamin kepastian hukum penagihan. Faktur tidak boleh diterbitkan secara sembarangan sebelum kesepakatan harga dan volume disetujui resmi oleh pelanggan.</li>
-      <li><strong>Mengapa 1 SPH bisa dipecah menjadi beberapa Faktur?</strong> Proyek bernilai besar di CV. ANDARA seringkali menggunakan skema pembayaran bertahap (Uang Muka / DP, Termin Progres Fisik, dan Pelunasan). Sistem mendukung penagihan termin persentase dengan proteksi anti-double billing.</li>
-      <li><strong>Mengapa kelebihan bayar masuk ke Deposit Customer?</strong> Sesuai standar tata kelola keuangan, uang berlebih transfer klien adalah titipan sah yang tercatat di buku kas CV. ANDARA. Saldo ini dapat digunakan untuk melunasi tagihan proyek berikutnya (*Split Funding*) atau dikembalikan (*refund*).</li>
+      <li><strong>Mengapa Kegiatan dibuat sebelum SPH?</strong> Tim teknis lapangan melakukan survei dan menginventarisasi kebutuhan material/jasa (Kegiatan &amp; Item). Setelah angka riil terkumpul di database, barulah tim administrasi menerbitkan Surat Penawaran Harga (SPH) resmi kepada calon pelanggan tanpa risiko salah hitung manual.</li>
+      <li><strong>Mengapa SPH harus Disetujui (Approved) sebelum diterbitkan Faktur?</strong> Untuk menjamin kepastian hukum penagihan. Faktur tidak boleh diterbitkan secara sepihak sebelum kesepakatan harga dan spesifikasi disetujui resmi oleh klien.</li>
+      <li><strong>Mengapa 1 SPH bisa dipecah menjadi beberapa Faktur?</strong> Proyek bernilai besar di CV. ANDARA seringkali menggunakan skema pembayaran bertahap (Uang Muka / DP 30%, Termin Progres Fisik 50%, dan Pelunasan 20%). Sistem mendukung penagihan termin persentase dengan proteksi anti-double billing.</li>
+      <li><strong>Mengapa kelebihan transfer otomatis masuk ke Deposit Customer?</strong> Sesuai standar tata kelola keuangan (*good corporate governance*), uang lebih yang ditransfer klien adalah dana titipan sah yang tercatat di buku kas CV. ANDARA. Saldo ini siap dipotongkan untuk tagihan proyek berikutnya (*Split Funding*) atau dikembalikan (*refund*).</li>
     </ol>
   </div>
 
-  <!-- ==========================================================================
-       BAB 1: PENDAHULUAN & AUTENTIKASI PENGGUNA
-       ========================================================================== -->
   <div class="page-break">
-    <h1 class="chapter-title">
-      BAB 1: PENDAHULUAN &amp; AUTENTIKASI PENGGUNA
-      <span class="chapter-tag">MODUL AUTENTIKASI</span>
-    </h1>
+    <h2 class="section-title">1.3 Prinsip Pengendalian Finansial &amp; Pemisahan Wewenang (Separation of Duties)</h2>
+    <p>Salah satu pilar integritas tertinggi pada sistem CV. ANDARA adalah **Pemisahan Wewenang Nyata (*Separation of Duties / Four-Eyes Principle*)**. Dalam tata kelola keuangan yang sehat, pihak yang membuat tagihan proyek (Admin) tidak boleh merangkap sebagai pihak yang menerima uang fisik atau memutasi kas masuk (Operator Kasir).</p>
 
-    <div class="ribbon-flow">
-      <span class="ribbon-step"><strong>1.</strong> Buka cvandaraerp.web.id</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>2.</strong> Masukkan Username &amp; Password</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>3.</strong> Klik "Masuk ke Sistem"</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>4.</strong> Tiba di Dashboard</span>
+    <div class="callout callout-danger avoid-break">
+      <div class="callout-title">Aturan Keamanan Finansial (AGENTS.md Bagian 11)</div>
+      <p>Staf ber-role ADMIN memiliki wewenang penuh membuat proyek, SPH, dan faktur tagihan, namun <strong>dilarang keras mencatat penerimaan kas, mengalokasikan pembayaran, atau memotong saldo deposit pelanggan</strong>. Sistem backend Spring Boot memblokir upaya mutasi kas oleh Admin dengan status keamanan <code>403 Forbidden</code>.</p>
     </div>
 
-    <h2>1.1 "Ini Untuk Apa &amp; Kenapa Ada?"</h2>
-    <p>Layar Login adalah pintu gerbang keamanan sistem. Tujuannya adalah memastikan setiap pengguna yang masuk teridentifikasi secara sah dan hanya dapat menjalankan transaksi sesuai batas wewenangnya (Operator Kasir vs Admin Operasional Lapangan).</p>
+    <h2 class="section-title">1.4 Matriks Hak Akses &amp; Pembagian Wewenang (RBAC Matrix)</h2>
+    <p>Sistem menerapkan kontrol akses berbasis peran (*Role-Based Access Control / RBAC*) dengan pembagian menu pada sidebar navigasi yang otomatis menyesuaikan kredensial login:</p>
 
-    <h2>1.2 Anatomi Layar Login &amp; Pembesaran Elemen Kredensial</h2>
-    <div class="zoom-grid">
-      <div class="zoom-card">
-        <div class="zoom-card-header">Layar Utama Login</div>
-        <img src="../assets/screenshots/01_login_page.png" alt="Layar Login Utama">
-        <div class="zoom-caption">Gambar 1.1: Tampilan Layar Autentikasi CV. ANDARA</div>
-      </div>
-      <div class="zoom-card zoom-highlight">
-        <div class="zoom-card-header">🔍 Pembesaran Fokus Kartu Kredensial</div>
-        <img src="../assets/screenshots/zoom_01_login_credentials_card.png" alt="Zoom Kartu Login">
-        <div class="zoom-caption">Gambar 1.2: Pembesaran Kolom Username, Sandi &amp; Tombol Masuk</div>
-      </div>
-    </div>
-
-    <p><strong>Urutan Interaksi Visual (Pin Merah):</strong></p>
-    <ul>
-      <li><span class="pin-red">①</span> <strong>Nama Pengguna:</strong> Masukkan username terdaftar (<code>operator</code> atau <code>admin</code>).</li>
-      <li><span class="pin-red">②</span> <strong>Kata Sandi:</strong> Masukkan password terdaftar (<code>operator123</code> atau <code>admin123</code>).</li>
-      <li><span class="pin-red">③</span> <strong>Ikon Mata:</strong> Klik untuk memeriksa karakter sandi yang diketik.</li>
-      <li><span class="pin-red">④</span> <strong>Tombol Masuk:</strong> Klik untuk memvalidasi sesi dan membuka antarmuka kerja.</li>
-    </ul>
-
-    <h2>1.3 Kamus Formulir Login: "Ini Diisi Apa?"</h2>
     <table class="manual-table">
       <thead>
         <tr>
-          <th style="width: 25%;">Kolom Input</th>
-          <th style="width: 15%;">Status</th>
-          <th style="width: 25%;">Contoh Isian</th>
-          <th style="width: 35%;">Dampak / Aturan Pengisian</th>
+          <th style="width: 32%;">Menu Navigasi Sidebar</th>
+          <th style="width: 22%; text-align: center;">Role OPERATOR (Kasir)</th>
+          <th style="width: 22%; text-align: center;">Role ADMIN (Proyek)</th>
+          <th style="width: 24%;">Keterangan Kebijakan Sistem</th>
         </tr>
       </thead>
       <tbody>
-        <tr><td><strong>Nama Pengguna</strong></td><td><span class="badge-required">Wajib</span></td><td><code>operator</code> / <code>admin</code></td><td>Case-sensitive, tanpa spasi. Menentukan peran wewenang di aplikasi.</td></tr>
-        <tr><td><strong>Kata Sandi</strong></td><td><span class="badge-required">Wajib</span></td><td><code>operator123</code></td><td>Minimal 6 karakter, dienkripsi hash bcrypt aman di server backend.</td></tr>
+        <tr><td><strong>Dashboard Utama</strong></td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td>Tampilan KPI disesuaikan wewenang</td></tr>
+        <tr><td><strong>Master Pelanggan (Customer)</strong></td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td>Kelola database profil mitra</td></tr>
+        <tr><td><strong>Kegiatan &amp; Item Pekerjaan</strong></td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td>Inventarisasi volume &amp; tarif proyek</td></tr>
+        <tr><td><strong>Katalog Tarif Master</strong></td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td>Standardisasi tarif bahan &amp; jasa</td></tr>
+        <tr><td><strong>Penawaran Harga (SPH)</strong></td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td>Buat, ajukan, dan setujui SPH</td></tr>
+        <tr><td><strong>Faktur Penjualan (Invoice)</strong></td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td>Terbitkan faktur termin &amp; pelunasan</td></tr>
+        <tr><td><strong>Pembayaran Masuk (Kas/Bank)</strong></td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td style="text-align: center; color: #DC2626; font-weight: 700;">❌ Terkunci (Read-Only)</td><td>Admin dilarang memutasi transaksi kas</td></tr>
+        <tr><td><strong>Deposit Customer (Buku Kas)</strong></td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td style="text-align: center; color: #DC2626; font-weight: 700;">❌ Terkunci (Read-Only)</td><td>Admin dilarang memotong saldo titipan</td></tr>
+        <tr><td><strong>Kwitansi Resmi &amp; Rekap</strong></td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td>Admin dapat melihat dan mencetak</td></tr>
+        <tr><td><strong>Konfigurasi Format Nomor</strong></td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td style="text-align: center; color: #059669; font-weight: 700;">✅ Akses Penuh</td><td>Atur pola penomoran surat resmi</td></tr>
       </tbody>
     </table>
 
-    <h2>1.4 Matriks Tombol: "Kalau Diklik Bakal Gimana?"</h2>
-    <table class="manual-table action-matrix-table">
-      <thead>
-        <tr>
-          <th style="width: 22%;">Tombol Aksi</th>
-          <th style="width: 28%;">Prasyarat Klik</th>
-          <th style="width: 25%;">Efek di Layar (Visual)</th>
-          <th style="width: 25%;">Efek di Server / Database</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>`Masuk ke Sistem`</strong></td><td>Username &amp; Password terisi</td><td>Muncul animasi putar, layar berpindah ke Dashboard</td><td>Sesi terenkripsi dibentuk, token tersimpan di browser</td></tr>
-        <tr><td><strong>`Lihat Kata Sandi` (Mata)</strong></td><td>Password sudah diketik</td><td>Karakter titik sandi berubah jadi teks terbaca</td><td>Tidak mengubah data apa pun di server</td></tr>
-        <tr><td><strong>`Toggle Tema` (Pojok Atas)</strong></td><td>Kapan saja</td><td>Tema berganti antara Gelap (*Dark*) &amp; Terang (*Light*)</td><td>Preferensi tema tersimpan di memori browser lokal</td></tr>
-      </tbody>
-    </table>
+    <h2 class="section-title">1.5 Alur Akses Awal: Login, Error Handling &amp; Registrasi Mandiri</h2>
+    <p>Pengguna dapat mengakses sistem menggunakan peramban web modern (Google Chrome, Microsoft Edge, Mozilla Firefox) melalui alamat resmi: <code>https://cvandaraerp.web.id</code>.</p>
 
-    <h2>1.5 Tabel Troubleshooting Cepat: "Jika X Terjadi, Lakukan Y"</h2>
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/login</span>
+      </div>
+      <img src="../assets/screenshots/01_login_page.png" alt="Layar Login Utama">
+      <figcaption>Gambar 1.1: Halaman Login Autentikasi Pengguna Sistem CV. ANDARA</figcaption>
+    </figure>
+
+    <p><strong>Langkah-Langkah Masuk ke Sistem (Login SOP):</strong></p>
+    <ol class="step-list">
+      <li>Buka peramban dan masukkan alamat: <code>https://cvandaraerp.web.id</code>.</li>
+      <li>Masukkan <strong>Nama Pengguna</strong> (contoh: <code>operator</code> atau <code>admin</code>).</li>
+      <li>Masukkan <strong>Kata Sandi</strong> yang terdaftar (contoh: <code>operator123</code> atau <code>admin123</code>). Klik ikon mata jika ingin memeriksa karakter sandi.</li>
+      <li>Klik tombol biru <strong>"Masuk ke Sistem"</strong>. Setelah verifikasi sesi berhasil, sistem akan mengarahkan Anda ke Dashboard sesuai peran.</li>
+    </ol>
+  </div>
+
+  <div class="page-break">
+    <h3 style="color: #1E3A8A; font-size: 10.5pt; margin-top: 10px;">Penanganan Kesalahan Login &amp; Validasi Formulir:</h3>
+    <p>Apabila nama pengguna atau kata sandi tidak cocok, sistem akan menampilkan notifikasi peringatan berwarna merah di atas formulir login dan mencegah akses masuk demi keamanan data perusahaan.</p>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/login (Validation Error)</span>
+      </div>
+      <img src="../assets/screenshots/02_login_error_validation.png" alt="Validasi Error Login">
+      <figcaption>Gambar 1.2: Peringatan Sistem jika Form Kosong atau Kredensial Tidak Sesuai</figcaption>
+    </figure>
+
+    <h3 style="color: #1E3A8A; font-size: 10.5pt; margin-top: 14px;">Dukungan Mode Gelap (Dark Mode) untuk Efisiensi Staf:</h3>
+    <p>Sistem dilengkapi toggle mode tampilan di sudut kanan atas. Pengguna dapat berganti antara mode terang (*Light Mode*) dan mode gelap (*Dark Mode*) untuk kenyamanan mata saat bekerja di malam hari:</p>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/login (Dark Mode)</span>
+      </div>
+      <img src="../assets/screenshots/31_login_dark_mode.png" alt="Login Dark Mode">
+      <figcaption>Gambar 1.3: Tampilan Antarmuka Login dalam Mode Gelap (Dark Theme)</figcaption>
+    </figure>
+
+    <h3 style="margin-top: 16px;">Tabel Pemecahan Masalah Autentikasi Pengguna:</h3>
     <table class="manual-table troubleshoot-table">
       <thead>
         <tr>
@@ -269,626 +338,395 @@
         </tr>
       </thead>
       <tbody>
-        <tr><td>Muncul pesan merah: <em>"Nama pengguna atau kata sandi salah"</em></td><td>Huruf besar/kecil tidak cocok atau salah ketik karakter.</td><td>Pastikan tombol Caps Lock mati, ketik ulang <code>operator</code> dan <code>operator123</code> dengan teliti.</td></tr>
-        <tr><td>Layar berputar terus / tidak merespons</td><td>Koneksi internet kantor terputus atau server restart.</td><td>Periksa koneksi internet Anda, lalu segarkan halaman dengan menekan tombol <code>F5</code>.</td></tr>
-        <tr><td>Sesi tiba-tiba kembali ke halaman login</td><td>Pengguna tidak aktif dalam waktu lama (*session timeout*).</td><td>Ketik ulang username dan password Anda untuk memperbarui sesi kerja yang aman.</td></tr>
+        <tr><td>Muncul pesan merah: <em>"Nama pengguna atau kata sandi salah"</em></td><td>Huruf besar/kecil tidak cocok atau ada salah ketik karakter sandi.</td><td>Pastikan tombol Caps Lock mati, lalu ketik ulang <code>operator</code> / <code>operator123</code> dengan teliti.</td></tr>
+        <tr><td>Layar berputar terus / tidak merespons</td><td>Koneksi internet kantor terputus atau server sedang proses restart.</td><td>Periksa koneksi jaringan Anda, lalu segarkan halaman peramban dengan menekan tombol <code>F5</code>.</td></tr>
+        <tr><td>Sesi tiba-tiba keluar sendiri ke layar login</td><td>Pengguna tidak aktif dalam waktu lama (*session timeout*).</td><td>Ketik ulang username dan password Anda untuk memperbarui sesi kerja yang aman.</td></tr>
       </tbody>
     </table>
   </div>
 
   <!-- ==========================================================================
-       BAB 2: NAVIGASI ANTARMUKA & DASHBOARD EKSEKUTIF
+       BAB 2: PANDUAN OPERASIONAL PERAN ADMIN (OPERASIONAL PROYEK & PENAGIHAN)
        ========================================================================== -->
   <div class="page-break">
     <h1 class="chapter-title">
-      BAB 2: NAVIGASI ANTARMUKA &amp; DASHBOARD EKSEKUTIF
-      <span class="chapter-tag">MODUL MONITORING</span>
+      BAB 2: PANDUAN OPERASIONAL PERAN ADMIN
+      <span class="chapter-tag">OPERASIONAL PROYEK &amp; PENAGIHAN</span>
     </h1>
 
-    <div class="ribbon-flow">
-      <span class="ribbon-step"><strong>1.</strong> Buka Dashboard</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>2.</strong> Cek Sisa Piutang</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>3.</strong> Pantau Kas Masuk</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>4.</strong> Evaluasi Omzet Tahunan</span>
-    </div>
-
-    <h2>2.1 "Ini Untuk Apa &amp; Kenapa Ada?"</h2>
-    <p>Dashboard adalah layar kendali eksekutif untuk mengetahui kesehatan finansial dan operasional CV. ANDARA secara instan tanpa perlu merekap pembukuan manual di kertas.</p>
-
-    <h2>2.2 Anatomi Dashboard &amp; Pembesaran Kartu Indikator Finansial</h2>
-    <div class="zoom-grid">
-      <div class="zoom-card">
-        <div class="zoom-card-header">Layar Dashboard Lengkap</div>
-        <img src="../assets/screenshots/03_dashboard_operator.png" alt="Dashboard Operator">
-        <div class="zoom-caption">Gambar 2.1: Tampilan Dashboard Eksekutif Pengguna Role Operator</div>
-      </div>
-      <div class="zoom-card zoom-highlight">
-        <div class="zoom-card-header">🔍 Pembesaran 4 Kartu Metrik Utama</div>
-        <img src="../assets/screenshots/zoom_02_dashboard_kpi_cards.png" alt="Zoom KPI Cards">
-        <div class="zoom-caption">Gambar 2.2: Pembesaran 4 Kartu Indikator Likuiditas &amp; Piutang</div>
-      </div>
-    </div>
-
-    <p><strong>Penjelasan 4 Kartu Indikator Finansial:</strong></p>
+    <h2 class="section-title">2.1 Profil Peran &amp; Struktur Navigasi Sidebar Admin</h2>
+    <p>Administrator Operasional bertanggung jawab atas pencatatan harian data mitra rekanan (*clients*), proyek pekerjaan lapangan, inventarisasi volume dan tarif item pekerjaan, penerbitan Surat Penawaran Harga (SPH), serta penerbitan Faktur Penjualan (Invoices) bertahap.</p>
+    <p>Saat staf login dengan kredensial <code>admin</code>, navigasi sidebar secara cerdas membatasi menu pada lingkup non-kasir:</p>
     <ul>
-      <li><span class="pin-red">①</span> <strong>Total Omzet Penjualan:</strong> Akumulasi nilai proyek yang telah resmi ditagihkan melalui Faktur.</li>
-      <li><span class="pin-red">②</span> <strong>Total Kas/Bank Diterima:</strong> Nominal rupiah riil yang telah berhasil ditarik dan masuk ke kas perusahaan.</li>
-      <li><span class="pin-red">③</span> <strong>Total Sisa Piutang (Outstanding):</strong> Sisa tagihan yang belum dibayar klien dan wajib segera ditagih.</li>
-      <li><span class="pin-red">④</span> <strong>Saldo Deposit Pelanggan:</strong> Total dana titipan / kelebihan transfer milik mitra yang mengendap di kas CV. ANDARA.</li>
+      <li><strong>Dashboard:</strong> Ringkasan proyek, omzet penjualan yang telah ditagihkan, dan status SPH.</li>
+      <li><strong>Data Pelanggan:</strong> Basis data mitra, kontak PIC, alamat faktur, dan NPWP.</li>
+      <li><strong>Kegiatan:</strong> Manajemen proyek lapangan, lokasi kerja, dan rincian item pekerjaan.</li>
+      <li><strong>Katalog Item:</strong> Basis data tarif standar bahan baku, sewa alat berat, dan jasa teknisi.</li>
+      <li><strong>Penawaran (SPH):</strong> Pembuatan surat penawaran harga resmi, alur persetujuan, dan addendum.</li>
+      <li><strong>Faktur Penjualan:</strong> Penerbitan tagihan termin (DP 30%, Progres 50% potong DP, Pelunasan).</li>
+      <li><strong>Konfigurasi Nomor:</strong> Pengaturan pola penomoran dokumen otomatis.</li>
+      <li><strong>Pembayaran &amp; Deposit:</strong> <em>Terkunci dalam mode Read-Only</em> (hanya dapat melihat histori).</li>
     </ul>
 
-    <h2>2.3 Matriks Perbandingan Akses Menu: Operator vs Admin</h2>
-    <table class="manual-table">
-      <thead>
-        <tr>
-          <th style="width: 30%;">Menu Navigasi Sidebar</th>
-          <th style="width: 20%; text-align: center;">Role OPERATOR</th>
-          <th style="width: 20%; text-align: center;">Role ADMIN</th>
-          <th style="width: 30%;">Keterangan Regulasi Sistem</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>Master Pelanggan &amp; Katalog Tarif</strong></td><td style="text-align: center; color: #059669; font-weight: 700;">Akses Penuh</td><td style="text-align: center; color: #059669; font-weight: 700;">Akses Penuh</td><td>Bebas input dan perbarui data master</td></tr>
-        <tr><td><strong>Kegiatan &amp; Item Pekerjaan</strong></td><td style="text-align: center; color: #059669; font-weight: 700;">Akses Penuh</td><td style="text-align: center; color: #059669; font-weight: 700;">Akses Penuh</td><td>Kelola survei fisik &amp; volume lapangan</td></tr>
-        <tr><td><strong>Penawaran Harga (SPH)</strong></td><td style="text-align: center; color: #059669; font-weight: 700;">Akses Penuh</td><td style="text-align: center; color: #059669; font-weight: 700;">Akses Penuh</td><td>Penerbitan dokumen penawaran resmi</td></tr>
-        <tr><td><strong>Faktur Penjualan (Invoice)</strong></td><td style="text-align: center; color: #059669; font-weight: 700;">Akses Penuh</td><td style="text-align: center; color: #059669; font-weight: 700;">Akses Penuh</td><td>Terbitkan tagihan termin dan pelunasan</td></tr>
-        <tr><td><strong>Pembayaran Masuk (Kas/Bank)</strong></td><td style="text-align: center; color: #059669; font-weight: 700;">Akses Penuh</td><td style="text-align: center; color: #DC2626; font-weight: 700;">Terkunci (Read-Only)</td><td>Admin dilarang memutasi transaksi kas</td></tr>
-        <tr><td><strong>Deposit Customer (Buku Kas)</strong></td><td style="text-align: center; color: #059669; font-weight: 700;">Akses Penuh</td><td style="text-align: center; color: #DC2626; font-weight: 700;">Terkunci (Read-Only)</td><td>Admin dilarang memotong saldo titipan</td></tr>
-        <tr><td><strong>Kwitansi Resmi &amp; Rekap</strong></td><td style="text-align: center; color: #059669; font-weight: 700;">Akses Penuh</td><td style="text-align: center; color: #059669; font-weight: 700;">Akses Penuh</td><td>Admin dapat melihat dan mencetak dokumen</td></tr>
-      </tbody>
-    </table>
+    <h2 class="section-title">2.2 Dashboard Khusus Admin</h2>
+    <p>Dashboard Admin menyajikan metrik penting terkait operasional proyek yang sedang berjalan, jumlah dokumen penawaran yang menunggu persetujuan klien, dan total nilai penagihan.</p>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/ (Admin Dashboard)</span>
+      </div>
+      <img src="../assets/screenshots/29_dashboard_admin.png" alt="Dashboard Admin">
+      <figcaption>Gambar 2.1: Tampilan Dashboard Operasional Pengguna Role Admin</figcaption>
+    </figure>
   </div>
 
-  <!-- ==========================================================================
-       BAB 3: MANAJEMEN MASTER DATA CUSTOMER (PELANGGAN)
-       ========================================================================== -->
   <div class="page-break">
-    <h1 class="chapter-title">
-      BAB 3: MASTER DATA CUSTOMER (PELANGGAN)
-      <span class="chapter-tag">DATA MASTER</span>
-    </h1>
+    <div class="scenario-badge">Skenario Operasional Admin 1</div>
+    <h2 class="section-title">2.3 Skenario 1: Pendaftaran Master Customer Baru (Client Profiling)</h2>
+    <p>Setiap proyek baru wajib terikat pada satu mitra yang terdaftar di basis data Master Pelanggan. Pendaftaran customer dilakukan satu kali untuk seluruh transaksi di masa depan.</p>
 
-    <div class="ribbon-flow">
-      <span class="ribbon-step"><strong>1.</strong> Menu Pelanggan</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>2.</strong> Klik "+ Tambah Customer"</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>3.</strong> Isi Identitas &amp; PIC</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>4.</strong> Simpan Mitra</span>
-    </div>
+    <p><strong>Langkah-Langkah Mendaftarkan Customer Baru:</strong></p>
+    <ol class="step-list">
+      <li>Klik menu <strong>Pelanggan</strong> pada sidebar navigasi di sebelah kiri.</li>
+      <li>Pada halaman daftar pelanggan, klik tombol biru <strong>"+ Tambah Customer"</strong> di sudut kanan atas.</li>
+    </ol>
 
-    <h2>3.1 "Ini Untuk Apa &amp; Kenapa Ada?"</h2>
-    <p>Modul Pelanggan menyimpan basis data seluruh korporasi rekanan, instansi pemerintah, dan klien perorangan. Dokumen SPH, Faktur, dan Kwitansi mengambil data dari modul ini sehingga alamat penagihan dan nama PIC tercetak konsisten.</p>
-
-    <h2>3.2 Formulir Pendaftaran Customer Baru &amp; Pembesaran Input</h2>
-    <div class="zoom-grid">
-      <div class="zoom-card">
-        <div class="zoom-card-header">Tabel Master Customer</div>
-        <img src="../assets/screenshots/05_customer_list.png" alt="Daftar Pelanggan">
-        <div class="zoom-caption">Gambar 3.1: Tabel Master Pelanggan Lengkap dengan Saldo Deposit</div>
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/customers</span>
       </div>
-      <div class="zoom-card zoom-highlight">
-        <div class="zoom-card-header">🔍 Pembesaran Modal Tambah Customer</div>
-        <img src="../assets/screenshots/zoom_03_customer_modal_inputs.png" alt="Zoom Modal Customer">
-        <div class="zoom-caption">Gambar 3.2: Pembesaran Formulir Modal Tambah Customer Baru</div>
+      <img src="../assets/screenshots/05_customer_list.png" alt="Daftar Pelanggan">
+      <figcaption>Gambar 2.2: Tabel Master Pelanggan Lengkap dengan Pencarian Instan dan Monitoring Saldo Deposit</figcaption>
+    </figure>
+
+    <ol class="step-list" start="3">
+      <li>Sistem akan menampilkan formulir modal tambah customer. Isi seluruh kolom bertanda bintang merah (*):</li>
+    </ol>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/customers (Modal Form)</span>
       </div>
-    </div>
+      <img src="../assets/screenshots/06_customer_create_modal.png" alt="Modal Tambah Customer">
+      <figcaption>Gambar 2.3: Formulir Modal Pendaftaran Customer Baru</figcaption>
+    </figure>
 
-    <p><strong>Urutan Pengisian Formulir (Pin Merah):</strong></p>
-    <ul>
-      <li><span class="pin-red">①</span> <strong>Nama Customer:</strong> Nama resmi instansi/perusahaan rekanan.</li>
-      <li><span class="pin-red">②</span> <strong>Kontak PIC:</strong> Nama staf penanggung jawab koordinasi lapangan.</li>
-      <li><span class="pin-red">③</span> <strong>Telepon / WhatsApp:</strong> Nomor kontak untuk konfirmasi jatuh tempo invoice.</li>
-      <li><span class="pin-red">④</span> <strong>Alamat Kantor:</strong> Alamat domisili yang akan tercetak di lembar faktur.</li>
-      <li><span class="pin-red">⑤</span> <strong>Tombol Simpan Customer:</strong> Menyimpan mitra ke database sistem.</li>
-    </ul>
-
-    <h2>3.3 Kamus Formulir Customer: "Ini Diisi Apa?"</h2>
     <table class="manual-table">
       <thead>
         <tr>
-          <th style="width: 25%;">Nama Kolom</th>
-          <th style="width: 15%;">Status</th>
+          <th style="width: 24%;">Kolom Input</th>
+          <th style="width: 14%;">Status</th>
           <th style="width: 30%;">Contoh Isian</th>
-          <th style="width: 30%;">Penjelasan Fungsi</th>
+          <th style="width: 32%;">Dampak / Aturan Pengisian</th>
         </tr>
       </thead>
       <tbody>
-        <tr><td><strong>Kode Pelanggan</strong></td><td><span class="badge-required">Wajib</span></td><td><code>CUST-001</code></td><td>Identitas unik sistem untuk relasi transaksi.</td></tr>
-        <tr><td><strong>Nama Customer</strong></td><td><span class="badge-required">Wajib</span></td><td>PT. Mahakarya Citra Sejahtera</td><td>Nama resmi instansi yang tercetak di KOP faktur.</td></tr>
-        <tr><td><strong>Kontak PIC</strong></td><td><span class="badge-required">Wajib</span></td><td>Bambang Wijaya</td><td>Nama kontak person untuk pengantaran dokumen tagihan.</td></tr>
-        <tr><td><strong>Telepon / WhatsApp</strong></td><td><span class="badge-required">Wajib</span></td><td>021-5551234 / 08123456789</td><td>Nomor aktif untuk pengiriman notifikasi faktur.</td></tr>
-        <tr><td><strong>Alamat Kantor</strong></td><td><span class="badge-required">Wajib</span></td><td>Gedung Mahakarya Lt. 12, Jakarta</td><td>Alamat penagihan surat fisik dan faktur pajak.</td></tr>
-        <tr><td><strong>Email Resmi</strong></td><td><span class="badge-optional">Opsional</span></td><td>finance@mahakarya.co.id</td><td>Alamat tujuan pengiriman softcopy invoice PDF.</td></tr>
+        <tr><td><strong>Kode Pelanggan</strong></td><td><span class="badge-required">Wajib</span></td><td><code>CUST-001</code></td><td>Identitas unik sistem untuk relasi transaksi faktur.</td></tr>
+        <tr><td><strong>Nama Customer</strong></td><td><span class="badge-required">Wajib</span></td><td>PT. Mahakarya Citra Sejahtera</td><td>Nama resmi instansi yang tercetak di KOP penawaran dan faktur.</td></tr>
+        <tr><td><strong>Kontak PIC</strong></td><td><span class="badge-required">Wajib</span></td><td>Bambang Wijaya</td><td>Nama staf rekanan untuk konfirmasi penagihan dan surat jalan.</td></tr>
+        <tr><td><strong>Telepon / WhatsApp</strong></td><td><span class="badge-required">Wajib</span></td><td>021-5551234 / 08123456789</td><td>Nomor aktif untuk pengiriman notifikasi invoice.</td></tr>
+        <tr><td><strong>Alamat Kantor</strong></td><td><span class="badge-required">Wajib</span></td><td>Gedung Mahakarya Lt. 12, Jakarta</td><td>Alamat tujuan fisik pengiriman surat tagihan resmi.</td></tr>
+        <tr><td><strong>Email Resmi</strong></td><td><span class="badge-optional">Opsional</span></td><td>finance@mahakarya.co.id</td><td>Tujuan pengiriman softcopy invoice PDF digital.</td></tr>
       </tbody>
     </table>
 
-    <h2>3.4 Tabel Troubleshooting Cepat: Modul Pelanggan</h2>
-    <table class="manual-table troubleshoot-table">
-      <thead>
-        <tr>
-          <th style="width: 32%;">Masalah yang Sering Terjadi</th>
-          <th style="width: 30%;">Penyebab Masalah</th>
-          <th style="width: 38%;">Solusi Konkret yang Harus Dilakukan</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>Tombol <em>"Simpan Customer"</em> tidak aktif / abu-abu</td><td>Kolom wajib (Nama, PIC, Telepon, atau Alamat) masih kosong.</td><td>Periksa kolom bertanda bintang merah (*), pastikan seluruhnya terisi.</td></tr>
-        <tr><td>Nama customer tidak muncul saat membuat SPH baru</td><td>Customer berada dalam status non-aktif (*inactive*).</td><td>Buka Data Pelanggan, pilih filter status "Semua", lalu klik tombol aktifkan mitra tersebut.</td></tr>
-      </tbody>
-    </table>
+    <ol class="step-list" start="4">
+      <li>Klik tombol <strong>"Simpan Customer"</strong> di bagian bawah formulir modal. Data pelanggan berhasil tersimpan dan siap dipilih saat membuat proyek kegiatan.</li>
+    </ol>
   </div>
 
-  <!-- ==========================================================================
-       BAB 4: MANAJEMEN KEGIATAN & KATALOG ITEM PEKERJAAN
-       ========================================================================== -->
   <div class="page-break">
-    <h1 class="chapter-title">
-      BAB 4: KEGIATAN &amp; KATALOG ITEM PEKERJAAN
-      <span class="chapter-tag">OPERASIONAL PROYEK</span>
-    </h1>
+    <div class="scenario-badge">Skenario Operasional Admin 2</div>
+    <h2 class="section-title">2.4 Skenario 2: Pencarian &amp; Pemeliharaan Data Mitra (Customer Inquiry &amp; Edit)</h2>
+    <p>Admin dapat mencari data mitra eksisting berdasarkan nama, kode pelanggan, atau nama PIC, serta melihat riwayat proyek dan saldo deposit yang mengendap.</p>
 
-    <div class="ribbon-flow">
-      <span class="ribbon-step"><strong>1.</strong> Buat Kegiatan</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>2.</strong> Tambah Item Pekerjaan</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>3.</strong> Isi Volume &amp; Satuan</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>4.</strong> Subtotal Otomatis Terhitung</span>
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/customers/1</span>
+      </div>
+      <img src="../assets/screenshots/07_customer_detail_profile.png" alt="Detail Profil Pelanggan">
+      <figcaption>Gambar 2.4: Informasi Profil Pelanggan Lengkap, Riwayat Proyek, dan Saldo Deposit Mengendap</figcaption>
+    </figure>
+
     </div>
 
-    <h2>4.1 "Ini Untuk Apa &amp; Kenapa Ada?"</h2>
-    <p>Kegiatan adalah wadah inventarisasi fisik pekerjaan proyek di lapangan. Di modul ini tim teknis memasukkan volume fisik (panjang partisi, meter persegi pengecatan, titik instalasi) dan harga satuan pekerjaan.</p>
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Admin 3</div>
+    <h2 class="section-title">2.5 Skenario 3: Pembuatan Kegiatan/Proyek Lapangan Baru</h2>
+    <p>Kegiatan adalah payung operasional untuk setiap pekerjaan fisik. Di dalam kegiatan, Admin mencatat nama proyek, tanggal mulai/selesai, serta lokasi penugasan tim CV. ANDARA.</p>
 
-    <h2>4.2 Anatomi Layar Kegiatan &amp; Pembesaran Kalkulasi Volume</h2>
-    <div class="zoom-grid">
-      <div class="zoom-card">
-        <div class="zoom-card-header">Daftar Kegiatan Proyek</div>
-        <img src="../assets/screenshots/08_kegiatan_list.png" alt="Daftar Kegiatan">
-        <div class="zoom-caption">Gambar 4.1: Daftar Seluruh Kegiatan Proyek yang Sedang Berjalan</div>
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/kegiatan</span>
       </div>
-      <div class="zoom-card zoom-highlight">
-        <div class="zoom-card-header">🔍 Pembesaran Tabel Volume &amp; Subtotal</div>
-        <img src="../assets/screenshots/zoom_04_kegiatan_volume_calc.png" alt="Zoom Volume Kegiatan">
-        <div class="zoom-caption">Gambar 4.2: Pembesaran Rincian Item Pekerjaan &amp; Rumus Subtotal Otomatis</div>
+      <img src="../assets/screenshots/08_kegiatan_list.png" alt="Daftar Kegiatan Proyek">
+      <figcaption>Gambar 2.5: Daftar Kegiatan Proyek Lapangan yang Sedang Berjalan</figcaption>
+    </figure>
+
+    <p><strong>Langkah Pembuatan Kegiatan Baru:</strong></p>
+    <ol class="step-list">
+      <li>Masuk ke menu <strong>Kegiatan</strong> pada sidebar navigasi.</li>
+      <li>Klik tombol <strong>"+ Tambah Kegiatan"</strong>.</li>
+      <li>Pilih <strong>Customer</strong> pemesan pekerjaan dari dropdown.</li>
+      <li>Ketikkan <strong>Nama Kegiatan</strong> (contoh: <em>Pekerjaan Renovasi Interior Gedung Kantor Pusat</em>).</li>
+      <li>Tentukan <strong>Lokasi Pekerjaan</strong> dan <strong>Estimasi Tanggal Mulai / Selesai</strong>.</li>
+      <li>Klik <strong>Simpan Kegiatan</strong>. Sistem akan menerbitkan nomor kode kegiatan resmi.</li>
+    </ol>
+  </div>
+
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Admin 4</div>
+    <h2 class="section-title">2.6 Skenario 4: Inventarisasi Rincian Item Pekerjaan (Kalkulasi Volume &times; Tarif)</h2>
+    <p>Setelah Kegiatan dibuat, langkah penting berikutnya adalah memasukkan rincian volume pekerjaan dan tarif harga satuan. Di modul ini sistem mengunci kalkulasi otomatis tanpa pembulatan liar.</p>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/kegiatan/1 (Item Details)</span>
       </div>
-    </div>
+      <img src="../assets/screenshots/09_kegiatan_detail_items.png" alt="Detail Item Pekerjaan Kegiatan">
+      <figcaption>Gambar 2.6: Tabel Rincian Item Pekerjaan, Volume, Satuan, dan Harga Satuan</figcaption>
+    </figure>
 
     <div class="callout callout-tip avoid-break">
-      <div class="callout-title">Rumus Baku Finansial CV. ANDARA</div>
+      <div class="callout-title">Rumus Integritas Finansial Backend CV. ANDARA</div>
       <p style="font-size: 9.5pt; text-align: center; margin: 4px 0; font-weight: 700; color: #065F46;">
         Subtotal Item = Volume Fisik &times; Harga Satuan (Rp)
       </p>
-      <p>Sistem backend mengunci perhitungan ini secara otomatis (*authoritative truth*). Total nilai kegiatan merupakan penjumlahan murni seluruh subtotal item tanpa toleransi kesalahan manusia.</p>
+      <p>Sistem backend Spring Boot menghitung nilai subtotal secara otomatis pada level server (*authoritative financial calculation*). Input subtotal dari pengguna tidak dipercaya mentah-mentah untuk mencegah salah ketik.</p>
     </div>
 
-    <h2>4.3 Matriks Tombol: "Kalau Diklik Bakal Gimana?"</h2>
-    <table class="manual-table action-matrix-table">
-      <thead>
-        <tr>
-          <th style="width: 25%;">Tombol Aksi</th>
-          <th style="width: 25%;">Prasyarat Klik</th>
-          <th style="width: 25%;">Efek di Layar (Visual)</th>
-          <th style="width: 25%;">Efek di Server &amp; Modul Lain</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>`+ Tambah Item Pekerjaan`</strong></td><td>Di rincian kegiatan</td><td>Muncul formulir input item baru</td><td>Menyiapkan slot data item di kegiatan</td></tr>
-        <tr><td><strong>`Pilih dari Katalog`</strong></td><td>Modal item terbuka</td><td>Muncul daftar bahan baku &amp; tarif standar</td><td>Mengisi nama, satuan, dan standar harga otomatis</td></tr>
-        <tr><td><strong>`Simpan Item`</strong></td><td>Volume &amp; harga &gt; 0</td><td>Baris item masuk ke tabel, subtotal terhitung</td><td>Nilai kegiatan diperbarui, siap ditarik ke SPH</td></tr>
-      </tbody>
-    </table>
+    </div>
+
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Admin 5</div>
+    <h2 class="section-title">2.7 Skenario 5: Pengelolaan Database Katalog Tarif Master</h2>
+    <p>Untuk mempercepat penginputan dan menyeragamkan standar penawaran harga di seluruh proyek, sistem menyediakan database Katalog Master Item &amp; Tarif.</p>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/items</span>
+      </div>
+      <img src="../assets/screenshots/10_item_catalog_list.png" alt="Katalog Master Item dan Tarif">
+      <figcaption>Gambar 2.7: Database Master Katalog Bahan Material, Sewa Alat, dan Jasa Tenaga Kerja</figcaption>
+    </figure>
+
+    <p>Saat staf menambahkan item pada kegiatan, cukup klik tombol <strong>"Pilih dari Katalog"</strong>. Nama item, satuan baku (m&sup2;, m&sup1;, titik, unit), dan harga standar CV. ANDARA akan otomatis terisi ke formulir.</p>
   </div>
 
-  <!-- ==========================================================================
-       BAB 5: SURAT PENAWARAN HARGA (SPH)
-       ========================================================================== -->
   <div class="page-break">
-    <h1 class="chapter-title">
-      BAB 5: SURAT PENAWARAN HARGA (SPH)
-      <span class="chapter-tag">PENAWARAN BIAYA</span>
-    </h1>
+    <div class="scenario-badge">Skenario Operasional Admin 6</div>
+    <h2 class="section-title">2.8 Skenario 6: Pembuatan Surat Penawaran Harga (SPH) dari Kegiatan</h2>
+    <p>Surat Penawaran Harga (SPH) adalah dokumen formal berkop CV. ANDARA yang diajukan kepada calon pelanggan. Penawaran ini ditarik langsung dari Kegiatan yang telah diinput rincian itemnya.</p>
 
-    <div class="ribbon-flow">
-      <span class="ribbon-step"><strong>1.</strong> Buat SPH Baru</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>2.</strong> Centang Item Kegiatan</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>3.</strong> Simpan Draft</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>4.</strong> Ajukan Penawaran</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>5.</strong> Disetujui (Approved)</span>
-    </div>
-
-    <h2>5.1 "Ini Untuk Apa &amp; Kenapa Ada?"</h2>
-    <p>SPH adalah dokumen penawaran harga resmi berkop CV. ANDARA yang diajukan kepada calon pelanggan. Penawaran ini ditarik langsung dari Kegiatan agar rincian pekerjaan tidak perlu diketik ulang dua kali (*efisiensi kerja dan pencegahan salah ketik*).</p>
-
-    <h2>5.2 Anatomi Layar SPH &amp; Pembesaran Pilihan Item &amp; Status</h2>
-    <div class="zoom-grid">
-      <div class="zoom-card zoom-highlight">
-        <div class="zoom-card-header">🔍 Pembesaran Pemilihan Item SPH</div>
-        <img src="../assets/screenshots/zoom_05_sph_item_selection.png" alt="Zoom SPH Items">
-        <div class="zoom-caption">Gambar 5.1: Pembesaran Form Pemilihan Item &amp; Penentuan Diskon/Pajak</div>
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/penawaran</span>
       </div>
-      <div class="zoom-card zoom-highlight">
-        <div class="zoom-card-header">🔍 Pembesaran Tombol Aksi Status SPH</div>
-        <img src="../assets/screenshots/zoom_06_sph_status_actions.png" alt="Zoom SPH Actions">
-        <div class="zoom-caption">Gambar 5.2: Pembesaran Bilah Aksi: Ajukan, Setujui, dan Cetak PDF</div>
+      <img src="../assets/screenshots/11_sph_list.png" alt="Daftar Dokumen SPH">
+      <figcaption>Gambar 2.8: Direktori Dokumen SPH dengan Status (Draft, Diajukan, Disetujui, Addendum)</figcaption>
+    </figure>
+
+    <p><strong>Langkah Pembuatan SPH Baru:</strong></p>
+    <ol class="step-list">
+      <li>Klik menu <strong>Penawaran (SPH)</strong> &rarr; Klik tombol <strong>"+ Buat SPH Baru"</strong>.</li>
+      <li>Pilih nama Customer dan pilih Kegiatan pekerjaan yang akan ditawarkan.</li>
+      <li>Sistem otomatis menampilkan seluruh item dari kegiatan tersebut. Centang item-item yang akan dimasukkan ke dalam surat penawaran harga ini.</li>
+    </ol>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/penawaran/create</span>
       </div>
-    </div>
+      <img src="../assets/screenshots/12_sph_create_form.png" alt="Form Buat SPH">
+      <figcaption>Gambar 2.9: Formulir Penarikan Item Kegiatan Menjadi Dokumen Penawaran Formal</figcaption>
+    </figure>
 
-    <h2>5.3 Matriks Tombol SPH: "Kalau Diklik Bakal Gimana?"</h2>
-    <table class="manual-table action-matrix-table">
-      <thead>
-        <tr>
-          <th style="width: 22%;">Tombol Aksi</th>
-          <th style="width: 25%;">Prasyarat Klik</th>
-          <th style="width: 25%;">Efek Langsung di Layar</th>
-          <th style="width: 28%;">Efek di Database &amp; Status Sistem</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>`Simpan Draft`</strong></td><td>Customer &amp; Kegiatan dipilih</td><td>Kembali ke daftar dengan badge abu-abu <code>DRAFT</code></td><td>Tersimpan sebagai draft; belum bisa ditagihkan ke Faktur</td></tr>
-        <tr><td><strong>`Ajukan Penawaran`</strong></td><td>SPH berstatus <code>DRAFT</code></td><td>Badge status berubah menjadi kuning <code>DIAJUKAN</code></td><td>Dokumen penawaran terkunci; tercatat tanggal pengajuan</td></tr>
-        <tr><td><strong>`Setujui SPH (Approve)`</strong></td><td>Klien menyepakati harga</td><td>Badge berubah menjadi hijau <code>DISETUJUI</code></td><td>Status jadi <code>APPROVED</code>; tombol "Buat Faktur" aktif</td></tr>
-        <tr><td><strong>`Cetak SPH (PDF)`</strong></td><td>Dokumen tersimpan</td><td>Membuka lembar cetak A4 berkop CV. ANDARA</td><td>Siap dicetak fisik atau dikirim PDF via WhatsApp</td></tr>
-      </tbody>
-    </table>
-
-    <h2>5.4 Tabel Troubleshooting Cepat: Modul SPH</h2>
-    <table class="manual-table troubleshoot-table">
-      <thead>
-        <tr>
-          <th style="width: 32%;">Masalah yang Sering Terjadi</th>
-          <th style="width: 30%;">Penyebab Masalah</th>
-          <th style="width: 38%;">Solusi Konkret yang Harus Dilakukan</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>Kenapa tombol <em>"Buat Faktur"</em> tidak muncul di SPH?</td><td>Status penawaran masih <code>DRAFT</code> atau <code>DIAJUKAN</code>.</td><td>Klik tombol hijau <strong>"Setujui SPH"</strong> terlebih dahulu agar status berubah menjadi <code>APPROVED</code>.</td></tr>
-        <tr><td>Klien minta revisi volume setelah SPH disetujui</td><td>SPH yang disetujui terkunci demi integritas audit.</td><td>Terbitkan <strong>SPH Addendum</strong> melalui tombol "Tambah Addendum" untuk memuat pekerjaan tambah/kurang.</td></tr>
-      </tbody>
-    </table>
+    <ol class="step-list" start="4">
+      <li>Tentukan diskon khusus (jika ada) dan periksa persentase PPN (0% atau 11%).</li>
+      <li>Klik tombol <strong>"Simpan Draft SPH"</strong>. Dokumen penawaran tersimpan dengan status <code>DRAFT</code>.</li>
+    </ol>
   </div>
 
-  <!-- ==========================================================================
-       BAB 6: FAKTUR PENJUALAN (INVOICE) & TERMIN
-       ========================================================================== -->
   <div class="page-break">
-    <h1 class="chapter-title">
-      BAB 6: FAKTUR PENJUALAN &amp; PENAGIHAN BERTAHAP
-      <span class="chapter-tag">PENAGIHAN INVOICE</span>
-    </h1>
+    <div class="scenario-badge">Skenario Operasional Admin 7</div>
+    <h2 class="section-title">2.9 Skenario 7: Pengajuan SPH ke Pelanggan &amp; Alur Persetujuan (Approval Flow)</h2>
+    <p>Untuk menjamin keabsahan hukum penagihan, dokumen penawaran memiliki siklus status berjenjang:</p>
 
-    <div class="ribbon-flow">
-      <span class="ribbon-step"><strong>1.</strong> Buat Faktur</span>
+    <div class="ribbon-flow" style="margin: 8px 0 14px 0;">
+      <span class="ribbon-step"><code>DRAFT</code></span>
       <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>2.</strong> Pilih Mode Termin / Volume</span>
+      <span class="ribbon-step"><code>DIAJUKAN (SENT)</code></span>
       <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>3.</strong> Centang Potong DP (Termin 2)</span>
+      <span class="ribbon-step"><code>DISETUJUI (APPROVED)</code></span>
       <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>4.</strong> Terbitkan Faktur</span>
+      <span class="ribbon-step">Tombol "Buat Faktur" Aktif</span>
     </div>
 
-    <h2>6.1 "Ini Untuk Apa &amp; Kenapa Ada?"</h2>
-    <p>Faktur Penjualan adalah tagihan resmi berkekuatan hukum. Faktur diterbitkan dari SPH yang telah disetujui, mendukung penagihan termin (uang muka DP, termin progres fisik, dan pelunasan) serta retensi pemeliharaan 5%.</p>
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/penawaran/3 (Detail Actions)</span>
+      </div>
+      <img src="../assets/screenshots/13_sph_detail_view.png" alt="Detail SPH">
+      <figcaption>Gambar 2.10: Halaman Detail Dokumen SPH dengan Tombol Ajukan, Setujui, dan Cetak PDF</figcaption>
+    </figure>
 
-    <h2>6.2 Anatomi Layar Faktur &amp; Pembesaran Opsi Termin DP</h2>
-    <div class="zoom-grid">
-      <div class="zoom-card">
-        <div class="zoom-card-header">Daftar Faktur Penjualan</div>
-        <img src="../assets/screenshots/15_invoice_list.png" alt="Daftar Faktur">
-        <div class="zoom-caption">Gambar 6.1: Daftar Tagihan Faktur, Status Bayar, dan Sisa Piutang</div>
+    <p><strong>Langkah Mengubah Status SPH:</strong></p>
+    <ol class="step-list">
+      <li>Saat penawaran dikirim ke klien via email/kurir, buka detail SPH lalu klik tombol kuning <strong>"Ajukan Penawaran"</strong>. Status berubah menjadi <code>DIAJUKAN</code> dan data harga terkunci.</li>
+      <li>Setelah klien menyetujui harga dan menandatangani surat kesepakatan, buka kembali SPH lalu klik tombol hijau <strong>"Setujui SPH (Approve)"</strong>.</li>
+      <li>Status resmi menjadi <code>APPROVED</code>. Seketika itu pula tombol <strong>"Buat Faktur"</strong> muncul di layar.</li>
+    </ol>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/penawaran/3/print</span>
       </div>
-      <div class="zoom-card zoom-highlight">
-        <div class="zoom-card-header">🔍 Pembesaran Opsi Termin &amp; Potong DP</div>
-        <img src="../assets/screenshots/zoom_07_invoice_termin_toggle.png" alt="Zoom Termin Faktur">
-        <div class="zoom-caption">Gambar 6.2: Pembesaran Form Pemilihan Mode Termin &amp; Centang Potong DP Terdahulu</div>
-      </div>
+      <img src="../assets/screenshots/14_sph_print_preview.png" alt="Format Cetak SPH">
+      <figcaption>Gambar 2.11: Dokumen Cetak Resmi SPH KOP CV. ANDARA Lengkap dengan Kolom Tanda Tangan</figcaption>
+    </figure>
+  </div>
+
+  <div class="page-break">
     </div>
+
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Admin 8</div>
+    <h2 class="section-title">2.10 Skenario 8: Penerbitan SPH Addendum (Pekerjaan Tambah/Kurang Lapangan)</h2>
+    <p>Apabila saat pekerjaan fisik berjalan di lapangan terjadi penambahan volume atau perubahan spesifikasi yang diminta klien, <strong>SPH awal yang telah berstatus APPROVED tidak boleh diedit sembarangan demi histori audit legal</strong>.</p>
+    <p>Sebagai gantinya, sistem menyediakan fitur <strong>SPH Addendum</strong>:</p>
+    <ol class="step-list">
+      <li>Buka detail SPH yang telah disetujui &rarr; Klik tombol <strong>"Tambah Addendum"</strong>.</li>
+      <li>Sistem membuat dokumen penawaran baru yang terhubung ke nomor SPH induk (contoh: <code>Q-AND/2026/10/0001-ADD-01</code>).</li>
+      <li>Masukkan item pekerjaan tambah/kurang tersebut.</li>
+      <li>Setelah disetujui klien, item dari SPH induk dan SPH Addendum dapat ditagihkan bersama-sama ke dalam lembar Faktur Penjualan.</li>
+    </ol>
+
+    </div>
+
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Admin 9</div>
+    <h2 class="section-title">2.11 Skenario 9: Penerbitan Faktur Penjualan Sekaligus (Pelunasan 100%)</h2>
+    <p>Faktur Penjualan adalah surat tagihan resmi berkekuatan hukum. Untuk proyek dengan skema bayar tunai/sekaligus tanpa uang muka, Admin menerbitkan faktur 100%.</p>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/faktur</span>
+      </div>
+      <img src="../assets/screenshots/15_invoice_list.png" alt="Daftar Faktur Penjualan">
+      <figcaption>Gambar 2.12: Daftar Faktur Penjualan dengan Tagihan, Terbayar, dan Sisa Piutang</figcaption>
+    </figure>
+
+    <p><strong>Langkah Penerbitan Faktur 100%:</strong></p>
+    <ol class="step-list">
+      <li>Buka menu <strong>Faktur Penjualan</strong> &rarr; Klik <strong>"+ Buat Faktur"</strong>.</li>
+      <li>Pilih Customer dan pilih SPH yang telah disetujui.</li>
+      <li>Pilih mode penagihan <strong>"Berdasarkan Item Pekerjaan"</strong> (seluruh item dicentang 100%).</li>
+      <li>Tentukan tanggal jatuh tempo tagihan (contoh: 14 hari kerja).</li>
+      <li>Klik <strong>"Simpan &amp; Terbitkan Faktur"</strong>. Tagihan resmi terbit dengan status awal <code>BELUM BAYAR</code>.</li>
+    </ol>
+  </div>
+
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Admin 10</div>
+    <h2 class="section-title">2.12 Skenario 10: Penerbitan Faktur Termin Bertahap (DP 30%, Progres 50% Potong DP, Pelunasan 20%)</h2>
+    <p>Proyek konstruksi atau pengadaan bernilai besar di CV. ANDARA seringkali ditagihkan dalam 3 tahap pembayaran: Uang Muka (DP 30%), Termin Progres Fisik (50%), dan Pelunasan (20%).</p>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/faktur/create (Mode Termin)</span>
+      </div>
+      <img src="../assets/screenshots/16_invoice_create_from_sph.png" alt="Form Pembuatan Faktur">
+      <figcaption>Gambar 2.13: Form Pembuatan Faktur Mendukung Termin Persentase &amp; Potongan DP Terdahulu</figcaption>
+    </figure>
 
     <div class="callout callout-warning avoid-break">
       <div class="callout-title">Aturan Emas Anti-Penagihan Ganda (Anti-Double Billing)</div>
       <p>Saat menagih Termin 2 (Progres 50%), wajib mencentang opsi <strong>"Potong DP Terdahulu"</strong>. Sistem akan otomatis memuat faktur DP yang sudah terbit sebelumnya dan menambahkan baris pemotongan (*deduction*), sehingga uang muka tidak pernah tertagih ganda kepada pelanggan.</p>
     </div>
 
-    <h2>6.3 Matriks Tombol Faktur: "Kalau Diklik Bakal Gimana?"</h2>
-    <table class="manual-table action-matrix-table">
-      <thead>
-        <tr>
-          <th style="width: 25%;">Tombol Aksi</th>
-          <th style="width: 25%;">Prasyarat Klik</th>
-          <th style="width: 25%;">Efek Langsung di Layar</th>
-          <th style="width: 25%;">Efek di Database &amp; Modul Kas</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>`Centang Potong DP`</strong></td><td>Mode termin persentase</td><td>Dropdown faktur DP muncul, baris minus terpasang</td><td>Tagihan bruto dipotong DP, nilai neto disesuaikan otomatis</td></tr>
-        <tr><td><strong>`Simpan &amp; Terbitkan`</strong></td><td>Data penagihan valid</td><td>Faktur resmi terbit dengan nomor urut unik</td><td>Tercatat di laporan piutang, status awal: <code>BELUM BAYAR</code></td></tr>
-        <tr><td><strong>`Cetak Invoice (PDF)`</strong></td><td>Faktur sudah terbit</td><td>Lembar tagihan resmi terbuka siap cetak/kirim</td><td>Memuat instruksi transfer rekening bank &amp; QR Code</td></tr>
-      </tbody>
-    </table>
-
-    <h2>6.4 Tabel Troubleshooting Cepat: Modul Faktur</h2>
-    <table class="manual-table troubleshoot-table">
-      <thead>
-        <tr>
-          <th style="width: 32%;">Masalah yang Sering Terjadi</th>
-          <th style="width: 30%;">Penyebab Masalah</th>
-          <th style="width: 38%;">Solusi Konkret yang Harus Dilakukan</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>Nilai tagihan termin kedua terlalu besar / DP tidak terpotong</td><td>Staf lupa mencentang opsi "Potong DP Terdahulu".</td><td>Buka edit faktur, centang opsi "Potong DP Terdahulu", lalu pilih nomor faktur DP sebelumnya.</td></tr>
-        <tr><td>Status faktur tetap <em>"Belum Bayar"</em> padahal klien sudah transfer</td><td>Uang masuk belum dicatat &amp; dialokasikan di menu Pembayaran.</td><td>Buka menu <strong>Pembayaran Masuk</strong>, catat transfer bank tersebut, lalu alokasikan dana ke faktur ini.</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <!-- ==========================================================================
-       BAB 7: PENCATATAN PEMBAYARAN MASUK & ALOKASI FAKTUR
-       ========================================================================== -->
-  <div class="page-break">
-    <h1 class="chapter-title">
-      BAB 7: PEMBAYARAN MASUK &amp; ALOKASI FAKTUR
-      <span class="chapter-tag">KAS &amp; KEUANGAN</span>
-    </h1>
-
-    <div class="ribbon-flow">
-      <span class="ribbon-step"><strong>1.</strong> Catat Pembayaran</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>2.</strong> Masukkan Nominal Bank</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>3.</strong> Alokasikan ke Faktur</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>4.</strong> Kwitansi Terbit Otomatis</span>
-    </div>
-
-    <h2>7.1 Wewenang Eksklusif Operator Kasir</h2>
-    <p>Menu Pembayaran adalah tempat mencatat uang fisik atau transfer bank riil yang masuk ke rekening CV. ANDARA. Setiap uang masuk langsung dialokasikan untuk melunasi tagihan faktur.</p>
-    <p><strong style="color: #DC2626;">Wewenang Eksklusif: Hanya dapat dijalankan oleh pengguna dengan Role OPERATOR.</strong></p>
-
-    <h2>7.2 Anatomi Layar Pembayaran &amp; Pembesaran Alokasi Multi-Faktur</h2>
-    <div class="zoom-grid">
-      <div class="zoom-card">
-        <div class="zoom-card-header">Daftar Pembayaran Masuk</div>
-        <img src="../assets/screenshots/19_payment_list.png" alt="Daftar Pembayaran">
-        <div class="zoom-caption">Gambar 7.1: Riwayat Transaksi Kas dan Transfer Bank Terkonfirmasi</div>
-      </div>
-      <div class="zoom-card zoom-highlight">
-        <div class="zoom-card-header">🔍 Pembesaran Alokasi Settlement &amp; Excess</div>
-        <img src="../assets/screenshots/zoom_08_payment_allocation_excess.png" alt="Zoom Alokasi Pembayaran">
-        <div class="zoom-caption">Gambar 7.2: Pembesaran Tabel Alokasi Multi-Faktur &amp; Kotak Otomasi Deposit</div>
-      </div>
-    </div>
-
-    <div class="callout callout-info avoid-break">
-      <div class="callout-title">Aturan Invarian Finansial Sistem</div>
-      <p style="font-size: 9pt; text-align: center; margin: 4px 0; font-weight: 700;">
-        &sum; Alokasi Pembayaran ke Faktur &le; Nominal Pembayaran Diterima
-      </p>
-      <p>Sistem mencegah over-alokasi (*alokasi melebihi uang yang diterima*). Jika pelanggan mentransfer lebih dari total tagihan faktur, kelebihan uang tersebut <strong>otomatis masuk ke Saldo Deposit Customer</strong>.</p>
-    </div>
-
-    <h2>7.3 Matriks Tombol Pembayaran: "Kalau Diklik Bakal Gimana?"</h2>
-    <table class="manual-table action-matrix-table">
-      <thead>
-        <tr>
-          <th style="width: 25%;">Tombol Aksi</th>
-          <th style="width: 25%;">Prasyarat Klik</th>
-          <th style="width: 25%;">Efek Langsung di Layar</th>
-          <th style="width: 25%;">Efek di Database &amp; Kas</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td><strong>`Sumber Dana: Kas/Bank`</strong></td><td>Login Operator</td><td>Form transfer bank &amp; upload bukti aktif</td><td>Dana dicatat sebagai kas riil baru masuk</td></tr>
-        <tr><td><strong>`Sumber Dana: Potong Deposit`</strong></td><td>Pelanggan punya deposit &gt; 0</td><td>Form saldo deposit aktif, saldo terpotong</td><td>Tidak ada uang fisik baru; deposit terdebit via <code>DEPOSIT_USED</code></td></tr>
-        <tr><td><strong>`Konfirmasi Pembayaran`</strong></td><td>Nominal &amp; alokasi valid</td><td>Notifikasi hijau sukses, kwitansi terbit otomatis</td><td>Faktur <code>LUNAS</code>, kelebihan masuk deposit, kas bertambah</td></tr>
-      </tbody>
-    </table>
-
-    <h2>7.4 Tabel Troubleshooting Cepat: Modul Pembayaran</h2>
-    <table class="manual-table troubleshoot-table">
-      <thead>
-        <tr>
-          <th style="width: 32%;">Masalah yang Sering Terjadi</th>
-          <th style="width: 30%;">Penyebab Masalah</th>
-          <th style="width: 38%;">Solusi Konkret yang Harus Dilakukan</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr><td>Tombol <em>"Simpan Pembayaran"</em> terkunci / abu-abu</td><td>Anda sedang login menggunakan akun role <code>admin</code>.</td><td>Logout dari sistem, lalu login menggunakan akun <code>operator</code> (password: <code>operator123</code>).</td></tr>
-        <tr><td>Klien transfer Rp 40 jt untuk tagihan Rp 38,5 jt, ke mana selisih Rp 1,5 jt?</td><td>Sistem mendeteksi overpayment dan memindahkannya ke saldo titipan klien.</td><td>Buka menu <strong>Deposit Customer</strong>, saldo Rp 1,5 juta otomatis tercatat aman di akun klien tersebut.</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <!-- ==========================================================================
-       BAB 8: PENGELOLAAN DEPOSIT PELANGGAN & BUKU KAS (LEDGER)
-       ========================================================================== -->
-  <div class="page-break">
-    <h1 class="chapter-title">
-      BAB 8: DEPOSIT PELANGGAN &amp; BUKU KAS (LEDGER)
-      <span class="chapter-tag">DEPOSIT LEDGER</span>
-    </h1>
-
-    <div class="ribbon-flow">
-      <span class="ribbon-step"><strong>1.</strong> Buka Deposit Customer</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>2.</strong> Cek Saldo Aktif</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>3.</strong> Lihat Histori Mutasi</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>4.</strong> Pakai untuk Faktur Baru</span>
-    </div>
-
-    <h2>8.1 "Ini Untuk Apa &amp; Kenapa Ada?"</h2>
-    <p>Buku Kas Deposit mencatat dana titipan pelanggan secara transparan dan berbasis ledger (*ledger-based*). Saldo deposit adalah kewajiban perusahaan yang siap dipakai untuk memotong tagihan proyek di masa depan atau di-refund bila proyek telah selesai.</p>
-
-    <div class="callout callout-tip avoid-break">
-      <div class="callout-title">Rumus Integritas Saldo Deposit CV. ANDARA</div>
-      <p style="font-size: 9pt; text-align: center; margin: 4px 0; font-weight: 700; color: #065F46;">
-        Saldo Deposit = &sum; DEPOSIT_IN &minus; &sum; DEPOSIT_USED &minus; &sum; DEPOSIT_REFUND
-      </p>
-    </div>
-
-    <h2>8.2 Anatomi Layar Deposit &amp; Pembesaran Mutasi Buku Kas</h2>
-    <div class="zoom-grid">
-      <div class="zoom-card">
-        <div class="zoom-card-header">Daftar Rekening Deposit</div>
-        <img src="../assets/screenshots/23_deposit_ledger_list.png" alt="Daftar Deposit">
-        <div class="zoom-caption">Gambar 8.1: Daftar Pelanggan dengan Saldo Titipan Mengendap</div>
-      </div>
-      <div class="zoom-card zoom-highlight">
-        <div class="zoom-card-header">🔍 Pembesaran Mutasi Buku Kas Ledger</div>
-        <img src="../assets/screenshots/zoom_09_deposit_ledger_types.png" alt="Zoom Mutasi Deposit">
-        <div class="zoom-caption">Gambar 8.2: Pembesaran Histori Transaksi Mutasi Buku Kas Deposit</div>
-      </div>
-    </div>
-
-    <h2>8.3 Tiga Jenis Mutasi Buku Kas Deposit:</h2>
-    <ol class="step-list">
-      <li><strong><code>DEPOSIT_IN</code>:</strong> Uang masuk dari kelebihan pembayaran faktur atau setoran awal titipan dana dari klien.</li>
-      <li><strong><code>DEPOSIT_USED</code>:</strong> Pemakaian saldo deposit untuk memotong tagihan faktur baru (*Split Funding*).</li>
-      <li><strong><code>DEPOSIT_REFUND</code>:</strong> Pengembalian dana sisa deposit kembali ke nomor rekening pelanggan karena proyek selesai.</li>
-    </ol>
-
-    <h2>8.4 Prosedur Pembayaran Menggunakan Deposit (Split Funding)</h2>
-    <ol class="step-list">
-      <li>Buka menu <strong>Pembayaran Masuk</strong> &rarr; Klik <strong>"+ Catat Pembayaran"</strong>.</li>
-      <li>Pilih Customer yang memiliki saldo deposit aktif.</li>
-      <li>Klik opsi <strong>"Potong Deposit"</strong> (atau kombinasi transfer kas bank + potong deposit).</li>
-      <li>Masukkan nominal pemakaian deposit &rarr; Alokasikan ke faktur baru tersebut &rarr; Simpan.</li>
-      <li>Faktur otomatis berstatus <strong>LUNAS</strong>, dan saldo deposit terpotong tercatat di buku kas dengan mutasi <code>DEPOSIT_USED</code>.</li>
-    </ol>
-  </div>
-
-  <!-- ==========================================================================
-       BAB 9: PENERBITAN & CETAK KWITANSI RESMI
-       ========================================================================== -->
-  <div class="page-break">
-    <h1 class="chapter-title">
-      BAB 9: PENERBITAN &amp; CETAK KWITANSI RESMI
-      <span class="chapter-tag">BUKTI PELUNASAN</span>
-    </h1>
-
-    <div class="ribbon-flow">
-      <span class="ribbon-step"><strong>1.</strong> Pembayaran Tervalidasi</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>2.</strong> Kwitansi Terbit Otomatis</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>3.</strong> Terbilang Rupiah Otomatis</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>4.</strong> Cetak Lembar Sah</span>
-    </div>
-
-    <h2>9.1 "Ini Untuk Apa &amp; Kenapa Ada?"</h2>
-    <p>Kwitansi adalah bukti tanda terima pembayaran resmi yang sah di mata hukum dan perpajakan. Dokumen ini diserahkan oleh CV. ANDARA kepada pihak pembayar sebagai bukti bahwa kewajiban finansial atas faktur telah dilunasi.</p>
-
-    <h2>9.2 Anatomi Layar Kwitansi &amp; Pembesaran Terbilang Rupiah</h2>
-    <div class="zoom-grid">
-      <div class="zoom-card">
-        <div class="zoom-card-header">Daftar Kwitansi Resmi</div>
-        <img src="../assets/screenshots/24_receipt_list.png" alt="Daftar Kwitansi">
-        <div class="zoom-caption">Gambar 9.1: Daftar Seluruh Dokumen Kwitansi Tanda Terima Resmi</div>
-      </div>
-      <div class="zoom-card zoom-highlight">
-        <div class="zoom-card-header">🔍 Pembesaran Format Cetak &amp; Terbilang</div>
-        <img src="../assets/screenshots/zoom_10_receipt_terbilang_box.png" alt="Zoom Kwitansi Terbilang">
-        <div class="zoom-caption">Gambar 9.2: Pembesaran Lembar Kwitansi dengan Kalimat Terbilang Rupiah &amp; Kolom Meterai</div>
-      </div>
-    </div>
-
-    <p><strong>Kelengkapan Sah Lembar Kwitansi:</strong></p>
+    <p><strong>Tahapan Penerbitan 3 Termin Berurutan:</strong></p>
     <ul>
-      <li>Nomor unik bukti tanda terima (misal: <code>REC-AND/2026/10/0001</code>).</li>
-      <li>Nama pihak pembayar (*Telah terima dari*).</li>
-      <li>Jumlah uang dalam format angka rupiah dan kalimat terbilang bahasa Indonesia otomatis.</li>
-      <li>Rincian penomoran faktur dan proyek yang bersangkutan.</li>
-      <li>Kolom tanda tangan kasir/penerima, stempel perusahaan, dan ruang bea meterai sesuai regulasi.</li>
+      <li><strong>Faktur 1 (DP 30%):</strong> Pilih mode termin persentase, ketik <code>30%</code>. Tagihan terbit untuk uang muka sebesar 30% dari total SPH. Klien mentransfer dana DP ke kasir.</li>
+      <li><strong>Faktur 2 (Progres 50% Potong DP):</strong> Saat progres fisik mencapai 50%, buat faktur termin <code>50%</code> lalu <strong>centang opsi Potong DP Terdahulu</strong>. Sistem otomatis mengurangi tagihan sebesar proporsi DP yang telah dibayar di awal, sehingga nilai tagihan neto mencerminkan sisa kewajiban fisik yang adil.</li>
+      <li><strong>Faktur 3 (Pelunasan 20%):</strong> Saat seluruh pekerjaan fisik serah terima 100%, buat faktur pelunasan sisa 20%.</li>
     </ul>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/faktur/1 (Detail Faktur)</span>
+      </div>
+      <img src="../assets/screenshots/17_invoice_detail_view.png" alt="Detail Faktur Penjualan">
+      <figcaption>Gambar 2.14: Rincian Faktur Penjualan dengan Riwayat Alokasi Pembayaran Kas &amp; Status Piutang</figcaption>
+    </figure>
   </div>
 
-  <!-- ==========================================================================
-       BAB 10: REKAPITULASI LAPORAN KEUANGAN & EKSPOR EXCEL
-       ========================================================================== -->
   <div class="page-break">
-    <h1 class="chapter-title">
-      BAB 10: REKAPITULASI LAPORAN &amp; EKSPOR EXCEL
-      <span class="chapter-tag">LAPORAN KEUANGAN</span>
-    </h1>
-
-    <div class="ribbon-flow">
-      <span class="ribbon-step"><strong>1.</strong> Buka Rekap Keuangan</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>2.</strong> Tentukan Rentang Tanggal</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>3.</strong> Evaluasi Metrik</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>4.</strong> Unduh File Excel (.xlsx)</span>
     </div>
 
-    <h2>10.1 "Ini Untuk Apa &amp; Kenapa Ada?"</h2>
-    <p>Laporan Rekapitulasi mengagregasi seluruh transaksi penjualan, kas masuk, piutang tertunggak (*aging receivables*), dan saldo deposit mengendap dalam rentang tanggal yang fleksibel untuk arsip pembukuan dan perpajakan internal.</p>
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Admin 11</div>
+    <h2 class="section-title">2.13 Skenario 11: Penerbitan Faktur Gabungan (Konsolidasi Multi-SPH dalam 1 Faktur)</h2>
+    <p>Apabila satu mitra korporasi memesan beberapa pekerjaan berbeda dalam kurun waktu bersamaan (memiliki 3 dokumen SPH terpisah) dan bagian akunting mitra meminta hanya 1 lembar faktur gabungan:</p>
+    <ol class="step-list">
+      <li>Buka form Buat Faktur &rarr; Pilih Customer yang bersangkutan.</li>
+      <li>Sistem akan menyajikan seluruh SPH berstatus <code>APPROVED</code> milik customer tersebut.</li>
+      <li>Centang item billable yang ingin ditagihkan dari masing-masing nomor SPH.</li>
+      <li>Sistem menerbitkan 1 lembar invoice penagihan gabungan yang rapi. Status keterlacakan penagihan pada ketiga SPH induk tetap terpelihara presisi di database.</li>
+    </ol>
 
-    <h2>10.2 Anatomi Layar Rekap Keuangan &amp; Prosedur Ekspor Excel</h2>
-    <figure class="manual-figure">
-      <img src="../assets/screenshots/26_rekap_dashboard_filter.png" alt="Rekap Keuangan">
-      <figcaption>Gambar 10.1: Layar Rekap Keuangan dengan Filter Tanggal &amp; Tombol Ekspor Spreadsheet (.xlsx)</figcaption>
+    </div>
+
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Admin 12</div>
+    <h2 class="section-title">2.14 Skenario 12: Penagihan Retensi Konstruksi (Masa Pemeliharaan 5%)</h2>
+    <p>Pada kontrak konstruksi sipil, biasanya disepakati uang jaminan masa pemeliharaan (*retention money*) sebesar 5% selama 3 bulan. Sistem mendukung pemisahan tagihan retensi:</p>
+    <ol class="step-list">
+      <li>Pada saat menerbitkan faktur pelunasan fisik, masukkan kolom retensi sebesar <code>5%</code>.</li>
+      <li>Nilai tagihan fisik menjadi 95% dan dapat dibayar lunas oleh klien. Sisa 5% tercatat sebagai piutang retensi tertunda.</li>
+      <li>Setelah masa pemeliharaan 3 bulan selesai dan berita acara garansi terbit, Admin cukup mengklik tombol <strong>"Terbitkan Faktur Retensi"</strong> untuk menagih sisa 5% tersebut.</li>
+    </ol>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/faktur/1/print</span>
+      </div>
+      <img src="../assets/screenshots/18_invoice_print_preview.png" alt="Format Cetak Faktur">
+      <figcaption>Gambar 2.15: Dokumen Cetak Invoice Resmi CV. ANDARA dengan Rekening Bank &amp; QR Code</figcaption>
+    </figure>
+  </div>
+
+  <div class="page-break">
+    </div>
+
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Admin 13</div>
+    <h2 class="section-title">2.15 Skenario 13: Konfigurasi Pola Format Penomoran Dokumen Otomatis</h2>
+    <p>Sistem menjamin nomor surat SPH, Faktur, Pembayaran, dan Kwitansi selalu seragam, rapi, dan anti-terduplikasi (*anti-race condition lock*) melalui generator penomoran otomatis.</p>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/numbering</span>
+      </div>
+      <img src="../assets/screenshots/27_numbering_settings.png" alt="Konfigurasi Penomoran Dokumen">
+      <figcaption>Gambar 2.16: Formulir Konfigurasi Pola Format Penomoran Dokumen Otomatis</figcaption>
     </figure>
 
-    <h2>10.3 Prosedur Unduh Berkas Spreadsheet Excel (.xlsx)</h2>
-    <ol class="step-list">
-      <li>Masuk ke menu <strong>Rekap Keuangan</strong> pada sidebar navigasi kiri.</li>
-      <li>Tentukan <strong>Tanggal Mulai</strong> dan <strong>Tanggal Akhir</strong> periode pembukuan yang ingin direkap.</li>
-      <li>Pilih nama <strong>Customer</strong> jika ingin memfilter rekapitulasi khusus satu mitra rekanan.</li>
-      <li>Klik tombol hijau <strong>"Ekspor Excel (.xlsx)"</strong> di sudut kanan atas. Berkas spreadsheet rapi akan otomatis terunduh ke komputer Anda.</li>
-    </ol>
-  </div>
-
-  <!-- ==========================================================================
-       BAB 11: KONFIGURASI PENOMORAN DOKUMEN OTOMATIS
-       ========================================================================== -->
-  <div class="page-break">
-    <h1 class="chapter-title">
-      BAB 11: KONFIGURASI PENOMORAN OTOMATIS
-      <span class="chapter-tag">KONFIGURASI SISTEM</span>
-    </h1>
-
-    <div class="ribbon-flow">
-      <span class="ribbon-step"><strong>1.</strong> Menu Format Nomor</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>2.</strong> Pilih Dokumen (SPH/Faktur)</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>3.</strong> Atur Pola Variabel Tag</span>
-      <span class="ribbon-arrow">&rarr;</span>
-      <span class="ribbon-step"><strong>4.</strong> Simpan Pola</span>
-    </div>
-
-    <h2>11.1 "Ini Untuk Apa &amp; Kenapa Ada?"</h2>
-    <p>Generator penomoran otomatis menjamin seluruh nomor surat dan transaksi penagihan selalu rapi, terstruktur, dan tidak pernah terduplikasi meskipun dibuat bersamaan oleh banyak staf (*anti-race condition / concurrency lock*).</p>
-
-    <h2>11.2 Anatomi Layar Penomoran &amp; Pembesaran Tag Variabel</h2>
-    <div class="zoom-grid">
-      <div class="zoom-card">
-        <div class="zoom-card-header">Layar Konfigurasi Nomor</div>
-        <img src="../assets/screenshots/27_numbering_settings.png" alt="Konfigurasi Nomor">
-        <div class="zoom-caption">Gambar 11.1: Formulir Pengaturan Pola Penomoran Dokumen Otomatis</div>
-      </div>
-      <div class="zoom-card zoom-highlight">
-        <div class="zoom-card-header">🔍 Pembesaran Editor Variabel Tag</div>
-        <img src="../assets/screenshots/zoom_11_numbering_tag_editor.png" alt="Zoom Tag Editor">
-        <div class="zoom-caption">Gambar 11.2: Pembesaran Editor Pola Variabel Penomoran Dokumen</div>
-      </div>
-    </div>
-
-    <h2>11.3 Daftar Variabel Pola Penomoran yang Didukung:</h2>
     <table class="manual-table">
       <thead>
         <tr>
@@ -906,98 +744,396 @@
         <tr><td><code>{COUNTER:4}</code></td><td><code>0001</code>, <code>0002</code></td><td>Nomor urut otomatis 4 digit dengan penambahan angka nol di depan.</td></tr>
       </tbody>
     </table>
+
+    </div>
+
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Admin 14</div>
+    <h2 class="section-title">2.16 Skenario 14: Pengawasan Status Sistem &amp; Proteksi Akses Finansial</h2>
+    <p>Jika Admin mencoba membuka menu pencatatan pembayaran kas, sistem menampilkan banner peringatan kepatuhan regulasi finansial:</p>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/pembayaran (Admin View)</span>
+      </div>
+      <img src="../assets/screenshots/30_admin_restricted_payment.png" alt="Proteksi Akses Pembayaran Admin">
+      <figcaption>Gambar 2.17: Banner Peringatan Kepatuhan Regulasi Finansial saat Admin Membuka Modul Kas</figcaption>
+    </figure>
   </div>
 
   <!-- ==========================================================================
-       BAB 12: PANDUAN PEMECAHAN MASALAH (TROUBLESHOOTING & FAQ)
+       BAB 3: PANDUAN OPERASIONAL PERAN OPERATOR (KASIR & FINANSIAL)
        ========================================================================== -->
   <div class="page-break">
     <h1 class="chapter-title">
-      BAB 12: TROUBLESHOOTING &amp; PEMBATASAN ROLE
-      <span class="chapter-tag">FAQ &amp; KEAMANAN</span>
+      BAB 3: PANDUAN OPERASIONAL PERAN OPERATOR
+      <span class="chapter-tag">KASIR &amp; FINANSIAL</span>
     </h1>
 
-    <h2>12.1 Status Server &amp; Pemantauan Kesehatan Sistem</h2>
-    <p>Jika aplikasi terasa lambat atau ada data yang tidak muncul, buka menu <strong>Status Koneksi Server</strong> (<code>/status</code>). Pastikan seluruh lampu indikator berwarna hijau:</p>
+    <h2 class="section-title">3.1 Profil Peran &amp; Struktur Navigasi Sidebar Operator</h2>
+    <p>Petugas Operator Keuangan (*Cashier &amp; Finance*) memegang wewenang penuh atas penerimaan uang tunai dan transfer bank riil, pengunggahan bukti bayar, alokasi settlement ke faktur piutang, pengelolaan buku kas mutasi deposit pelanggan (*deposit ledger*), dan penerbitan bukti kwitansi tanda terima sah.</p>
     <ul>
-      <li><strong>Database PostgreSQL:</strong> <code>CONNECTED</code> (Basis data operasional aktif)</li>
-      <li><strong>REST API Spring Boot:</strong> <code>ONLINE</code> (Layanan pemroses transaksi berjalan lancar)</li>
-      <li><strong>Cloudflare R2 Storage:</strong> <code>ACTIVE</code> (Penyimpanan bukti transfer &amp; berkas aman)</li>
+      <li><strong>Dashboard:</strong> Indikator likuiditas kas, piutang tertunggak (*outstanding*), dan saldo titipan deposit.</li>
+      <li><strong>Pembayaran Masuk:</strong> Pencatatan transfer bank baru, upload struk/bukti bayar, dan settlement.</li>
+      <li><strong>Deposit Customer:</strong> Buku besar mutasi deposit (DEPOSIT_IN, DEPOSIT_USED, DEPOSIT_REFUND).</li>
+      <li><strong>Kwitansi:</strong> Penerbitan dan pencetakan bukti tanda terima resmi ber-terbilang rupiah otomatis.</li>
+      <li><strong>Rekapitulasi:</strong> Laporan arus kas masuk, omzet, piutang, dan ekspor spreadsheet (.xlsx).</li>
     </ul>
 
-    <figure class="manual-figure">
-      <img src="../assets/screenshots/28_system_status.png" alt="Status Server dan Database">
-      <figcaption>Gambar 12.1: Halaman Status Kesehatan Server REST API, Database PostgreSQL, dan Storage R2</figcaption>
+    <h2 class="section-title">3.2 Dashboard Khusus Operator</h2>
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/ (Operator Dashboard)</span>
+      </div>
+      <img src="../assets/screenshots/03_dashboard_operator.png" alt="Dashboard Utama Operator">
+      <figcaption>Gambar 3.1: Tampilan Dashboard Eksekutif Pengguna Role Operator</figcaption>
     </figure>
 
-    <h2>12.2 Penegakan Aturan Finansial (Pembatasan Khusus Role Admin)</h2>
-    <div class="zoom-grid">
-      <div class="zoom-card">
-        <div class="zoom-card-header">Dashboard Role Admin</div>
-        <img src="../assets/screenshots/29_dashboard_admin.png" alt="Dashboard Admin">
-        <div class="zoom-caption">Gambar 12.2: Tampilan Dashboard Pengguna Role Admin (Non-Kasir)</div>
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/ (Metrics Detail)</span>
       </div>
-      <div class="zoom-card zoom-highlight">
-        <div class="zoom-card-header">🔍 Pembesaran Banner Larangan Finansial</div>
-        <img src="../assets/screenshots/zoom_12_admin_disabled_payment.png" alt="Zoom Banner Admin">
-        <div class="zoom-caption">Gambar 12.3: Banner Peringatan Kepatuhan Finansial saat Admin Membuka Modul Pembayaran</div>
+      <img src="../assets/screenshots/04_dashboard_metrics_detail.png" alt="Detail Kartu KPI Keuangan">
+      <figcaption>Gambar 3.2: Rincian Kartu Metrik KPI Finansial, Likuiditas Kas, dan Sisa Piutang</figcaption>
+    </figure>
+  </div>
+
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Operator 1 &amp; 2</div>
+    <h2 class="section-title">3.3 Skenario 1: Pencatatan Pembayaran Masuk Kas/Bank &amp; Upload Bukti Transfer</h2>
+    <p>Setiap uang riil yang masuk ke rekening BCA, Mandiri, atau Kas Tunai CV. ANDARA wajib dicatatkan segera agar piutang pelanggan berkurang secara real-time.</p>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/pembayaran</span>
       </div>
+      <img src="../assets/screenshots/19_payment_list.png" alt="Daftar Pembayaran Masuk">
+      <figcaption>Gambar 3.3: Riwayat Transaksi Kas dan Transfer Bank yang Terkonfirmasi</figcaption>
+    </figure>
+
+    <p><strong>Langkah Pencatatan Uang Masuk:</strong></p>
+    <ol class="step-list">
+      <li>Klik menu <strong>Pembayaran Masuk</strong> &rarr; Klik tombol <strong>"+ Catat Pembayaran"</strong>.</li>
+      <li>Pilih nama <strong>Customer</strong> pengirim dana dari dropdown.</li>
+      <li>Pilih Metode Pembayaran: <strong>Transfer Bank</strong> atau <strong>Tunai / Kas</strong>.</li>
+      <li>Ketikkan <strong>Nominal Pembayaran Diterima</strong> sesuai mutasi rekening bank (misal: <code>Rp 50.000.000</code>).</li>
+      <li>Unggah berkas bukti transfer (format JPG, PNG, atau PDF) ke kotak Cloudflare R2 Storage.</li>
+    </ol>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/pembayaran/create</span>
+      </div>
+      <img src="../assets/screenshots/20_payment_create_form.png" alt="Form Catat Pembayaran">
+      <figcaption>Gambar 3.4: Formulir Catat Pembayaran dengan Upload Bukti Transfer dan Pilihan Sumber Dana</figcaption>
+    </figure>
+
     </div>
 
-    <div class="callout callout-danger avoid-break">
-      <div class="callout-title">Penegakan Regulasi Keamanan (AGENTS.md Bagian 11)</div>
-      <p>Demi kepatuhan audit keuangan CV. ANDARA, staf ber-role ADMIN <strong>dilarang keras memutasi kas pembayaran atau memotong deposit</strong>. Jika upaya mutasi dilakukan melalui jalur API luar, server Spring Boot akan langsung memblokir dengan status keamanan <code>403 Forbidden</code>.</p>
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Operator 2</div>
+    <h2 class="section-title">3.4 Skenario 2: Alokasi Pelunasan Faktur Tunggal</h2>
+    <p>Pada tabel alokasi di bagian bawah formulir pembayaran, sistem menyajikan seluruh faktur belum lunas milik customer tersebut. Ketikkan nominal pelunasan pada baris faktur yang dimaksud &rarr; Klik <strong>"Simpan Pembayaran"</strong>. Faktur seketika berubah status menjadi <strong>LUNAS</strong>.</p>
+  </div>
+
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Operator 3 &amp; 4</div>
+    <h2 class="section-title">3.5 Skenario 3: Alokasi Multi-Faktur Sekaligus (1 Transfer Melunasi Banyak Faktur)</h2>
+    <p>Seringkali mitra korporasi mentransfer dana bulat satu kali (contoh: <code>Rp 50.000.000</code>) untuk melunasi 3 tagihan faktur terpisah:</p>
+    <ul>
+      <li>Faktur A (INV-001): Nilai Tagihan Rp 10.000.000</li>
+      <li>Faktur B (INV-002): Nilai Tagihan Rp 15.000.000</li>
+      <li>Faktur C (INV-003): Nilai Tagihan Rp 25.000.000</li>
+    </ul>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/pembayaran/create (Allocation Table)</span>
+      </div>
+      <img src="../assets/screenshots/21_payment_allocation_excess.png" alt="Alokasi Pembayaran dan Excess Deposit">
+      <figcaption>Gambar 3.5: Alokasi Pelunasan Multi-Faktur dan Otomasi Kelebihan Bayar Masuk Saldo Deposit</figcaption>
+    </figure>
+
+    <p><strong>Langkah:</strong> Masukkan total transfer <code>Rp 50.000.000</code> &rarr; Isi kolom alokasi pada baris Faktur A (10 jt), Faktur B (15 jt), dan Faktur C (25 jt). Total alokasi tepat Rp 50 jt. Klik Konfirmasi. Ketiga faktur berubah status menjadi <strong>LUNAS</strong> secara simultan.</p>
+
     </div>
+
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Operator 4</div>
+    <h2 class="section-title">3.6 Skenario 4: Penanganan Pembayaran Lebih (Overpayment) &amp; Otomasi Masuk Deposit</h2>
+    <p>Jika tagihan faktur bernilai <code>Rp 38.500.000</code> namun klien mentransfer dana bulat sebesar <code>Rp 40.000.000</code>:</p>
+    <div class="callout callout-info avoid-break">
+      <div class="callout-title">Aturan Integritas Kelebihan Pembayaran</div>
+      <p>Sistem backend CV. ANDARA mencegah over-alokasi ke faktur. Operator mengalokasikan Rp 38.500.000 ke faktur tersebut hingga statusnya LUNAS. Selisih lebih sebesar <strong>Rp 1.500.000 secara otomatis masuk ke Saldo Deposit Customer</strong> dengan mutasi kredit <code>DEPOSIT_IN</code>.</p>
+    </div>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/pembayaran/1 (Detail View)</span>
+      </div>
+      <img src="../assets/screenshots/22_payment_detail_view.png" alt="Detail Pembayaran Masuk">
+      <figcaption>Gambar 3.6: Rincian Pembayaran Masuk Terkonfirmasi dengan Bukti Transfer dan Daftar Faktur Terpotong</figcaption>
+    </figure>
+  </div>
+
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Operator 5 &amp; 6</div>
+    <h2 class="section-title">3.7 Skenario 5: Pembayaran Kombinasi (Split Funding: Kas Baru + Potong Saldo Deposit)</h2>
+    <p>Apabila pelanggan memiliki saldo deposit mengendap sebesar Rp 2.000.000 dan ingin membayar tagihan faktur baru senilai Rp 12.000.000 dengan cara transfer tunai Rp 10.000.000 ditambah potong saldo deposit Rp 2.000.000:</p>
+    <ol class="step-list">
+      <li>Di form pencatatan pembayaran, masukkan nominal transfer kas baru: <code>Rp 10.000.000</code>.</li>
+      <li>Centang opsi <strong>"Gunakan Saldo Deposit"</strong> &rarr; Masukkan nominal pemakaian: <code>Rp 2.000.000</code>.</li>
+      <li>Total dana tersedia menjadi Rp 12.000.000 &rarr; Alokasikan penuh ke faktur baru tersebut &rarr; Simpan.</li>
+      <li>Faktur seketika LUNAS, kas bertambah Rp 10 jt, dan deposit pelanggan terpotong Rp 2 jt via mutasi <code>DEPOSIT_USED</code>.</li>
+    </ol>
+
+    </div>
+
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Operator 6</div>
+    <h2 class="section-title">3.8 Skenario 6: Monitoring Buku Kas Deposit Pelanggan (Buku Besar Ledger)</h2>
+    <p>Saldo deposit bukan angka yang dapat diubah secara bebas, melainkan hasil akumulasi mutasi buku besar (*ledger-based*):</p>
+    <p style="text-align: center; font-weight: 700; color: #1E3A8A; margin: 4px 0;">
+      Saldo Deposit = &sum; DEPOSIT_IN &minus; &sum; DEPOSIT_USED &minus; &sum; DEPOSIT_REFUND
+    </p>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/deposits</span>
+      </div>
+      <img src="../assets/screenshots/23_deposit_ledger_list.png" alt="Buku Kas Mutasi Deposit">
+      <figcaption>Gambar 3.7: Buku Kas Mutasi Saldo Deposit Customer (DEPOSIT_IN, DEPOSIT_USED, DEPOSIT_REFUND)</figcaption>
+    </figure>
+
+    </div>
+
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Operator 7</div>
+    <h2 class="section-title">3.9 Skenario 7: Pengembalian Sisa Dana Deposit Pelanggan (Deposit Refund)</h2>
+    <p>Apabila seluruh rangkaian proyek mitra telah selesai 100% dan mitra meminta pengembalian sisa saldo deposit titipan ke rekening bank mereka:</p>
+    <ol class="step-list">
+      <li>Buka menu <strong>Deposit Customer</strong> &rarr; Pilih Customer yang bersangkutan.</li>
+      <li>Klik tombol <strong>"Refund Saldo Deposit"</strong>.</li>
+      <li>Ketikkan nominal refund, nomor rekening tujuan pengembalian, dan lampirkan bukti transfer refund.</li>
+      <li>Klik Konfirmasi. Saldo deposit berkurang dan tercatat rapi di buku kas sebagai mutasi <code>DEPOSIT_REFUND</code>.</li>
+    </ol>
+  </div>
+
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Operator 8 &amp; 9</div>
+    <h2 class="section-title">3.10 Skenario 8: Penerbitan &amp; Cetak Kwitansi Tanda Terima Resmi</h2>
+    <p>Setiap kali transaksi pembayaran tersimpan dan tervalidasi di kas CV. ANDARA, sistem secara otomatis menerbitkan dokumen Kwitansi resmi dengan nomor bukti unik dan kalimat terbilang rupiah otomatis dalam bahasa Indonesia.</p>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/kwitansi</span>
+      </div>
+      <img src="../assets/screenshots/24_receipt_list.png" alt="Daftar Kwitansi Resmi">
+      <figcaption>Gambar 3.8: Daftar Seluruh Dokumen Kwitansi Tanda Terima Resmi CV. ANDARA</figcaption>
+    </figure>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/kwitansi/2/print</span>
+      </div>
+      <img src="../assets/screenshots/25_receipt_detail_print.png" alt="Format Cetak Kwitansi Resmi">
+      <figcaption>Gambar 3.9: Lembar Kwitansi Resmi CV. ANDARA dengan Terbilang Rupiah Otomatis &amp; Kolom Bea Meterai</figcaption>
+    </figure>
+
+    <p><strong>Kelengkapan Sah Lembar Kwitansi:</strong></p>
+    <ul>
+      <li>Nomor unik bukti transaksi (contoh: <code>REC-AND/2026/10/0001</code>).</li>
+      <li>Pihak pembayar (*Telah terima dari*).</li>
+      <li>Jumlah uang dalam angka rupiah dan kalimat terbilang bahasa Indonesia baku (*Empat Puluh Juta Rupiah*).</li>
+      <li>Rincian penomoran faktur dan proyek yang dilunasi.</li>
+      <li>Kolom tanda tangan kasir penerima, stempel basah, dan ruang bea meterai sesuai regulasi.</li>
+    </ul>
+  </div>
+
+  <div class="page-break">
+    </div>
+
+  <div class="page-break">
+    <div class="scenario-badge">Skenario Operasional Operator 9</div>
+    <h2 class="section-title">3.11 Skenario 9: Rekapitulasi Laporan Keuangan Eksekutif &amp; Ekspor Excel (.xlsx)</h2>
+    <p>Halaman Rekapitulasi menyajikan rekap transaksi penjualan, arus kas masuk riil, piutang tertunggak (*aging receivables*), dan saldo deposit mengendap dalam rentang tanggal fleksibel untuk arsip pembukuan dan perpajakan internal.</p>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/rekap</span>
+      </div>
+      <img src="../assets/screenshots/26_rekap_dashboard_filter.png" alt="Rekapitulasi Keuangan dan Filter">
+      <figcaption>Gambar 3.10: Layar Rekap Keuangan dengan Filter Tanggal &amp; Tombol Ekspor Spreadsheet (.xlsx)</figcaption>
+    </figure>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/rekap (Filter Applied View)</span>
+      </div>
+      <img src="../assets/screenshots/32_rekap_filtered_view.png" alt="Rekap Filtered View">
+      <figcaption>Gambar 3.11: Agregasi Laporan Keuangan dengan Filter Customer dan Rentang Tanggal Terpilih</figcaption>
+    </figure>
+
+    <p><strong>Prosedur Ekspor Data ke Excel (.xlsx):</strong></p>
+    <ol class="step-list">
+      <li>Buka menu <strong>Rekap Keuangan</strong> pada sidebar kiri.</li>
+      <li>Tentukan tanggal mulai dan tanggal akhir periode pembukuan yang ingin direkap.</li>
+      <li>Pilih nama Customer jika ingin melihat rekapitulasi spesifik satu mitra rekanan.</li>
+      <li>Klik tombol hijau <strong>"Ekspor Excel (.xlsx)"</strong> di sudut kanan atas. Berkas spreadsheet rapi akan otomatis terunduh instan ke komputer Anda.</li>
+    </ol>
   </div>
 
   <!-- ==========================================================================
-       LAMPIRAN KHUSUS: 8 STUDI KASUS TRANSAKSI LAPANGAN
+       BAB 4: PANDUAN MANAJEMEN & PIMPINAN (EXECUTIVE MONITORING & AUDIT)
        ========================================================================== -->
   <div class="page-break">
     <h1 class="chapter-title">
-      LAMPIRAN: 8 STUDI KASUS TRANSAKSI LAPANGAN
-      <span class="chapter-tag">SOP STUDI KASUS</span>
+      BAB 4: PANDUAN MANAJEMEN &amp; PIMPINAN
+      <span class="chapter-tag">MONITORING &amp; AUDIT</span>
     </h1>
 
-    <div class="avoid-break" style="margin-bottom: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 10px; border-radius: 6px;">
-      <h3 style="margin: 0 0 4px 0; color: #1E3A8A;">1. Kasus 1 SPH &rarr; Banyak Faktur (DP 30%, Progres 50% Potong DP, Pelunasan 20%)</h3>
-      <p style="margin: 0; font-size: 8.5pt;"><strong>Solusi SOP:</strong> Faktur 1 diterbitkan untuk DP 30% via mode <code>TERMIN_PERCENTAGE</code>. Saat proyek fisik mencapai 50%, terbitkan Faktur 2 (50%) dan <strong>centang opsi Potong DP Terdahulu</strong>. Sistem otomatis memotong uang muka proporsional agar uang tidak tertagih ganda. Faktur 3 diterbitkan untuk pelunasan 20% sisa pekerjaan.</p>
+    <h2 class="section-title">4.1 Pemantauan Kesehatan Finansial &amp; Portofolio Proyek CV. ANDARA</h2>
+    <p>Pimpinan CV. ANDARA dapat memantau kesehatan bisnis dalam sekali lirik melalui 4 metrik KPI utama di Dashboard Eksekutif:</p>
+    <ul>
+      <li><strong>Total Omzet Penjualan:</strong> Akumulasi nilai kontrak seluruh faktur yang telah resmi diterbitkan pada tahun berjalan.</li>
+      <li><strong>Total Kas/Bank Diterima:</strong> Likuiditas rupiah riil yang telah berhasil ditarik dan mengendap di rekening bank perusahaan.</li>
+      <li><strong>Total Sisa Piutang (Outstanding):</strong> Tagihan yang masih berada di tangan klien dan wajib dikawal penagihannya.</li>
+      <li><strong>Saldo Deposit Pelanggan:</strong> Total dana titipan klien yang menjadi kewajiban lancar perusahaan.</li>
+    </ul>
+
     </div>
 
-    <div class="avoid-break" style="margin-bottom: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 10px; border-radius: 6px;">
-      <h3 style="margin: 0 0 4px 0; color: #1E3A8A;">2. Kasus Banyak SPH &rarr; 1 Faktur (Konsolidasi Multi-SPH Gabungan)</h3>
-      <p style="margin: 0; font-size: 8.5pt;"><strong>Solusi SOP:</strong> Klien memesan beberapa pekerjaan terpisah (3 nomor SPH) dan meminta 1 lembar faktur gabungan. Buka form Faktur &rarr; pilih Customer &rarr; centang item billable dari ketiga SPH tersebut. Terbit 1 invoice tagihan tunggal yang rapi, dengan rekam jejak progres masing-masing SPH tetap terlacak presisi di database.</p>
+  <div class="page-break">
+    <h2 class="section-title">4.2 Analisis Piutang Tertunggak (Aging Receivables) per Customer</h2>
+    <p>Untuk menjaga kesehatan arus kas (*cash flow*), pimpinan dapat membuka rekening koran mitra (*Customer Statement*) guna memantau faktur mana saja yang telah melewati tanggal jatuh tempo (*aging receivables*):</p>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/customers/1 (Customer Statement Drawer)</span>
+      </div>
+      <img src="../assets/screenshots/33_customer_statement_view.png" alt="Customer Statement View">
+      <figcaption>Gambar 4.1: Lembar Laporan Rekening Koran Piutang dan Saldo Deposit per Mitra Pelanggan</figcaption>
+    </figure>
+
     </div>
 
-    <div class="avoid-break" style="margin-bottom: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 10px; border-radius: 6px;">
-      <h3 style="margin: 0 0 4px 0; color: #1E3A8A;">3. Kasus 1 Pembayaran Transfer &rarr; Melunasi Banyak Faktur Sekaligus</h3>
-      <p style="margin: 0; font-size: 8.5pt;"><strong>Solusi SOP:</strong> Klien mentransfer 1 kali dana Rp 50 jt untuk 3 faktur terpisah (Rp 10 jt, Rp 15 jt, Rp 25 jt). Operator mencatat 1 pembayaran kas/bank Rp 50 jt &rarr; isi kolom alokasi pada masing-masing faktur di tabel alokasi. Ketiga faktur berubah menjadi <strong>LUNAS</strong> secara bersamaan.</p>
+  <div class="page-break">
+    <h2 class="section-title">4.3 Pengawasan Integritas Data &amp; Jejak Audit (Audit Trail Compliance)</h2>
+    <p>Sistem mencatat setiap transaksi perubahan status, pembuatan faktur, dan mutasi kas secara kekal (*immutable*). Nilai finansial yang telah terikat pada transaksi pembayaran terkunci dari perubahan diam-diam, menjamin akurasi laporan saat dilakukan audit perpajakan atau audit internal.</p>
+
+    <figure class="scenario-figure full-width">
+      <div class="browser-header-mockup">
+        <span class="browser-dot red"></span><span class="browser-dot yellow"></span><span class="browser-dot green"></span>
+        <span class="browser-url-pill">https://cvandaraerp.web.id/status</span>
+      </div>
+      <img src="../assets/screenshots/28_system_status.png" alt="Status Server dan Database">
+      <figcaption>Gambar 4.2: Halaman Status Kesehatan Server REST API, Database PostgreSQL, dan Storage R2</figcaption>
+    </figure>
+  </div>
+
+  <!-- ==========================================================================
+       BAB 5: SKENARIO LENGKAP END-TO-END (CROSS-ROLE LIVING WORKFLOWS)
+       ========================================================================== -->
+  <div class="page-break">
+    <h1 class="chapter-title">
+      BAB 5: SKENARIO LENGKAP END-TO-END
+      <span class="chapter-tag">CROSS-ROLE WORKFLOWS</span>
+    </h1>
+
+    <h2 class="section-title">5.1 Alur Hidup Proyek Standar: Dari Survei Lapangan Hingga Kas Lunas</h2>
+    <p>Berikut adalah simulasi alur kerja terpadu yang menghubungkan seluruh peran staf CV. ANDARA dalam satu siklus operasional yang harmonis:</p>
+
+    <ol class="step-list">
+      <li><strong>Tim Lapangan &amp; Admin:</strong> Melakukan survei fisik di lokasi klien, membuat data <strong>Customer</strong> baru, lalu membuat data <strong>Kegiatan</strong> dan memasukkan rincian item (volume &times; harga satuan).</li>
+      <li><strong>Admin:</strong> Menarik item kegiatan ke dalam dokumen <strong>SPH</strong> &rarr; Mengklik <em>"Ajukan Penawaran"</em> untuk dikirimkan ke calon pelanggan.</li>
+      <li><strong>Klien / Pihak Mitra:</strong> Menyetujui harga dan menandatangani surat pesanan.</li>
+      <li><strong>Admin:</strong> Mengubah status SPH menjadi <em>"Disetujui (Approved)"</em> &rarr; Menerbitkan <strong>Faktur Penjualan</strong> resmi berkop CV. ANDARA dan mengirimkannya ke finance klien.</li>
+      <li><strong>Klien:</strong> Mentransfer pembayaran ke rekening bank CV. ANDARA.</li>
+      <li><strong>Operator Kasir:</strong> Membuka menu <strong>Pembayaran Masuk</strong> &rarr; Mencatat transfer bank, mengunggah bukti transfer, dan mengalokasikan dana ke faktur tersebut.</li>
+      <li><strong>Sistem:</strong> Otomatis menerbitkan dokumen <strong>Kwitansi Sah</strong> ber-terbilang rupiah otomatis, mengubah status faktur menjadi <strong>LUNAS</strong>, dan memperbarui metrik kas pada <strong>Dashboard Eksekutif</strong>.</li>
+    </ol>
+
+    <div class="callout callout-tip avoid-break">
+      <div class="callout-title">Simulasi Operasional Tuntas</div>
+      <p>Dengan menyelesaikan rantai 7 tahap di atas, seluruh fungsi utama manajemen operasional dan tata kelola keuangan CV. ANDARA telah berhasil dijalankan sesuai standar operasional baku (SOP).</p>
     </div>
 
-    <div class="avoid-break" style="margin-bottom: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 10px; border-radius: 6px;">
-      <h3 style="margin: 0 0 4px 0; color: #1E3A8A;">4. Kasus 1 Faktur &rarr; Banyak Kali Pembayaran (Cicilan Parsial)</h3>
-      <p style="margin: 0; font-size: 8.5pt;"><strong>Solusi SOP:</strong> Tagihan Rp 60 jt dicicil 3 kali (Rp 20 jt, Rp 25 jt, Rp 15 jt). Pembayaran 1 mengubah status menjadi <code>SEBAGIAN DIBAYAR</code> (sisa Rp 40 jt). Pembayaran 2 sisa Rp 15 jt. Pembayaran 3 melunasi faktur menjadi <code>LUNAS</code>. Kwitansi sah terbit tersendiri per tahap cicilan.</p>
     </div>
 
-    <div class="avoid-break" style="margin-bottom: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 10px; border-radius: 6px;">
-      <h3 style="margin: 0 0 4px 0; color: #1E3A8A;">5. Kasus Pembayaran Lebih (Overpayment) &rarr; Otomatis Masuk Saldo Deposit</h3>
-      <p style="margin: 0; font-size: 8.5pt;"><strong>Solusi SOP:</strong> Tagihan Rp 38,5 jt ditransfer bulat Rp 40 jt. Operator memasukkan nominal riil bank Rp 40 jt dan alokasikan Rp 38,5 jt ke faktur. Faktur langsung LUNAS, dan selisih lebih Rp 1,5 jt otomatis masuk ke saldo deposit pelanggan dengan mutasi <code>DEPOSIT_IN</code>.</p>
+  <div class="page-break">
+    <h2 class="section-title">5.2 Alur Proyek Konstruksi Bertahap (Termin DP 30%, Progres 50% Potong DP, Pelunasan 20%)</h2>
+    <ol class="step-list">
+      <li><strong>Admin:</strong> Menerbitkan Faktur 1 (mode <code>TERMIN_PERCENTAGE</code> 30%) untuk uang muka.</li>
+      <li><strong>Operator:</strong> Menerima transfer DP 30%, mengalokasikan ke Faktur 1 (Status: LUNAS), kwitansi DP terbit.</li>
+      <li><strong>Admin:</strong> Saat progres fisik mencapai 50%, terbitkan Faktur 2 (50%) dan <strong>centang Potong DP Terdahulu</strong>. Sistem otomatis memotong uang muka proporsional agar tidak tertagih ganda.</li>
+      <li><strong>Operator:</strong> Menerima transfer termin kedua, mengalokasikan dana ke Faktur 2 (Status: LUNAS).</li>
+      <li><strong>Admin:</strong> Menerbitkan Faktur 3 untuk pelunasan 20% sisa pekerjaan fisik.</li>
+      <li><strong>Operator:</strong> Melunasi Faktur 3. Seluruh proyek selesai tuntas tanpa selisih pembukuan.</li>
+    </ol>
+
     </div>
 
-    <div class="avoid-break" style="margin-bottom: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 10px; border-radius: 6px;">
-      <h3 style="margin: 0 0 4px 0; color: #1E3A8A;">6. Kasus Pembayaran Kombinasi (Transfer Bank + Potong Saldo Deposit)</h3>
-      <p style="margin: 0; font-size: 8.5pt;"><strong>Solusi SOP:</strong> Tagihan Rp 12 jt dibayar kombinasi: transfer baru Rp 10 jt + potong saldo deposit Rp 2 jt. Di form pembayaran, masukkan transfer bank Rp 10 jt dan centang opsi potong deposit Rp 2 jt. Faktur langsung LUNAS dan deposit terpotong via <code>DEPOSIT_USED</code>.</p>
+  <div class="page-break">
+    <h2 class="section-title">5.3 Alur Kelebihan Bayar Masuk Deposit &amp; Investasi Ulang (*Split Funding*)</h2>
+    <ol class="step-list">
+      <li><strong>Operator:</strong> Menemukan klien mentransfer Rp 40 jt untuk faktur Rp 38,5 jt. Operator mengalokasikan Rp 38,5 jt ke faktur (LUNAS), sisa Rp 1,5 jt otomatis masuk ke saldo deposit pelanggan via <code>DEPOSIT_IN</code>.</li>
+      <li><strong>Admin:</strong> Di bulan berikutnya menerbitkan faktur proyek baru senilai Rp 10 jt untuk klien yang sama.</li>
+      <li><strong>Operator:</strong> Menerima transfer baru Rp 8,5 jt dari klien. Pada form pembayaran, Operator memasukkan transfer baru Rp 8,5 jt ditambah centang potong saldo deposit Rp 1,5 jt (*Split Funding*). Faktur baru langsung LUNAS dan saldo deposit terpotong via <code>DEPOSIT_USED</code>.</li>
+    </ol>
+  </div>
+
+  <!-- ==========================================================================
+       BAB 6: PANDUAN PEMECAHAN MASALAH (TROUBLESHOOTING & FAQ)
+       ========================================================================== -->
+  <div class="page-break">
+    <h1 class="chapter-title">
+      BAB 6: PANDUAN PEMECAHAN MASALAH (FAQ)
+      <span class="chapter-tag">TROUBLESHOOTING</span>
+    </h1>
+
+    <h2 class="section-title">6.1 Matriks Penanganan Galat &amp; Validasi Formulir</h2>
+    <table class="manual-table troubleshoot-table">
+      <thead>
+        <tr>
+          <th style="width: 32%;">Kendala Operasional</th>
+          <th style="width: 30%;">Akar Penyebab</th>
+          <th style="width: 38%;">Langkah Solusi Konkret</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Tombol <em>"Buat Faktur"</em> tidak muncul pada dokumen SPH</td><td>Status penawaran SPH masih berada dalam status <code>DRAFT</code> atau <code>DIAJUKAN</code>.</td><td>Klik tombol hijau <strong>"Setujui SPH (Approve)"</strong> terlebih dahulu agar status berubah menjadi <code>APPROVED</code>.</td></tr>
+        <tr><td>Tombol <em>"Simpan Pembayaran"</em> terkunci / berwarna abu-abu</td><td>Anda sedang masuk menggunakan akun dengan role <code>admin</code>.</td><td>Logout dari sistem, lalu login menggunakan akun <code>operator</code> (password: <code>operator123</code>).</td></tr>
+        <tr><td>Tagihan termin kedua terlalu besar / DP tidak terpotong</td><td>Staf lupa mencentang opsi <em>"Potong DP Terdahulu"</em> saat membuat invoice.</td><td>Buka edit faktur, centang opsi "Potong DP Terdahulu", lalu pilih nomor faktur DP sebelumnya.</td></tr>
+        <tr><td>Klien transfer Rp 40 jt untuk tagihan Rp 38,5 jt, ke mana selisih Rp 1,5 jt?</td><td>Sistem mendeteksi overpayment dan memindahkannya ke saldo titipan klien.</td><td>Buka menu <strong>Deposit Customer</strong>, saldo Rp 1,5 juta otomatis tercatat aman di akun klien tersebut.</td></tr>
+        <tr><td>Nomor dokumen meloncat saat terjadi pembatalan transaksi</td><td>Sistem menggunakan sequence locking anti-duplikasi nomor surat.</td><td>Kondisi ini wajar (*by design*), nomor yang sudah pernah diterbitkan tidak boleh dipakai ulang demi audit trail.</td></tr>
+      </tbody>
+    </table>
+
     </div>
 
-    <div class="avoid-break" style="margin-bottom: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 10px; border-radius: 6px;">
-      <h3 style="margin: 0 0 4px 0; color: #1E3A8A;">7. Kasus Retensi Konstruksi (Masa Pemeliharaan 5% Ditagihkan Terpisah)</h3>
-      <p style="margin: 0; font-size: 8.5pt;"><strong>Solusi SOP:</strong> Pada faktur pelunasan fisik, masukkan retensi 5%. Nilai tagihan fisik menjadi 95% (dibayar lunas klien). Setelah masa pemeliharaan 3 bulan usai, operator klik <em>Terbitkan Faktur Retensi</em> untuk menagih sisa 5% tersebut.</p>
-    </div>
+  <div class="page-break">
+    <h2 class="section-title">6.2 Prosedur Darurat Gangguan Jaringan / Server Offline</h2>
+    <ol class="step-list">
+      <li>Buka halaman <code>https://cvandaraerp.web.id/status</code>.</li>
+      <li>Periksa apakah PostgreSQL, REST API, atau Cloudflare R2 berstatus merah (*DISCONNECTED*).</li>
+      <li>Jika koneksi internet kantor normal namun sistem tidak dapat diakses lebih dari 15 menit, segera hubungi kontak dukungan teknis pengembang.</li>
+    </ol>
 
-    <div class="avoid-break" style="margin-bottom: 12px; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 10px; border-radius: 6px;">
-      <h3 style="margin: 0 0 4px 0; color: #1E3A8A;">8. Kasus Pekerjaan Tambah/Kurang Lapangan (Addendum SPH)</h3>
-      <p style="margin: 0; font-size: 8.5pt;"><strong>Solusi SOP:</strong> Terbitkan dokumen SPH Addendum berelasi untuk menampung pekerjaan tambahan di lapangan tanpa mengubah histori penawaran awal. Saat penagihan faktur, item dari SPH awal dan SPH Addendum dapat ditagihkan bersama-sama.</p>
-    </div>
+    <h2 class="section-title">6.3 Kontak Bantuan Teknis &amp; Garansi Pemeliharaan</h2>
+    <p>Sesuai dengan <em>Project Scope &amp; Development Agreement</em>, layanan pemeliharaan teknis sistem mencakup perbaikan bug dan pendampingan operasional selama masa garansi pemeliharaan resmi.</p>
   </div>
 
   <!-- ==========================================================================
@@ -1005,9 +1141,16 @@
        ========================================================================== -->
   <div class="cover-page page-break" style="background: linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%);">
     <div class="cover-header">
+      <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+        <img src="../assets/logo_andara.jpg" alt="Logo CV. ANDARA" style="width: 75px; height: auto; border-radius: 8px; background: white; padding: 4px;">
+        <div>
+          <div style="font-size: 15pt; font-weight: 800; color: #FFFFFF; letter-spacing: 1px;">CV. ANDARA</div>
+          <div style="font-size: 8.5pt; color: #93C5FD;">SISTEM MANAJEMEN OPERASIONAL &amp; TRANSAKSI</div>
+        </div>
+      </div>
       <div class="cover-badge">CV. ANDARA &bull; INFORMASI DUKUNGAN RESMI</div>
-      <h2 style="color: #FFFFFF; font-size: 20pt; margin: 0 0 10px 0;">SISTEM MANAJEMEN OPERASIONAL &amp; TRANSAKSI</h2>
-      <p style="color: #93C5FD; font-size: 11pt;">Panduan Baku Serah Terima Pengembangan Perangkat Lunak (BAST 2026)</p>
+      <h2 style="color: #FFFFFF; font-size: 18pt; margin: 0 0 10px 0;">SISTEM MANAJEMEN OPERASIONAL &amp; TRANSAKSI</h2>
+      <p style="color: #93C5FD; font-size: 10pt;">Panduan Baku Serah Terima Pengembangan Perangkat Lunak (BAST 2026)</p>
     </div>
 
     <div class="cover-footer">
@@ -1015,7 +1158,7 @@
         <h4 style="color: #FCD34D; margin: 0 0 10px 0; font-size: 10pt; text-transform: uppercase;">Kontak Bantuan &amp; Layanan Pemeliharaan:</h4>
         <p style="color: #E2E8F0; font-size: 8.5pt; margin: 0 0 5px 0;"><strong>Alamat Web Produksi:</strong> https://cvandaraerp.web.id</p>
         <p style="color: #E2E8F0; font-size: 8.5pt; margin: 0 0 5px 0;"><strong>Pemilik Sistem:</strong> CV. ANDARA</p>
-        <p style="color: #E2E8F0; font-size: 8.5pt; margin: 0 0 5px 0;"><strong>Layanan Terintegrasi:</strong> Cloudflare R2 Storage, PostgreSQL Database, Spring Boot API, React Vite</p>
+        <p style="color: #E2E8F0; font-size: 8.5pt; margin: 0 0 5px 0;"><strong>Infrastruktur Terintegrasi:</strong> Cloudflare R2 Storage, PostgreSQL Database, Spring Boot API, React Vite</p>
         <p style="color: #E2E8F0; font-size: 8.5pt; margin: 0;"><strong>Masa Pemeliharaan:</strong> Sesuai Kontrak Kesepakatan Pengembangan (Project Agreement 2026)</p>
       </div>
 
