@@ -7,6 +7,7 @@ import com.andara.erp.dto.delete.DeleteImpactPreviewDTO;
 import com.andara.erp.dto.delete.DeleteResultDTO;
 import com.andara.erp.dto.delete.DeleteTransactionRequest;
 import com.andara.erp.dto.deposit.UseDepositRequest;
+import com.andara.erp.dto.invoice.PenawaranBillableItemDTO;
 import com.andara.erp.dto.payment.AllocationItemRequest;
 import com.andara.erp.dto.payment.CreatePaymentRequest;
 import com.andara.erp.dto.payment.PaymentDTO;
@@ -52,10 +53,16 @@ class TransactionDeleteServiceTest {
     private DepositService depositService;
 
     @Autowired
+    private InvoiceService invoiceService;
+
+    @Autowired
     private UserRepository userRepository;
 
     @Autowired
     private CustomerRepository customerRepository;
+
+    @Autowired
+    private PenawaranRepository penawaranRepository;
 
     @Autowired
     private InvoiceRepository invoiceRepository;
@@ -75,6 +82,7 @@ class TransactionDeleteServiceTest {
     private final List<Long> createdReceiptIds = new ArrayList<>();
     private final List<Long> createdPaymentIds = new ArrayList<>();
     private final List<Long> createdInvoiceIds = new ArrayList<>();
+    private final List<Long> createdPenawaranIds = new ArrayList<>();
     private final List<Long> createdCustomerIds = new ArrayList<>();
 
     @AfterEach
@@ -96,10 +104,16 @@ class TransactionDeleteServiceTest {
         }
         createdPaymentIds.clear();
 
-        for (Long invoiceId : createdInvoiceIds) {
-            invoiceRepository.findById(invoiceId).ifPresent(invoiceRepository::delete);
+        // Delete invoices in reverse creation order so child/settlement/retention FK references are removed first
+        for (int i = createdInvoiceIds.size() - 1; i >= 0; i--) {
+            invoiceRepository.findById(createdInvoiceIds.get(i)).ifPresent(invoiceRepository::delete);
         }
         createdInvoiceIds.clear();
+
+        for (int i = createdPenawaranIds.size() - 1; i >= 0; i--) {
+            penawaranRepository.findById(createdPenawaranIds.get(i)).ifPresent(penawaranRepository::delete);
+        }
+        createdPenawaranIds.clear();
 
         for (Long customerId : createdCustomerIds) {
             customerRepository.findById(customerId).ifPresent(customerRepository::delete);
@@ -435,5 +449,281 @@ class TransactionDeleteServiceTest {
         Invoice stillPaid = invoiceRepository.findById(invoice1.getId()).orElseThrow();
         assertEquals(0, new BigDecimal("5000000.00").compareTo(stillPaid.getPaidAmount()));
         assertEquals(InvoicePaymentStatus.PAID, stillPaid.getPaymentStatus());
+    }
+
+    @Test
+    void testSoftDeleteIssuedInvoiceWithoutPaymentsReleasesSphBillableQuota() {
+        Customer customer = createTestCustomer("INV-SPH");
+        String uid = UUID.randomUUID().toString().substring(0, 8);
+
+        Penawaran sph = new Penawaran();
+        sph.setNumber("SPH-DEL-" + uid);
+        sph.setCustomer(customer);
+        sph.setDate(LocalDate.now());
+        sph.setStatus(PenawaranStatus.APPROVED);
+        sph.setCreatedBy("operator");
+        sph.setUpdatedBy("operator");
+        PenawaranDetail sphDetail = new PenawaranDetail("Jasa Pengujian Beton", new BigDecimal("10.00"), "Titik", new BigDecimal("1000000.00"), 1);
+        sph.addDetail(sphDetail);
+        sph = penawaranRepository.save(sph);
+        createdPenawaranIds.add(sph.getId());
+        PenawaranDetail savedSphDetail = sph.getDetails().get(0);
+
+        Invoice invoice = new Invoice();
+        invoice.setNumber("INV-DEL-SPH-" + uid);
+        invoice.setCustomer(customer);
+        invoice.setSourcePenawaran(sph);
+        invoice.setDate(LocalDate.now());
+        invoice.setDueDate(LocalDate.now().plusDays(14));
+        invoice.setStatus(InvoiceStatus.ISSUED);
+        invoice.setPaymentStatus(InvoicePaymentStatus.UNPAID);
+        invoice.setTaxPpnType(TaxPpnType.NONE);
+        invoice.setTaxPphType(TaxPphType.NONE);
+        invoice.setCreatedBy("operator");
+        invoice.setUpdatedBy("operator");
+        InvoiceDetail invDetail = new InvoiceDetail("Jasa Pengujian Beton", new BigDecimal("10.00"), "Titik", new BigDecimal("1000000.00"), 1);
+        invDetail.setSourcePenawaran(sph);
+        invDetail.setSourcePenawaranDetail(savedSphDetail);
+        invoice.addDetail(invDetail);
+        invoice = invoiceRepository.save(invoice);
+        createdInvoiceIds.add(invoice.getId());
+
+        // Before delete: SPH item is fully billed (10 / 10)
+        List<PenawaranBillableItemDTO> billableBefore = invoiceService.getBillableItemsFromPenawaran(sph.getId());
+        assertEquals(1, billableBefore.size());
+        assertEquals(0, new BigDecimal("10.00").compareTo(billableBefore.get(0).getAlreadyBilledVolume()));
+        assertEquals(0, BigDecimal.ZERO.compareTo(billableBefore.get(0).getRemainingBillableVolume()));
+        assertTrue(billableBefore.get(0).isFullyBilled());
+
+        // Preview delete invoice
+        DeleteImpactPreviewDTO preview = transactionDeleteService.previewDeleteInvoice(invoice.getId());
+        assertEquals("INVOICE", preview.getEntityType());
+        assertEquals(invoice.getId(), preview.getEntityId());
+        assertEquals(invoice.getNumber(), preview.getEntityNumber());
+        assertTrue(preview.isCanDelete());
+        assertFalse(preview.isSupportsModeSelection());
+        assertEquals(DeleteCascadeMode.CASCADE_ALL, preview.getDefaultMode());
+        assertTrue(preview.getAffectedInvoices().isEmpty());
+        assertTrue(preview.getAffectedPayments().isEmpty());
+        assertTrue(preview.getAffectedReceipts().isEmpty());
+        assertTrue(preview.getSharedPaymentExternalInvoices().isEmpty());
+        assertEquals(0, BigDecimal.ZERO.compareTo(preview.getDirectDepositRefundAmount()));
+
+        // Execute soft-delete
+        DeleteTransactionRequest req = new DeleteTransactionRequest("operator123", "  Salah terbit faktur ke SPH  ", null);
+        DeleteResultDTO result = transactionDeleteService.softDeleteInvoice(invoice.getId(), req, "operator");
+        assertEquals("INVOICE", result.getDeletedEntityType());
+        assertEquals(invoice.getId(), result.getDeletedEntityId());
+        assertEquals(invoice.getNumber(), result.getDeletedEntityNumber());
+        assertEquals(0, result.getCascadedCount().getInvoices());
+        assertEquals(0, result.getCascadedCount().getPayments());
+        assertEquals(0, result.getCascadedCount().getReceipts());
+
+        Invoice deletedInv = invoiceRepository.findById(invoice.getId()).orElseThrow();
+        assertTrue(deletedInv.isDeleted());
+        assertEquals(InvoiceStatus.CANCELLED, deletedInv.getStatus());
+        assertEquals("operator", deletedInv.getDeletedBy());
+        assertEquals("Salah terbit faktur ke SPH", deletedInv.getDeleteReason());
+
+        // After delete: SPH billable quota is fully released (0 billed, 10 remaining)
+        List<PenawaranBillableItemDTO> billableAfter = invoiceService.getBillableItemsFromPenawaran(sph.getId());
+        assertEquals(1, billableAfter.size());
+        assertEquals(0, BigDecimal.ZERO.compareTo(billableAfter.get(0).getAlreadyBilledVolume()));
+        assertEquals(0, new BigDecimal("10.00").compareTo(billableAfter.get(0).getRemainingBillableVolume()));
+        assertFalse(billableAfter.get(0).isFullyBilled());
+    }
+
+    @Test
+    void testSoftDeleteInvoiceWithDirectDepositUsageRefundsCustomerDeposit() {
+        Customer customer = createTestCustomer("INV-DEP");
+        depositService.recordDepositIn(customer, new BigDecimal("5000000.00"), "INITIAL", 10L, "Saldo awal deposit", "operator");
+
+        Invoice invoice = createTestInvoice(customer, new BigDecimal("5000000.00"), "INV-DEP");
+
+        UseDepositRequest useReq = new UseDepositRequest();
+        useReq.setCustomerId(customer.getId());
+        useReq.setInvoiceId(invoice.getId());
+        useReq.setAmount(new BigDecimal("3000000.00"));
+        useReq.setNotes("Pakai deposit langsung ke faktur");
+        depositService.useDeposit(useReq, "operator");
+
+        assertEquals(0, new BigDecimal("2000000.00").compareTo(depositService.getDepositBalance(customer.getId())));
+
+        // Preview must report directDepositRefundAmount = 3M and warning
+        DeleteImpactPreviewDTO preview = transactionDeleteService.previewDeleteInvoice(invoice.getId());
+        assertTrue(preview.isCanDelete());
+        assertEquals(0, new BigDecimal("3000000.00").compareTo(preview.getDirectDepositRefundAmount()));
+        assertFalse(preview.getWarnings().isEmpty());
+
+        // DETACH_ONLY is rejected for invoice delete when direct deposit usage exists
+        DeleteTransactionRequest detachReq = new DeleteTransactionRequest("operator123", "Coba detach", DeleteCascadeMode.DETACH_ONLY);
+        AppException modeEx = assertThrows(AppException.class, () ->
+                transactionDeleteService.softDeleteInvoice(invoice.getId(), detachReq, "operator"));
+        assertEquals(ErrorCode.INVALID_REQUEST, modeEx.getErrorCode());
+
+        // Execute soft-delete
+        DeleteTransactionRequest req = new DeleteTransactionRequest("operator123", "Batal faktur dengan deposit langsung", DeleteCascadeMode.CASCADE_ALL);
+        DeleteResultDTO result = transactionDeleteService.softDeleteInvoice(invoice.getId(), req, "operator");
+        assertEquals("INVOICE", result.getDeletedEntityType());
+        assertEquals(invoice.getId(), result.getDeletedEntityId());
+
+        // Deposit balance restored to 5M via DEPOSIT_IN ledger row with referenceType=INVOICE_DELETE
+        assertEquals(0, new BigDecimal("5000000.00").compareTo(depositService.getDepositBalance(customer.getId())));
+        List<DepositTransaction> ledger = depositTransactionRepository.findByCustomerIdOrderByCreatedAtDesc(customer.getId());
+        boolean hasInvoiceDeleteRefund = ledger.stream().anyMatch(tx ->
+                tx.getType() == DepositTransactionType.DEPOSIT_IN
+                        && "INVOICE_DELETE".equals(tx.getReferenceType())
+                        && invoice.getId().equals(tx.getReferenceId())
+                        && new BigDecimal("3000000.00").compareTo(tx.getAmount()) == 0
+        );
+        assertTrue(hasInvoiceDeleteRefund, "Expected DEPOSIT_IN ledger row with referenceType=INVOICE_DELETE and referenceId=invoice.id");
+
+        Invoice deletedInv = invoiceRepository.findById(invoice.getId()).orElseThrow();
+        assertTrue(deletedInv.isDeleted());
+        assertEquals(InvoiceStatus.CANCELLED, deletedInv.getStatus());
+        assertEquals(0, BigDecimal.ZERO.compareTo(deletedInv.getPaidAmount()));
+        assertEquals(InvoicePaymentStatus.UNPAID, deletedInv.getPaymentStatus());
+    }
+
+    @Test
+    void testSoftDeleteDpInvoiceBlockedWhenReferencedByActiveSettlementInvoice() {
+        Customer customer = createTestCustomer("INV-DP-BLK");
+        Invoice dpInvoice = createTestInvoice(customer, new BigDecimal("3000000.00"), "DP");
+
+        Invoice settlementInvoice = createTestInvoice(customer, new BigDecimal("7000000.00"), "SETTLE");
+        settlementInvoice.setPreviousDpInvoice(dpInvoice);
+        settlementInvoice = invoiceRepository.save(settlementInvoice);
+
+        // Preview must report blocker referencing settlement invoice number
+        DeleteImpactPreviewDTO preview = transactionDeleteService.previewDeleteInvoice(dpInvoice.getId());
+        assertFalse(preview.isCanDelete());
+        assertFalse(preview.getBlockers().isEmpty());
+        String settlementNumber = settlementInvoice.getNumber();
+        assertTrue(preview.getBlockers().stream().anyMatch(b -> b.contains(settlementNumber)));
+
+        // Execute soft-delete must fail with CONFLICT
+        DeleteTransactionRequest req = new DeleteTransactionRequest("operator123", "Coba hapus faktur DP", null);
+        AppException conflictEx = assertThrows(AppException.class, () ->
+                transactionDeleteService.softDeleteInvoice(dpInvoice.getId(), req, "operator"));
+        assertEquals(ErrorCode.CONFLICT, conflictEx.getErrorCode());
+        assertTrue(conflictEx.getMessage().contains(settlementNumber));
+
+        // DP invoice remains active
+        Invoice stillActive = invoiceRepository.findByIdAndDeletedAtIsNull(dpInvoice.getId()).orElseThrow();
+        assertEquals(InvoiceStatus.ISSUED, stillActive.getStatus());
+    }
+
+    @Test
+    void testSoftDeleteInvoiceWithSharedPaymentWarnsExternalInvoiceAndRevertsBoth() {
+        Customer customer = createTestCustomer("INV-SHARED");
+        Invoice invoiceA = createTestInvoice(customer, new BigDecimal("5000000.00"), "SHR-A");
+        Invoice invoiceB = createTestInvoice(customer, new BigDecimal("5000000.00"), "SHR-B");
+
+        // Single payment of 10M allocated 5M to Invoice A and 5M to Invoice B
+        CreatePaymentRequest payReq = new CreatePaymentRequest();
+        payReq.setCustomerId(customer.getId());
+        payReq.setPaymentDate(LocalDate.now());
+        payReq.setCashAmount(new BigDecimal("10000000.00"));
+        payReq.setDepositAmount(BigDecimal.ZERO);
+        payReq.setAmount(new BigDecimal("10000000.00"));
+        payReq.setPaymentMethod(PaymentMethod.BANK_TRANSFER);
+        AllocationItemRequest allocA = new AllocationItemRequest();
+        allocA.setInvoiceId(invoiceA.getId());
+        allocA.setAmount(new BigDecimal("5000000.00"));
+        AllocationItemRequest allocB = new AllocationItemRequest();
+        allocB.setInvoiceId(invoiceB.getId());
+        allocB.setAmount(new BigDecimal("5000000.00"));
+        payReq.setAllocations(List.of(allocA, allocB));
+        PaymentDTO sharedPayment = paymentService.createPayment(payReq, "operator");
+        createdPaymentIds.add(sharedPayment.getId());
+        ReceiptDTO receipt = createTestReceipt(sharedPayment.getId());
+
+        // Preview on Invoice A must list shared payment, receipt, external Invoice B, and cross-invoice warning
+        DeleteImpactPreviewDTO preview = transactionDeleteService.previewDeleteInvoice(invoiceA.getId());
+        assertTrue(preview.isCanDelete());
+        assertEquals(1, preview.getAffectedPayments().size());
+        assertEquals(sharedPayment.getId(), preview.getAffectedPayments().get(0).getId());
+        assertEquals(1, preview.getAffectedReceipts().size());
+        assertEquals(receipt.getId(), preview.getAffectedReceipts().get(0).getId());
+        assertEquals(1, preview.getSharedPaymentExternalInvoices().size());
+        assertEquals(invoiceB.getId(), preview.getSharedPaymentExternalInvoices().get(0).getId());
+        assertTrue(preview.getWarnings().stream().anyMatch(w -> w.toLowerCase().contains("lintas faktur")));
+
+        // Execute soft-delete on Invoice A
+        DeleteTransactionRequest req = new DeleteTransactionRequest("operator123", "Hapus faktur A dengan pembayaran gabungan", null);
+        DeleteResultDTO result = transactionDeleteService.softDeleteInvoice(invoiceA.getId(), req, "operator");
+        assertEquals("INVOICE", result.getDeletedEntityType());
+        assertEquals(0, result.getCascadedCount().getInvoices());
+        assertEquals(1, result.getCascadedCount().getPayments());
+        assertEquals(1, result.getCascadedCount().getReceipts());
+
+        // Invoice A is soft-deleted & cancelled; shared payment & receipt are soft-deleted & cancelled
+        Invoice afterA = invoiceRepository.findById(invoiceA.getId()).orElseThrow();
+        assertTrue(afterA.isDeleted());
+        assertEquals(InvoiceStatus.CANCELLED, afterA.getStatus());
+        assertEquals(0, BigDecimal.ZERO.compareTo(afterA.getPaidAmount()));
+
+        Payment afterPay = paymentRepository.findById(sharedPayment.getId()).orElseThrow();
+        assertTrue(afterPay.isDeleted());
+        assertEquals(PaymentStatus.CANCELLED, afterPay.getStatus());
+
+        Receipt afterReceipt = receiptRepository.findById(receipt.getId()).orElseThrow();
+        assertTrue(afterReceipt.isDeleted());
+        assertEquals(ReceiptStatus.CANCELLED, afterReceipt.getStatus());
+
+        // External Invoice B remains ACTIVE, but its paidAmount & paymentStatus are reverted to UNPAID (0)
+        Invoice afterB = invoiceRepository.findByIdAndDeletedAtIsNull(invoiceB.getId()).orElseThrow();
+        assertEquals(InvoiceStatus.ISSUED, afterB.getStatus());
+        assertEquals(0, BigDecimal.ZERO.compareTo(afterB.getPaidAmount()));
+        assertEquals(InvoicePaymentStatus.UNPAID, afterB.getPaymentStatus());
+    }
+
+    @Test
+    void testSoftDeleteSettlementInvoiceCascadesRetentionCompanionInvoice() {
+        Customer customer = createTestCustomer("INV-RET");
+        Invoice settlementInvoice = createTestInvoice(customer, new BigDecimal("8000000.00"), "STL");
+
+        Invoice retentionInvoice = createTestInvoice(customer, new BigDecimal("2000000.00"), "RET");
+        retentionInvoice.setIsRetentionInvoice(true);
+        retentionInvoice.setParentSettlementInvoice(settlementInvoice);
+        retentionInvoice = invoiceRepository.save(retentionInvoice);
+
+        PaymentDTO settlePay = createTestPayment(customer, new BigDecimal("8000000.00"), BigDecimal.ZERO, settlementInvoice, new BigDecimal("8000000.00"));
+        ReceiptDTO settleReceipt = createTestReceipt(settlePay.getId());
+        PaymentDTO retentionPay = createTestPayment(customer, new BigDecimal("2000000.00"), BigDecimal.ZERO, retentionInvoice, new BigDecimal("2000000.00"));
+
+        // Preview on settlement invoice must include companion retention invoice, both payments, and receipt
+        DeleteImpactPreviewDTO preview = transactionDeleteService.previewDeleteInvoice(settlementInvoice.getId());
+        assertTrue(preview.isCanDelete());
+        assertEquals(1, preview.getAffectedInvoices().size());
+        assertEquals(retentionInvoice.getId(), preview.getAffectedInvoices().get(0).getId());
+        assertEquals(2, preview.getAffectedPayments().size());
+        assertEquals(1, preview.getAffectedReceipts().size());
+        assertEquals(settleReceipt.getId(), preview.getAffectedReceipts().get(0).getId());
+        assertFalse(preview.getWarnings().isEmpty());
+
+        // Execute soft-delete on settlement invoice
+        DeleteTransactionRequest req = new DeleteTransactionRequest("operator123", "Hapus faktur pelunasan beserta retensi", null);
+        DeleteResultDTO result = transactionDeleteService.softDeleteInvoice(settlementInvoice.getId(), req, "operator");
+        assertEquals("INVOICE", result.getDeletedEntityType());
+        assertEquals(settlementInvoice.getId(), result.getDeletedEntityId());
+        assertEquals(1, result.getCascadedCount().getInvoices());
+        assertEquals(2, result.getCascadedCount().getPayments());
+        assertEquals(1, result.getCascadedCount().getReceipts());
+
+        // Settlement & companion retention invoices are both soft-deleted & cancelled
+        Invoice afterSettlement = invoiceRepository.findById(settlementInvoice.getId()).orElseThrow();
+        assertTrue(afterSettlement.isDeleted());
+        assertEquals(InvoiceStatus.CANCELLED, afterSettlement.getStatus());
+
+        Invoice afterRetention = invoiceRepository.findById(retentionInvoice.getId()).orElseThrow();
+        assertTrue(afterRetention.isDeleted());
+        assertEquals(InvoiceStatus.CANCELLED, afterRetention.getStatus());
+        assertTrue(afterRetention.getDeleteReason().contains(settlementInvoice.getNumber()));
+
+        // Both payments and receipt are soft-deleted & cancelled
+        assertTrue(paymentRepository.findById(settlePay.getId()).orElseThrow().isDeleted());
+        assertTrue(paymentRepository.findById(retentionPay.getId()).orElseThrow().isDeleted());
+        assertTrue(receiptRepository.findById(settleReceipt.getId()).orElseThrow().isDeleted());
     }
 }

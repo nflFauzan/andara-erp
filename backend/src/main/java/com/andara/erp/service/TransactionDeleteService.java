@@ -28,6 +28,7 @@ public class TransactionDeleteService {
     private final PaymentAllocationRepository paymentAllocationRepository;
     private final InvoiceRepository invoiceRepository;
     private final CustomerRepository customerRepository;
+    private final DepositTransactionRepository depositTransactionRepository;
     private final EntityManager entityManager;
 
     public TransactionDeleteService(
@@ -39,6 +40,7 @@ public class TransactionDeleteService {
             PaymentAllocationRepository paymentAllocationRepository,
             InvoiceRepository invoiceRepository,
             CustomerRepository customerRepository,
+            DepositTransactionRepository depositTransactionRepository,
             EntityManager entityManager
     ) {
         this.operatorPasswordVerifier = operatorPasswordVerifier;
@@ -49,6 +51,7 @@ public class TransactionDeleteService {
         this.paymentAllocationRepository = paymentAllocationRepository;
         this.invoiceRepository = invoiceRepository;
         this.customerRepository = customerRepository;
+        this.depositTransactionRepository = depositTransactionRepository;
         this.entityManager = entityManager;
     }
 
@@ -210,6 +213,134 @@ public class TransactionDeleteService {
         );
     }
 
+    @Transactional(readOnly = true)
+    public DeleteImpactPreviewDTO previewDeleteInvoice(Long invoiceId) {
+        Invoice invoice = invoiceRepository.findByIdAndDeletedAtIsNull(invoiceId)
+                .orElseThrow(() -> new AppException(ErrorCode.INVOICE_NOT_FOUND, "Faktur tidak ditemukan"));
+
+        InvoiceCascadeScope scope = analyzeInvoiceCascadeScope(List.of(invoice));
+
+        DeleteImpactPreviewDTO preview = new DeleteImpactPreviewDTO();
+        preview.setEntityType("INVOICE");
+        preview.setEntityId(invoice.getId());
+        preview.setEntityNumber(invoice.getNumber());
+        preview.setEntityStatus(invoice.getStatus() != null ? invoice.getStatus().name() : null);
+        preview.setEntityAmount(invoice.getTotalAmount());
+        preview.setCanDelete(scope.blockers.isEmpty());
+        preview.setBlockers(new ArrayList<>(scope.blockers));
+        preview.setSupportsModeSelection(false);
+        preview.setDefaultMode(DeleteCascadeMode.CASCADE_ALL);
+
+        for (Invoice companion : scope.companionRetentionInvoices) {
+            preview.getAffectedInvoices().add(toInvoiceImpactItem(companion));
+        }
+        for (Payment payment : scope.affectedPayments) {
+            preview.getAffectedPayments().add(toPaymentImpactItem(payment));
+        }
+        for (Receipt receipt : scope.affectedReceipts) {
+            preview.getAffectedReceipts().add(toReceiptImpactItem(receipt));
+        }
+        for (Invoice externalInv : scope.sharedPaymentExternalInvoices) {
+            preview.getSharedPaymentExternalInvoices().add(toInvoiceImpactItem(externalInv));
+        }
+        preview.setDirectDepositRefundAmount(scope.totalDirectDepositRefundAmount);
+
+        if (!scope.companionRetentionInvoices.isEmpty()) {
+            preview.getWarnings().add(
+                    "Faktur retensi pendamping (" + scope.companionRetentionInvoices.size()
+                            + " faktur) akan ikut terhapus bersama faktur pelunasan ini."
+            );
+        }
+        if (!scope.affectedPayments.isEmpty()) {
+            preview.getWarnings().add(
+                    "Terdapat " + scope.affectedPayments.size()
+                            + " pembayaran aktif yang akan ikut terhapus dan dibatalkan."
+            );
+        }
+        if (!scope.sharedPaymentExternalInvoices.isEmpty()) {
+            preview.getWarnings().add(
+                    "Pembayaran lintas faktur: status pembayaran pada " + scope.sharedPaymentExternalInvoices.size()
+                            + " faktur lain akan ikut berubah."
+            );
+        }
+        if (scope.totalDirectDepositRefundAmount.compareTo(BigDecimal.ZERO) > 0) {
+            preview.getWarnings().add(
+                    "Pemakaian deposit langsung Rp " + scope.totalDirectDepositRefundAmount
+                            + " akan dikembalikan ke saldo deposit customer."
+            );
+        }
+
+        return preview;
+    }
+
+    @Transactional
+    public DeleteResultDTO softDeleteInvoice(Long invoiceId, DeleteTransactionRequest request, String username) {
+        String reason = verifyOperatorAndReason(request, username);
+
+        if (request != null && request.getCascadeMode() == DeleteCascadeMode.DETACH_ONLY) {
+            throw new AppException(
+                    ErrorCode.INVALID_REQUEST,
+                    "Mode DETACH_ONLY tidak didukung untuk penghapusan faktur"
+            );
+        }
+
+        Invoice invoice = invoiceRepository.findByIdAndDeletedAtIsNull(invoiceId)
+                .orElseThrow(() -> new AppException(ErrorCode.INVOICE_NOT_FOUND, "Faktur tidak ditemukan"));
+
+        // Pre-discover involved customers and acquire pessimistic locks in deterministic ID order
+        List<Invoice> initialCompanions = invoiceRepository.findActiveByParentSettlementInvoiceId(invoice.getId());
+        List<Invoice> initialInvoices = new ArrayList<>();
+        initialInvoices.add(invoice);
+        initialInvoices.addAll(initialCompanions);
+        List<Long> initialInvoiceIds = initialInvoices.stream().map(Invoice::getId).toList();
+        List<Payment> initialPayments = initialInvoiceIds.isEmpty()
+                ? Collections.emptyList()
+                : paymentRepository.findActivePaymentsByInvoiceIdIn(initialInvoiceIds);
+
+        Map<Long, Customer> lockedCustomers = lockCustomersForInvoicesAndPayments(initialInvoices, initialPayments);
+
+        // Refresh target invoice under customer pessimistic lock to prevent concurrent double-delete races
+        entityManager.refresh(invoice);
+        if (invoice.isDeleted()) {
+            throw new AppException(ErrorCode.INVOICE_NOT_FOUND, "Faktur tidak ditemukan");
+        }
+
+        InvoiceStatus prevStatus = invoice.getStatus();
+        OffsetDateTime now = OffsetDateTime.now();
+
+        InvoiceCascadeExecutionResult cascadeResult = executeInvoiceCascadeSoftDelete(
+                List.of(invoice),
+                lockedCustomers,
+                "Faktur " + invoice.getNumber(),
+                false,
+                reason,
+                username,
+                now
+        );
+
+        auditLogService.log(
+                "SOFT_DELETE_INVOICE",
+                "INVOICE",
+                invoice.getId(),
+                "Status: " + prevStatus + ", Total: Rp" + invoice.getTotalAmount(),
+                "Faktur " + invoice.getNumber() + " dihapus oleh " + username + ". Alasan: " + reason
+        );
+
+        return new DeleteResultDTO(
+                "INVOICE",
+                invoice.getId(),
+                invoice.getNumber(),
+                DeleteCascadeMode.CASCADE_ALL,
+                new DeleteResultDTO.CascadedCountDTO(
+                        0,
+                        cascadeResult.companionInvoicesDeleted,
+                        cascadeResult.paymentsDeleted,
+                        cascadeResult.receiptsDeleted
+                ),
+                0
+        );
+    }
+
     protected String verifyOperatorAndReason(DeleteTransactionRequest request, String username) {
         String rawPassword = request != null ? request.getPassword() : null;
         operatorPasswordVerifier.verifyCurrentOperatorPassword(username, rawPassword);
@@ -239,6 +370,369 @@ public class TransactionDeleteService {
             }
         }
         return activePayments;
+    }
+
+    protected List<Invoice> refreshActiveInvoicesUnderLock(Collection<Invoice> invoices) {
+        List<Invoice> activeInvoices = new ArrayList<>();
+        for (Invoice invoice : invoices) {
+            entityManager.refresh(invoice);
+            if (!invoice.isDeleted()) {
+                activeInvoices.add(invoice);
+            }
+        }
+        return activeInvoices;
+    }
+
+    protected Map<Long, Customer> lockCustomersForInvoicesAndPayments(
+            Collection<Invoice> invoices,
+            Collection<Payment> payments
+    ) {
+        Set<Long> customerIds = new TreeSet<>();
+        if (invoices != null) {
+            for (Invoice inv : invoices) {
+                if (inv.getCustomer() != null && inv.getCustomer().getId() != null) {
+                    customerIds.add(inv.getCustomer().getId());
+                }
+            }
+        }
+        if (payments != null) {
+            for (Payment p : payments) {
+                if (p.getCustomer() != null && p.getCustomer().getId() != null) {
+                    customerIds.add(p.getCustomer().getId());
+                }
+            }
+        }
+        Map<Long, Customer> locked = new LinkedHashMap<>();
+        for (Long customerId : customerIds) {
+            Customer customer = customerRepository.findByIdForUpdate(customerId)
+                    .orElseThrow(() -> new AppException(ErrorCode.CUSTOMER_NOT_FOUND, "Customer tidak ditemukan"));
+            locked.put(customerId, customer);
+        }
+        return locked;
+    }
+
+    protected InvoiceCascadeScope analyzeInvoiceCascadeScope(Collection<Invoice> rootInvoices) {
+        return analyzeInvoiceCascadeScope(rootInvoices, false);
+    }
+
+    protected InvoiceCascadeScope analyzeInvoiceCascadeScope(
+            Collection<Invoice> rootInvoices,
+            boolean refreshUnderLock
+    ) {
+        Map<Long, Invoice> rootMap = new LinkedHashMap<>();
+        if (rootInvoices != null) {
+            for (Invoice inv : rootInvoices) {
+                if (inv == null) {
+                    continue;
+                }
+                if (refreshUnderLock) {
+                    entityManager.refresh(inv);
+                }
+                if (!inv.isDeleted()) {
+                    rootMap.putIfAbsent(inv.getId(), inv);
+                }
+            }
+        }
+
+        Map<Long, Invoice> companionMap = new LinkedHashMap<>();
+        for (Invoice rootInv : rootMap.values()) {
+            List<Invoice> companions = invoiceRepository.findActiveByParentSettlementInvoiceId(rootInv.getId());
+            if (refreshUnderLock) {
+                companions = refreshActiveInvoicesUnderLock(companions);
+            }
+            for (Invoice companion : companions) {
+                if (!rootMap.containsKey(companion.getId())) {
+                    companionMap.putIfAbsent(companion.getId(), companion);
+                }
+            }
+        }
+
+        Map<Long, Invoice> allTargetMap = new LinkedHashMap<>(rootMap);
+        allTargetMap.putAll(companionMap);
+        Set<Long> allTargetIds = allTargetMap.keySet();
+
+        Map<Long, Invoice> blockingSettlementMap = new LinkedHashMap<>();
+        for (Invoice targetInv : allTargetMap.values()) {
+            List<Invoice> referencing = invoiceRepository.findActiveByPreviousDpInvoiceId(targetInv.getId());
+            if (refreshUnderLock) {
+                referencing = refreshActiveInvoicesUnderLock(referencing);
+            }
+            for (Invoice refInv : referencing) {
+                if (!allTargetIds.contains(refInv.getId())) {
+                    blockingSettlementMap.putIfAbsent(refInv.getId(), refInv);
+                }
+            }
+        }
+
+        List<Payment> affectedPayments = allTargetIds.isEmpty()
+                ? new ArrayList<>()
+                : paymentRepository.findActivePaymentsByInvoiceIdIn(allTargetIds);
+        if (refreshUnderLock && !affectedPayments.isEmpty()) {
+            affectedPayments = refreshActivePaymentsUnderLock(affectedPayments);
+        }
+
+        Map<Long, Receipt> affectedReceiptMap = new LinkedHashMap<>();
+        Map<Long, Invoice> sharedExternalInvoiceMap = new LinkedHashMap<>();
+        for (Payment payment : affectedPayments) {
+            receiptRepository.findByPaymentIdAndDeletedAtIsNull(payment.getId())
+                    .ifPresent(r -> affectedReceiptMap.putIfAbsent(r.getId(), r));
+
+            if (payment.getStatus() == PaymentStatus.CONFIRMED) {
+                List<PaymentAllocation> allocations = paymentAllocationRepository.findByPaymentId(payment.getId());
+                for (PaymentAllocation allocation : allocations) {
+                    Invoice allocInv = allocation.getInvoice();
+                    if (allocInv != null && !allocInv.isDeleted() && !allTargetIds.contains(allocInv.getId())) {
+                        sharedExternalInvoiceMap.putIfAbsent(allocInv.getId(), allocInv);
+                    }
+                }
+            }
+        }
+
+        Map<Long, BigDecimal> perInvoiceDirectDepositUsed = new LinkedHashMap<>();
+        BigDecimal totalDirectDepositRefundAmount = BigDecimal.ZERO;
+        for (Invoice targetInv : allTargetMap.values()) {
+            BigDecimal directUsed = nonNull(
+                    depositTransactionRepository.sumDirectDepositUsedByInvoiceIdIn(List.of(targetInv.getId()))
+            );
+            if (directUsed.compareTo(BigDecimal.ZERO) > 0) {
+                perInvoiceDirectDepositUsed.put(targetInv.getId(), directUsed);
+                totalDirectDepositRefundAmount = totalDirectDepositRefundAmount.add(directUsed);
+            }
+        }
+
+        List<String> blockers = new ArrayList<>();
+        for (Invoice settlementInv : blockingSettlementMap.values()) {
+            blockers.add(
+                    "Faktur DP ini masih digunakan sebagai potongan pada Faktur Pelunasan "
+                            + settlementInv.getNumber()
+                            + ". Hapus Faktur Pelunasan tersebut terlebih dahulu."
+            );
+        }
+
+        // Per-customer net excess deposit feasibility check
+        Set<Long> involvedCustomerIds = new TreeSet<>();
+        for (Invoice inv : allTargetMap.values()) {
+            if (inv.getCustomer() != null && inv.getCustomer().getId() != null) {
+                involvedCustomerIds.add(inv.getCustomer().getId());
+            }
+        }
+        for (Payment p : affectedPayments) {
+            if (p.getCustomer() != null && p.getCustomer().getId() != null) {
+                involvedCustomerIds.add(p.getCustomer().getId());
+            }
+        }
+
+        for (Long customerId : involvedCustomerIds) {
+            BigDecimal customerDirectDepositIn = BigDecimal.ZERO;
+            for (Invoice inv : allTargetMap.values()) {
+                if (inv.getCustomer() != null && customerId.equals(inv.getCustomer().getId())) {
+                    customerDirectDepositIn = customerDirectDepositIn.add(
+                            nonNull(perInvoiceDirectDepositUsed.get(inv.getId()))
+                    );
+                }
+            }
+
+            BigDecimal customerConfirmedDepositIn = BigDecimal.ZERO;
+            BigDecimal customerConfirmedExcessOut = BigDecimal.ZERO;
+            for (Payment p : affectedPayments) {
+                if (p.getStatus() == PaymentStatus.CONFIRMED
+                        && p.getCustomer() != null
+                        && customerId.equals(p.getCustomer().getId())) {
+                    customerConfirmedDepositIn = customerConfirmedDepositIn.add(nonNull(p.getDepositAmount()));
+                    customerConfirmedExcessOut = customerConfirmedExcessOut.add(nonNull(p.getExcessAmount()));
+                }
+            }
+
+            if (customerConfirmedExcessOut.compareTo(BigDecimal.ZERO) > 0) {
+                BigDecimal currentBalance = depositService.getDepositBalance(customerId);
+                BigDecimal projected = currentBalance
+                        .add(customerConfirmedDepositIn)
+                        .add(customerDirectDepositIn)
+                        .subtract(customerConfirmedExcessOut);
+                if (projected.compareTo(BigDecimal.ZERO) < 0) {
+                    blockers.add(
+                            "Tidak dapat menghapus faktur: Kelebihan deposit Rp " + customerConfirmedExcessOut
+                                    + " telah digunakan pada transaksi lain."
+                    );
+                }
+            }
+        }
+
+        return new InvoiceCascadeScope(
+                new ArrayList<>(rootMap.values()),
+                new ArrayList<>(companionMap.values()),
+                new ArrayList<>(allTargetMap.values()),
+                blockingSettlementMap.values(),
+                affectedPayments,
+                new ArrayList<>(affectedReceiptMap.values()),
+                new ArrayList<>(sharedExternalInvoiceMap.values()),
+                perInvoiceDirectDepositUsed,
+                totalDirectDepositRefundAmount,
+                blockers
+        );
+    }
+
+    protected InvoiceCascadeExecutionResult executeInvoiceCascadeSoftDelete(
+            Collection<Invoice> rootInvoices,
+            Map<Long, Customer> lockedCustomers,
+            String cascadeSourceLabel,
+            boolean prefixRootInvoiceReason,
+            String reason,
+            String username,
+            OffsetDateTime now
+    ) {
+        InvoiceCascadeScope scope = analyzeInvoiceCascadeScope(rootInvoices, true);
+
+        // Ensure any newly discovered customers are locked before mutating balances
+        Set<Long> missingCustomerIds = new TreeSet<>();
+        for (Invoice inv : scope.allTargetInvoices) {
+            if (inv.getCustomer() != null && !lockedCustomers.containsKey(inv.getCustomer().getId())) {
+                missingCustomerIds.add(inv.getCustomer().getId());
+            }
+        }
+        for (Payment p : scope.affectedPayments) {
+            if (p.getCustomer() != null && !lockedCustomers.containsKey(p.getCustomer().getId())) {
+                missingCustomerIds.add(p.getCustomer().getId());
+            }
+        }
+        for (Long customerId : missingCustomerIds) {
+            Customer customer = customerRepository.findByIdForUpdate(customerId)
+                    .orElseThrow(() -> new AppException(ErrorCode.CUSTOMER_NOT_FOUND, "Customer tidak ditemukan"));
+            lockedCustomers.put(customerId, customer);
+        }
+
+        if (!scope.blockers.isEmpty()) {
+            throw new AppException(ErrorCode.CONFLICT, scope.blockers.get(0));
+        }
+
+        // Phase 1a (DEPOSIT_IN): Refund direct DEPOSIT_USED per invoice BEFORE any DEPOSIT_REFUND deductions
+        for (Invoice inv : scope.allTargetInvoices) {
+            BigDecimal directUsed = nonNull(scope.perInvoiceDirectDepositUsed.get(inv.getId()));
+            if (directUsed.compareTo(BigDecimal.ZERO) > 0) {
+                Customer lockedCustomer = lockedCustomers.get(inv.getCustomer().getId());
+                depositService.recordDepositIn(
+                        lockedCustomer,
+                        directUsed,
+                        "INVOICE_DELETE",
+                        inv.getId(),
+                        "Pengembalian pemakaian deposit langsung akibat penghapusan Faktur " + inv.getNumber(),
+                        username
+                );
+                BigDecimal newPaid = nonNull(inv.getPaidAmount()).subtract(directUsed).max(BigDecimal.ZERO);
+                inv.setPaidAmount(newPaid);
+                inv.updatePaymentStatus();
+                invoiceRepository.save(inv);
+            }
+        }
+
+        // Phase 1b + Phase 2 + Payment/Invoice rollback + Receipt cascade per customer
+        Map<Long, List<Payment>> paymentsByCustomer = new TreeMap<>();
+        for (Payment p : scope.affectedPayments) {
+            paymentsByCustomer.computeIfAbsent(p.getCustomer().getId(), k -> new ArrayList<>()).add(p);
+        }
+
+        int paymentsDeleted = 0;
+        int receiptsDeleted = 0;
+        String paymentReasonPrefix = "Otomatis terhapus bersama " + cascadeSourceLabel;
+        for (Map.Entry<Long, List<Payment>> entry : paymentsByCustomer.entrySet()) {
+            Customer lockedCustomer = lockedCustomers.get(entry.getKey());
+            List<Payment> customerPayments = entry.getValue();
+            paymentsDeleted += (int) customerPayments.stream().filter(p -> !p.isDeleted()).count();
+            receiptsDeleted += softDeletePaymentsWithReversal(
+                    lockedCustomer,
+                    customerPayments,
+                    Collections.emptySet(),
+                    paymentReasonPrefix,
+                    reason,
+                    username,
+                    now
+            );
+        }
+
+        // Soft-delete companion retention invoices first, then root invoices
+        int companionDeleted = 0;
+        for (Invoice companion : scope.companionRetentionInvoices) {
+            companion.setStatus(InvoiceStatus.CANCELLED);
+            companion.setDeletedAt(now);
+            companion.setDeletedBy(username);
+            companion.setDeleteReason("Otomatis terhapus bersama " + cascadeSourceLabel + ": " + reason);
+            companion.setUpdatedBy(username);
+            companion.setUpdatedAt(now);
+            invoiceRepository.save(companion);
+            companionDeleted++;
+        }
+
+        int rootDeleted = 0;
+        for (Invoice rootInv : scope.rootInvoices) {
+            rootInv.setStatus(InvoiceStatus.CANCELLED);
+            rootInv.setDeletedAt(now);
+            rootInv.setDeletedBy(username);
+            rootInv.setDeleteReason(prefixRootInvoiceReason
+                    ? "Otomatis terhapus bersama " + cascadeSourceLabel + ": " + reason
+                    : reason);
+            rootInv.setUpdatedBy(username);
+            rootInv.setUpdatedAt(now);
+            invoiceRepository.save(rootInv);
+            rootDeleted++;
+        }
+
+        return new InvoiceCascadeExecutionResult(companionDeleted, rootDeleted, paymentsDeleted, receiptsDeleted);
+    }
+
+    protected static class InvoiceCascadeScope {
+        final List<Invoice> rootInvoices;
+        final List<Invoice> companionRetentionInvoices;
+        final List<Invoice> allTargetInvoices;
+        final Collection<Invoice> blockingSettlementInvoices;
+        final List<Payment> affectedPayments;
+        final List<Receipt> affectedReceipts;
+        final List<Invoice> sharedPaymentExternalInvoices;
+        final Map<Long, BigDecimal> perInvoiceDirectDepositUsed;
+        final BigDecimal totalDirectDepositRefundAmount;
+        final List<String> blockers;
+
+        InvoiceCascadeScope(
+                List<Invoice> rootInvoices,
+                List<Invoice> companionRetentionInvoices,
+                List<Invoice> allTargetInvoices,
+                Collection<Invoice> blockingSettlementInvoices,
+                List<Payment> affectedPayments,
+                List<Receipt> affectedReceipts,
+                List<Invoice> sharedPaymentExternalInvoices,
+                Map<Long, BigDecimal> perInvoiceDirectDepositUsed,
+                BigDecimal totalDirectDepositRefundAmount,
+                List<String> blockers
+        ) {
+            this.rootInvoices = rootInvoices;
+            this.companionRetentionInvoices = companionRetentionInvoices;
+            this.allTargetInvoices = allTargetInvoices;
+            this.blockingSettlementInvoices = blockingSettlementInvoices;
+            this.affectedPayments = affectedPayments;
+            this.affectedReceipts = affectedReceipts;
+            this.sharedPaymentExternalInvoices = sharedPaymentExternalInvoices;
+            this.perInvoiceDirectDepositUsed = perInvoiceDirectDepositUsed;
+            this.totalDirectDepositRefundAmount = totalDirectDepositRefundAmount;
+            this.blockers = blockers;
+        }
+    }
+
+    protected static class InvoiceCascadeExecutionResult {
+        final int companionInvoicesDeleted;
+        final int rootInvoicesDeleted;
+        final int paymentsDeleted;
+        final int receiptsDeleted;
+
+        InvoiceCascadeExecutionResult(
+                int companionInvoicesDeleted,
+                int rootInvoicesDeleted,
+                int paymentsDeleted,
+                int receiptsDeleted
+        ) {
+            this.companionInvoicesDeleted = companionInvoicesDeleted;
+            this.rootInvoicesDeleted = rootInvoicesDeleted;
+            this.paymentsDeleted = paymentsDeleted;
+            this.receiptsDeleted = receiptsDeleted;
+        }
     }
 
     protected void validatePaymentsDepositReversalFeasibility(
