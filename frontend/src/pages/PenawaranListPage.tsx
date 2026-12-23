@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   FileText,
   Plus,
@@ -12,25 +13,46 @@ import {
   Clock,
   Info,
   GitBranch,
-  Copy
+  Copy,
+  Trash2,
+  X
 } from 'lucide-react';
 import { penawaranApi } from '../api/penawaranApi';
 import { customerApi } from '../api/customerApi';
 import { Penawaran, PenawaranStatus } from '../types/penawaran';
 import { Customer } from '../types/customer';
+import { DeleteResult } from '@/types/delete';
 import { formatRupiah } from '../lib/utils';
+import { useAuth } from '../context/AuthContext';
 import { BentoCard } from '@/components/common/BentoCard';
 import { PageHeader } from '@/components/common/PageHeader';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { TransactionDeleteModal } from '@/components/common/TransactionDeleteModal';
+
+const INVALIDATE_QUERY_KEYS = [
+  ['penawaran'],
+  ['invoices'],
+  ['payments'],
+  ['receipts'],
+  ['deposits'],
+  ['dashboard'],
+  ['rekap'],
+] as const;
 
 export const PenawaranListPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const isOperator = user?.role === 'OPERATOR';
 
   // State List & Filter
   const [penawaranList, setPenawaranList] = useState<Penawaran[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: number; number: string } | null>(null);
 
   // Filters
   const [search, setSearch] = useState('');
@@ -41,6 +63,14 @@ export const PenawaranListPage: React.FC = () => {
   const [totalPages, setTotalPages] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
   const pageSize = 10;
+
+  useEffect(() => {
+    const state = location.state as { successMessage?: string } | null;
+    if (state?.successMessage) {
+      setSuccessMsg(state.successMessage);
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state, location.pathname, navigate]);
 
   useEffect(() => {
     loadCustomers();
@@ -99,6 +129,15 @@ export const PenawaranListPage: React.FC = () => {
       setErrorMsg(err.response?.data?.message || 'Gagal menduplikasi penawaran.');
       setLoading(false);
     }
+  };
+
+  const handleDeleted = (result: DeleteResult) => {
+    setDeleteTarget(null);
+    setSuccessMsg(`SPH ${result.deletedEntityNumber} berhasil dihapus.`);
+    INVALIDATE_QUERY_KEYS.forEach((queryKey) => {
+      void queryClient.invalidateQueries({ queryKey });
+    });
+    void loadPenawaran();
   };
 
   // Quick stats calculations
@@ -254,6 +293,24 @@ export const PenawaranListPage: React.FC = () => {
         </div>
       </BentoCard>
 
+      {/* Success Alert */}
+      {successMsg && (
+        <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 flex items-center justify-between gap-3 text-sm font-semibold shadow-neu-convex-xs">
+          <div className="flex items-center gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+            <span>{successMsg}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSuccessMsg(null)}
+            aria-label="Tutup pesan"
+            className="p-1 rounded-lg text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 transition"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* Error Alert */}
       {errorMsg && (
         <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-800 dark:text-rose-300 flex items-center gap-3 text-sm font-semibold shadow-neu-convex-xs">
@@ -373,6 +430,18 @@ export const PenawaranListPage: React.FC = () => {
                             <Copy className="w-3.5 h-3.5" />
                             <span>Duplikat</span>
                           </button>
+                          {isOperator && (
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget({ id: p.id, number: p.number })}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 transition cursor-pointer"
+                              title={`Hapus SPH ${p.number}`}
+                              aria-label={`Hapus SPH ${p.number}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Hapus</span>
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -408,6 +477,17 @@ export const PenawaranListPage: React.FC = () => {
           </div>
         )}
       </BentoCard>
+
+      {isOperator && (
+        <TransactionDeleteModal
+          isOpen={deleteTarget !== null}
+          entityType="PENAWARAN"
+          entityId={deleteTarget?.id ?? null}
+          entityNumber={deleteTarget?.number}
+          onClose={() => setDeleteTarget(null)}
+          onDeleted={handleDeleted}
+        />
+      )}
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Receipt,
   Plus,
@@ -14,26 +15,43 @@ import {
   ShieldCheck,
   X,
   ExternalLink,
-  Clock
+  Clock,
+  Trash2
 } from 'lucide-react';
 import { invoiceApi } from '../api/invoiceApi';
 import { customerApi } from '../api/customerApi';
 import { Invoice, RetentionMonitoringItem } from '../types/invoice';
 import { Customer } from '../types/customer';
+import { DeleteResult } from '@/types/delete';
 import { BentoCard } from '@/components/common/BentoCard';
 import { PageHeader } from '@/components/common/PageHeader';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { TransactionDeleteModal } from '@/components/common/TransactionDeleteModal';
 import { useAuth } from '../context/AuthContext';
 import { formatRupiah, cn } from '@/lib/utils';
 
+const INVALIDATE_QUERY_KEYS = [
+  ['penawaran'],
+  ['invoices'],
+  ['payments'],
+  ['receipts'],
+  ['deposits'],
+  ['dashboard'],
+  ['rekap'],
+] as const;
+
 export const InvoiceListPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const queryClient = useQueryClient();
   const { user } = useAuth();
   const isOperator = user?.role === 'OPERATOR';
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: number; number: string } | null>(null);
 
   // Retention Monitoring Modal (V-11)
   const [showRetentionModal, setShowRetentionModal] = useState(false);
@@ -93,6 +111,14 @@ export const InvoiceListPage: React.FC = () => {
   };
 
   useEffect(() => {
+    const state = location.state as { successMessage?: string } | null;
+    if (state?.successMessage) {
+      setSuccessMsg(state.successMessage);
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state, location.pathname, navigate]);
+
+  useEffect(() => {
     customerApi.getActiveCustomers().then(setCustomers).catch(console.error);
   }, []);
 
@@ -104,6 +130,15 @@ export const InvoiceListPage: React.FC = () => {
     e.preventDefault();
     setPage(0);
     loadData();
+  };
+
+  const handleDeleted = (result: DeleteResult) => {
+    setDeleteTarget(null);
+    setSuccessMsg(`Faktur ${result.deletedEntityNumber} berhasil dihapus.`);
+    INVALIDATE_QUERY_KEYS.forEach((queryKey) => {
+      void queryClient.invalidateQueries({ queryKey });
+    });
+    void loadData();
   };
 
   const formatCurrency = (val: number) => {
@@ -293,6 +328,24 @@ export const InvoiceListPage: React.FC = () => {
         </div>
       </BentoCard>
 
+      {/* Success Alert */}
+      {successMsg && (
+        <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 flex items-center justify-between gap-3 text-sm font-semibold shadow-neu-convex-xs">
+          <div className="flex items-center gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+            <span>{successMsg}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSuccessMsg(null)}
+            aria-label="Tutup pesan"
+            className="p-1 rounded-lg text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 transition"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* Error Alert */}
       {errorMsg && (
         <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-800 dark:text-rose-300 flex items-center gap-3 text-sm font-semibold shadow-neu-convex-xs">
@@ -403,6 +456,18 @@ export const InvoiceListPage: React.FC = () => {
                         >
                           <CreditCard className="w-3.5 h-3.5" />
                           <span>Bayar</span>
+                        </button>
+                      )}
+
+                      {isOperator && (
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget({ id: inv.id, number: inv.number })}
+                          className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 transition flex items-center gap-1 min-h-[36px] cursor-pointer"
+                          title={`Hapus Faktur ${inv.number}`}
+                          aria-label={`Hapus Faktur ${inv.number}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       )}
                     </div>
@@ -544,6 +609,18 @@ export const InvoiceListPage: React.FC = () => {
                             <Eye className="w-3.5 h-3.5 text-slate-500" />
                             <span>Rincian</span>
                           </button>
+                          {isOperator && (
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget({ id: inv.id, number: inv.number })}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 transition cursor-pointer"
+                              title={`Hapus Faktur ${inv.number}`}
+                              aria-label={`Hapus Faktur ${inv.number}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Hapus</span>
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -770,6 +847,16 @@ export const InvoiceListPage: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+      {isOperator && (
+        <TransactionDeleteModal
+          isOpen={deleteTarget !== null}
+          entityType="INVOICE"
+          entityId={deleteTarget?.id ?? null}
+          entityNumber={deleteTarget?.number}
+          onClose={() => setDeleteTarget(null)}
+          onDeleted={handleDeleted}
+        />
       )}
     </div>
   );

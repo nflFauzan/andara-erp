@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Printer,
   Ban,
@@ -7,17 +8,31 @@ import {
   AlertCircle,
   ExternalLink,
   ShieldAlert,
+  Trash2,
 } from 'lucide-react';
 import { receiptApi } from '../api/receiptApi';
 import { Receipt } from '../types/receipt';
+import { DeleteResult } from '@/types/delete';
 import { formatRupiah } from '../lib/utils';
 import { useAuth } from '../context/AuthContext';
 import { PageHeader } from '@/components/common/PageHeader';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { TransactionDeleteModal } from '@/components/common/TransactionDeleteModal';
+
+const INVALIDATE_QUERY_KEYS = [
+  ['penawaran'],
+  ['invoices'],
+  ['payments'],
+  ['receipts'],
+  ['deposits'],
+  ['dashboard'],
+  ['rekap'],
+] as const;
 
 export const ReceiptDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { user } = useAuth();
   const isOperator = user?.role === 'OPERATOR';
 
@@ -25,10 +40,11 @@ export const ReceiptDetailPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Cancel modal state
+  // Cancel & Delete modal state
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -66,6 +82,17 @@ export const ReceiptDetailPage: React.FC = () => {
     } finally {
       setCancelling(false);
     }
+  };
+
+  const handleDeleted = (result: DeleteResult) => {
+    setShowDeleteModal(false);
+    INVALIDATE_QUERY_KEYS.forEach((queryKey) => {
+      void queryClient.invalidateQueries({ queryKey });
+    });
+    navigate('/kwitansi', {
+      replace: true,
+      state: { successMessage: `Kwitansi ${result.deletedEntityNumber} berhasil dihapus.` },
+    });
   };
 
   if (loading) {
@@ -135,10 +162,22 @@ export const ReceiptDetailPage: React.FC = () => {
               {isOperator && !isCancelled && (
                 <button
                   onClick={() => setShowCancelModal(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/60 border border-rose-200 dark:border-rose-800/60 rounded-xl transition-colors shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-950/60 border border-amber-200 dark:border-amber-800/60 rounded-xl transition-colors shadow-xs"
                 >
                   <Ban className="w-4 h-4" />
                   <span>Batalkan Kwitansi</span>
+                </button>
+              )}
+
+              {isOperator && (
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteModal(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/60 border border-rose-200 dark:border-rose-800/60 rounded-xl transition-colors shadow-xs cursor-pointer"
+                  title="Hapus Kwitansi ini"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span>Hapus</span>
                 </button>
               )}
 
@@ -374,6 +413,17 @@ export const ReceiptDetailPage: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+      {/* Operator Soft Delete Modal */}
+      {isOperator && receipt && (
+        <TransactionDeleteModal
+          isOpen={showDeleteModal}
+          entityType="RECEIPT"
+          entityId={receipt.id}
+          entityNumber={receipt.number}
+          onClose={() => setShowDeleteModal(false)}
+          onDeleted={handleDeleted}
+        />
       )}
     </div>
   );

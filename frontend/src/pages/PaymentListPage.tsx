@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   CreditCard,
   Plus,
@@ -9,16 +10,31 @@ import {
   Wallet,
   ArrowUpRight,
   ShieldAlert,
-  Info
+  Info,
+  Trash2,
+  CheckCircle2,
+  X
 } from 'lucide-react';
 import { paymentApi } from '../api/paymentApi';
 import { customerApi } from '../api/customerApi';
 import { Payment, PaymentStatus, PaymentMethod } from '../types/payment';
 import { Customer } from '../types/customer';
+import { DeleteResult } from '@/types/delete';
 import { useAuth } from '../context/AuthContext';
 import { BentoCard } from '@/components/common/BentoCard';
 import { PageHeader } from '@/components/common/PageHeader';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { TransactionDeleteModal } from '@/components/common/TransactionDeleteModal';
+
+const INVALIDATE_QUERY_KEYS = [
+  ['penawaran'],
+  ['invoices'],
+  ['payments'],
+  ['receipts'],
+  ['deposits'],
+  ['dashboard'],
+  ['rekap'],
+] as const;
 
 const METHOD_LABELS: Record<PaymentMethod, string> = {
   BANK_TRANSFER: 'Transfer Bank',
@@ -30,6 +46,8 @@ const METHOD_LABELS: Record<PaymentMethod, string> = {
 
 export const PaymentListPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const queryClient = useQueryClient();
   const { user } = useAuth();
   const isOperator = user?.role === 'OPERATOR';
 
@@ -37,6 +55,8 @@ export const PaymentListPage: React.FC = () => {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: number; number: string } | null>(null);
 
   // Filters
   const [search, setSearch] = useState('');
@@ -56,6 +76,14 @@ export const PaymentListPage: React.FC = () => {
   const [totalPaymentAmount, setTotalPaymentAmount] = useState(0);
   const [totalAllocatedAmount, setTotalAllocatedAmount] = useState(0);
   const [totalExcessAmount, setTotalExcessAmount] = useState(0);
+
+  useEffect(() => {
+    const state = location.state as { successMessage?: string } | null;
+    if (state?.successMessage) {
+      setSuccessMsg(state.successMessage);
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state, location.pathname, navigate]);
 
   useEffect(() => {
     loadCustomers();
@@ -109,6 +137,15 @@ export const PaymentListPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleDeleted = (result: DeleteResult) => {
+    setDeleteTarget(null);
+    setSuccessMsg(`Pembayaran ${result.deletedEntityNumber} berhasil dihapus.`);
+    INVALIDATE_QUERY_KEYS.forEach((queryKey) => {
+      void queryClient.invalidateQueries({ queryKey });
+    });
+    void loadPayments();
   };
 
   const formatCurrency = (val: number | undefined) => {
@@ -329,6 +366,24 @@ export const PaymentListPage: React.FC = () => {
         </div>
       </BentoCard>
 
+      {/* Success Alert */}
+      {successMsg && (
+        <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 flex items-center justify-between gap-3 text-sm font-semibold shadow-neu-convex-xs">
+          <div className="flex items-center gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+            <span>{successMsg}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSuccessMsg(null)}
+            aria-label="Tutup pesan"
+            className="p-1 rounded-lg text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 transition"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* Main Table (Desktop) & Cards (Mobile) */}
       <BentoCard className="overflow-hidden p-0">
         {errorMsg && (
@@ -426,13 +481,26 @@ export const PaymentListPage: React.FC = () => {
                     )}
                   </div>
 
-                  <button
-                    onClick={() => navigate(`/pembayaran/${payment.id}`)}
-                    className="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition shadow-xs flex items-center gap-1.5 min-h-[36px] cursor-pointer"
-                  >
-                    <Eye className="w-3.5 h-3.5" />
-                    <span>Rincian</span>
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => navigate(`/pembayaran/${payment.id}`)}
+                      className="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition shadow-xs flex items-center gap-1.5 min-h-[36px] cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Rincian</span>
+                    </button>
+                    {isOperator && (
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget({ id: payment.id, number: payment.number })}
+                        className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 transition flex items-center gap-1 min-h-[36px] cursor-pointer"
+                        title={`Hapus Pembayaran ${payment.number}`}
+                        aria-label={`Hapus Pembayaran ${payment.number}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             ))
@@ -549,14 +617,28 @@ export const PaymentListPage: React.FC = () => {
                       </td>
 
                       <td className="px-5 py-4 text-center whitespace-nowrap">
-                        <button
-                          onClick={() => navigate(`/pembayaran/${payment.id}`)}
-                          className="neu-btn text-xs py-1.5 px-3 cursor-pointer"
-                          title="Buka rincian pembayaran & alokasi"
-                        >
-                          <Eye className="w-3.5 h-3.5 text-slate-500" />
-                          <span>Rincian</span>
-                        </button>
+                        <div className="flex items-center justify-center gap-1.5">
+                          <button
+                            onClick={() => navigate(`/pembayaran/${payment.id}`)}
+                            className="neu-btn text-xs py-1.5 px-3 cursor-pointer"
+                            title="Buka rincian pembayaran & alokasi"
+                          >
+                            <Eye className="w-3.5 h-3.5 text-slate-500" />
+                            <span>Rincian</span>
+                          </button>
+                          {isOperator && (
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget({ id: payment.id, number: payment.number })}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 transition cursor-pointer"
+                              title={`Hapus Pembayaran ${payment.number}`}
+                              aria-label={`Hapus Pembayaran ${payment.number}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Hapus</span>
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -594,6 +676,17 @@ export const PaymentListPage: React.FC = () => {
           </div>
         )}
       </BentoCard>
+
+      {isOperator && (
+        <TransactionDeleteModal
+          isOpen={deleteTarget !== null}
+          entityType="PAYMENT"
+          entityId={deleteTarget?.id ?? null}
+          entityNumber={deleteTarget?.number}
+          onClose={() => setDeleteTarget(null)}
+          onDeleted={handleDeleted}
+        />
+      )}
     </div>
   );
 };

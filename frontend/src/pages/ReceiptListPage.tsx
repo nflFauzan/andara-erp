@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   ReceiptText,
   Search,
@@ -13,25 +14,46 @@ import {
   FileCheck2,
   CreditCard,
   ShieldCheck,
-  Eye
+  Eye,
+  Trash2,
+  X
 } from 'lucide-react';
 import { receiptApi } from '../api/receiptApi';
 import { customerApi } from '../api/customerApi';
 import { Receipt, ReceiptStatus } from '../types/receipt';
 import { Customer } from '../types/customer';
+import { DeleteResult } from '@/types/delete';
 import { formatRupiah } from '../lib/utils';
+import { useAuth } from '../context/AuthContext';
 import { BentoCard } from '@/components/common/BentoCard';
 import { PageHeader } from '@/components/common/PageHeader';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { TransactionDeleteModal } from '@/components/common/TransactionDeleteModal';
+
+const INVALIDATE_QUERY_KEYS = [
+  ['penawaran'],
+  ['invoices'],
+  ['payments'],
+  ['receipts'],
+  ['deposits'],
+  ['dashboard'],
+  ['rekap'],
+] as const;
 
 export const ReceiptListPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const isOperator = user?.role === 'OPERATOR';
   const [searchParams] = useSearchParams();
 
   const [receiptList, setReceiptList] = useState<Receipt[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: number; number: string } | null>(null);
 
   // Filters
   const [search, setSearch] = useState(searchParams.get('search') || '');
@@ -54,6 +76,14 @@ export const ReceiptListPage: React.FC = () => {
   const [totalAmountValid, setTotalAmountValid] = useState(0);
   const [validCount, setValidCount] = useState(0);
   const [cancelledCount, setCancelledCount] = useState(0);
+
+  useEffect(() => {
+    const state = location.state as { successMessage?: string } | null;
+    if (state?.successMessage) {
+      setSuccessMsg(state.successMessage);
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state, location.pathname, navigate]);
 
   useEffect(() => {
     loadCustomers();
@@ -121,6 +151,15 @@ export const ReceiptListPage: React.FC = () => {
     setStartDate('');
     setEndDate('');
     setCurrentPage(0);
+  };
+
+  const handleDeleted = (result: DeleteResult) => {
+    setDeleteTarget(null);
+    setSuccessMsg(`Kwitansi ${result.deletedEntityNumber} berhasil dihapus.`);
+    INVALIDATE_QUERY_KEYS.forEach((queryKey) => {
+      void queryClient.invalidateQueries({ queryKey });
+    });
+    void loadReceipts();
   };
 
   return (
@@ -316,6 +355,24 @@ export const ReceiptListPage: React.FC = () => {
         )}
       </BentoCard>
 
+      {/* Success Alert */}
+      {successMsg && (
+        <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 flex items-center justify-between gap-3 text-sm font-semibold shadow-xs">
+          <div className="flex items-center gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+            <span>{successMsg}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSuccessMsg(null)}
+            aria-label="Tutup pesan"
+            className="p-1 rounded-lg text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 transition"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* Main Table */}
       <BentoCard className="overflow-hidden p-0">
         {loading ? (
@@ -416,6 +473,18 @@ export const ReceiptListPage: React.FC = () => {
                             <Printer className="w-3.5 h-3.5 text-emerald-500" />
                             Cetak
                           </button>
+                          {isOperator && (
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget({ id: item.id, number: item.number })}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 border border-rose-500/25 hover:bg-rose-500/20 transition cursor-pointer"
+                              title={`Hapus Kwitansi ${item.number}`}
+                              aria-label={`Hapus Kwitansi ${item.number}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              Hapus
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -456,6 +525,17 @@ export const ReceiptListPage: React.FC = () => {
           </div>
         )}
       </BentoCard>
+
+      {isOperator && (
+        <TransactionDeleteModal
+          isOpen={deleteTarget !== null}
+          entityType="RECEIPT"
+          entityId={deleteTarget?.id ?? null}
+          entityNumber={deleteTarget?.number}
+          onClose={() => setDeleteTarget(null)}
+          onDeleted={handleDeleted}
+        />
+      )}
     </div>
   );
 };

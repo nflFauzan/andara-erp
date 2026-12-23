@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   FileText,
   Edit,
@@ -21,17 +22,30 @@ import {
 } from 'lucide-react';
 import { invoiceApi } from '../api/invoiceApi';
 import { Invoice, InvoiceStatus } from '../types/invoice';
+import { DeleteResult } from '@/types/delete';
 import { AttachmentSection } from '../components/common/AttachmentSection';
 import { AuditHistoryModal } from '../components/audit/AuditHistoryModal';
 import { AndaraLetterhead } from '../components/common/AndaraLetterhead';
 import { BentoCard } from '@/components/common/BentoCard';
 import { PageHeader } from '@/components/common/PageHeader';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { TransactionDeleteModal } from '@/components/common/TransactionDeleteModal';
 import { useAuth } from '../context/AuthContext';
+
+const INVALIDATE_QUERY_KEYS = [
+  ['penawaran'],
+  ['invoices'],
+  ['payments'],
+  ['receipts'],
+  ['deposits'],
+  ['dashboard'],
+  ['rekap'],
+] as const;
 
 export const InvoiceDetailPage: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+  const queryClient = useQueryClient();
   const { user } = useAuth();
   const isOperator = user?.role === 'OPERATOR';
 
@@ -41,6 +55,7 @@ export const InvoiceDetailPage: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [showAuditModal, setShowAuditModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const loadData = async () => {
     if (!id) return;
@@ -80,18 +95,15 @@ export const InvoiceDetailPage: React.FC = () => {
     }
   };
 
-  const handleDelete = async () => {
-    if (!invoice) return;
-    if (!window.confirm(`Yakin ingin menghapus faktur draft ${invoice.number}?`)) return;
-
-    try {
-      setActionLoading(true);
-      await invoiceApi.deleteInvoice(invoice.id);
-      navigate('/faktur', { replace: true });
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || 'Gagal menghapus faktur.');
-      setActionLoading(false);
-    }
+  const handleDeleted = (result: DeleteResult) => {
+    setShowDeleteModal(false);
+    INVALIDATE_QUERY_KEYS.forEach((queryKey) => {
+      void queryClient.invalidateQueries({ queryKey });
+    });
+    navigate('/faktur', {
+      replace: true,
+      state: { successMessage: `Faktur ${result.deletedEntityNumber} berhasil dihapus.` },
+    });
   };
 
   const formatCurrency = (val: number) => {
@@ -205,26 +217,14 @@ export const InvoiceDetailPage: React.FC = () => {
 
             {/* DRAFT Actions */}
             {invoice.status === 'DRAFT' && (
-              <>
-                <button
-                  disabled={actionLoading}
-                  onClick={() => handleStatusChange('ISSUED')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 shadow-md shadow-brand-500/25 transition"
-                >
-                  <Send className="w-4 h-4" />
-                  Terbitkan Faktur
-                </button>
-                {!hasPayments && (
-                  <button
-                    disabled={actionLoading}
-                    onClick={handleDelete}
-                    className="p-2 rounded-xl text-rose-500 hover:bg-rose-500/10 transition border border-rose-500/20"
-                    title="Hapus Faktur Draft"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                )}
-              </>
+              <button
+                disabled={actionLoading}
+                onClick={() => handleStatusChange('ISSUED')}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 shadow-md shadow-brand-500/25 transition"
+              >
+                <Send className="w-4 h-4" />
+                Terbitkan Faktur
+              </button>
             )}
 
             {/* ISSUED Actions */}
@@ -240,6 +240,20 @@ export const InvoiceDetailPage: React.FC = () => {
               >
                 <Ban className="w-4 h-4" />
                 Batalkan Faktur
+              </button>
+            )}
+
+            {/* Operator-Only Soft Delete Button (All Statuses) */}
+            {isOperator && (
+              <button
+                type="button"
+                disabled={actionLoading}
+                onClick={() => setShowDeleteModal(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 border border-rose-500/25 hover:bg-rose-500/20 transition cursor-pointer"
+                title="Hapus Faktur ini"
+              >
+                <Trash2 className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                Hapus
               </button>
             )}
           </div>
@@ -732,6 +746,18 @@ export const InvoiceDetailPage: React.FC = () => {
           entityType="INVOICE"
           entityId={invoice.id}
           title={`Audit Trail - Faktur ${invoice.number}`}
+        />
+      )}
+
+      {/* Operator Soft Delete Modal */}
+      {isOperator && invoice && (
+        <TransactionDeleteModal
+          isOpen={showDeleteModal}
+          entityType="INVOICE"
+          entityId={invoice.id}
+          entityNumber={invoice.number}
+          onClose={() => setShowDeleteModal(false)}
+          onDeleted={handleDeleted}
         />
       )}
     </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   CreditCard,
   Calendar,
@@ -9,22 +10,36 @@ import {
   Receipt,
   AlertTriangle,
   History,
-  Ban
+  Ban,
+  Trash2
 } from 'lucide-react';
 import { paymentApi } from '../api/paymentApi';
 import { receiptApi } from '../api/receiptApi';
 import { Payment } from '../types/payment';
 import { Receipt as ReceiptType } from '../types/receipt';
+import { DeleteResult } from '@/types/delete';
 import { useAuth } from '../context/AuthContext';
 import { AttachmentSection } from '../components/common/AttachmentSection';
 import { AuditHistoryModal } from '../components/audit/AuditHistoryModal';
 import { BentoCard } from '@/components/common/BentoCard';
 import { PageHeader } from '@/components/common/PageHeader';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { TransactionDeleteModal } from '@/components/common/TransactionDeleteModal';
+
+const INVALIDATE_QUERY_KEYS = [
+  ['penawaran'],
+  ['invoices'],
+  ['payments'],
+  ['receipts'],
+  ['deposits'],
+  ['dashboard'],
+  ['rekap'],
+] as const;
 
 export const PaymentDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { user } = useAuth();
   const isOperator = user?.role === 'OPERATOR';
 
@@ -34,10 +49,11 @@ export const PaymentDetailPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Cancellation Modal State
+  // Cancellation & Delete Modal State
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
   const [showAuditModal, setShowAuditModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -99,6 +115,17 @@ export const PaymentDetailPage: React.FC = () => {
     } finally {
       setIsCancelling(false);
     }
+  };
+
+  const handleDeleted = (result: DeleteResult) => {
+    setShowDeleteModal(false);
+    INVALIDATE_QUERY_KEYS.forEach((queryKey) => {
+      void queryClient.invalidateQueries({ queryKey });
+    });
+    navigate('/pembayaran', {
+      replace: true,
+      state: { successMessage: `Pembayaran ${result.deletedEntityNumber} berhasil dihapus.` },
+    });
   };
 
   const formatCurrency = (val: number | undefined) => {
@@ -181,10 +208,22 @@ export const PaymentDetailPage: React.FC = () => {
             {isOperator && !isCancelled && (
               <button
                 onClick={() => setShowCancelModal(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-rose-500/30 text-rose-700 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 rounded-xl text-xs font-bold transition shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-amber-500/30 text-amber-700 dark:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 rounded-xl text-xs font-bold transition shadow-xs"
               >
-                <Ban className="w-4 h-4 text-rose-500" />
+                <Ban className="w-4 h-4 text-amber-500" />
                 <span>Batalkan</span>
+              </button>
+            )}
+
+            {isOperator && (
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-rose-500/30 text-rose-700 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
+                title="Hapus Pembayaran ini"
+              >
+                <Trash2 className="w-4 h-4 text-rose-500" />
+                <span>Hapus</span>
               </button>
             )}
           </div>
@@ -488,6 +527,18 @@ export const PaymentDetailPage: React.FC = () => {
           entityType="PAYMENT"
           entityId={payment.id}
           title={`Audit Trail - Pembayaran ${payment.number}`}
+        />
+      )}
+
+      {/* Operator Soft Delete Modal */}
+      {isOperator && payment && (
+        <TransactionDeleteModal
+          isOpen={showDeleteModal}
+          entityType="PAYMENT"
+          entityId={payment.id}
+          entityNumber={payment.number}
+          onClose={() => setShowDeleteModal(false)}
+          onDeleted={handleDeleted}
         />
       )}
     </div>

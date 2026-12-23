@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Calculator,
   Edit,
@@ -21,15 +22,31 @@ import { penawaranApi } from '../api/penawaranApi';
 import { customerApi } from '../api/customerApi';
 import { Penawaran, PenawaranStatus } from '../types/penawaran';
 import { Customer } from '../types/customer';
+import { DeleteResult } from '@/types/delete';
+import { useAuth } from '../context/AuthContext';
 import { AuditHistoryModal } from '../components/audit/AuditHistoryModal';
 import { AndaraLetterhead } from '../components/common/AndaraLetterhead';
 import { BentoCard } from '@/components/common/BentoCard';
 import { PageHeader } from '@/components/common/PageHeader';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { TransactionDeleteModal } from '@/components/common/TransactionDeleteModal';
+
+const INVALIDATE_QUERY_KEYS = [
+  ['penawaran'],
+  ['invoices'],
+  ['payments'],
+  ['receipts'],
+  ['deposits'],
+  ['dashboard'],
+  ['rekap'],
+] as const;
 
 export const PenawaranDetailPage: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const isOperator = user?.role === 'OPERATOR';
 
   const [penawaran, setPenawaran] = useState<Penawaran | null>(null);
   const [customer, setCustomer] = useState<Customer | null>(null);
@@ -38,6 +55,7 @@ export const PenawaranDetailPage: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [showAuditModal, setShowAuditModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const loadData = async () => {
     if (!id) return;
@@ -83,18 +101,15 @@ export const PenawaranDetailPage: React.FC = () => {
     }
   };
 
-  const handleDelete = async () => {
-    if (!penawaran) return;
-    if (!window.confirm(`Yakin ingin menghapus penawaran draft ${penawaran.number}?`)) return;
-
-    try {
-      setActionLoading(true);
-      await penawaranApi.deletePenawaran(penawaran.id);
-      navigate('/penawaran', { replace: true });
-    } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || 'Gagal menghapus penawaran.');
-      setActionLoading(false);
-    }
+  const handleDeleted = (result: DeleteResult) => {
+    setShowDeleteModal(false);
+    INVALIDATE_QUERY_KEYS.forEach((queryKey) => {
+      void queryClient.invalidateQueries({ queryKey });
+    });
+    navigate('/penawaran', {
+      replace: true,
+      state: { successMessage: `SPH ${result.deletedEntityNumber} berhasil dihapus.` },
+    });
   };
 
   const handleDuplicate = async () => {
@@ -242,14 +257,6 @@ export const PenawaranDetailPage: React.FC = () => {
                   <Send className="w-4 h-4" />
                   Ajukan ke Customer
                 </button>
-                <button
-                  disabled={actionLoading}
-                  onClick={handleDelete}
-                  className="p-2 rounded-xl text-rose-500 hover:bg-rose-500/10 transition border border-rose-500/20"
-                  title="Hapus Penawaran Draft"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
               </>
             )}
 
@@ -311,6 +318,20 @@ export const PenawaranDetailPage: React.FC = () => {
               >
                 <Ban className="w-4 h-4 text-amber-500" />
                 Batalkan
+              </button>
+            )}
+
+            {/* Operator-Only Soft Delete Button (All Statuses) */}
+            {isOperator && (
+              <button
+                type="button"
+                disabled={actionLoading}
+                onClick={() => setShowDeleteModal(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-500/10 border border-rose-500/25 hover:bg-rose-500/20 transition cursor-pointer"
+                title="Hapus SPH ini"
+              >
+                <Trash2 className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                Hapus
               </button>
             )}
           </div>
@@ -724,6 +745,18 @@ export const PenawaranDetailPage: React.FC = () => {
           entityType="PENAWARAN"
           entityId={penawaran.id}
           title={`Audit Trail - Penawaran ${penawaran.number}`}
+        />
+      )}
+
+      {/* Operator Soft Delete Modal */}
+      {isOperator && penawaran && (
+        <TransactionDeleteModal
+          isOpen={showDeleteModal}
+          entityType="PENAWARAN"
+          entityId={penawaran.id}
+          entityNumber={penawaran.number}
+          onClose={() => setShowDeleteModal(false)}
+          onDeleted={handleDeleted}
         />
       )}
     </div>
