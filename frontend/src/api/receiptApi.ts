@@ -6,6 +6,11 @@ import {
   CreateReceiptInput,
   ReceiptQueryParams,
 } from '../types/receipt';
+import {
+  DeleteImpactPreview,
+  DeleteResult,
+  DeleteTransactionRequest,
+} from '../types/delete';
 
 export const receiptApi = {
   async getReceiptList(params: ReceiptQueryParams = {}): Promise<PageResponse<Receipt>> {
@@ -43,6 +48,16 @@ export const receiptApi = {
 
   async cancelReceipt(id: number): Promise<Receipt> {
     const response = await api.post<ApiResponse<Receipt>>(`/kwitansi/${id}/cancel`);
+    return response.data.data!;
+  },
+
+  async getDeletePreview(id: number): Promise<DeleteImpactPreview> {
+    const response = await api.get<ApiResponse<DeleteImpactPreview>>(`/kwitansi/${id}/delete-preview`);
+    return response.data.data!;
+  },
+
+  async softDelete(id: number, payload: DeleteTransactionRequest): Promise<DeleteResult> {
+    const response = await api.post<ApiResponse<DeleteResult>>(`/kwitansi/${id}/delete`, payload);
     return response.data.data!;
   },
 };

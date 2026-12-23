@@ -9,6 +9,11 @@ import {
   PenawaranBillableItem,
   InvoiceQueryParams,
 } from '../types/invoice';
+import {
+  DeleteImpactPreview,
+  DeleteResult,
+  DeleteTransactionRequest,
+} from '../types/delete';
 
 export const invoiceApi = {
   async getInvoiceList(params: InvoiceQueryParams = {}): Promise<PageResponse<Invoice>> {
@@ -74,5 +79,15 @@ export const invoiceApi = {
 
   async deleteInvoice(id: number): Promise<void> {
     await api.delete(`/faktur/${id}`);
+  },
+
+  async getDeletePreview(id: number): Promise<DeleteImpactPreview> {
+    const response = await api.get<ApiResponse<DeleteImpactPreview>>(`/faktur/${id}/delete-preview`);
+    return response.data.data!;
+  },
+
+  async softDelete(id: number, payload: DeleteTransactionRequest): Promise<DeleteResult> {
+    const response = await api.post<ApiResponse<DeleteResult>>(`/faktur/${id}/delete`, payload);
+    return response.data.data!;
   },
 };

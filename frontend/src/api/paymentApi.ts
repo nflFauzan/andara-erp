@@ -6,6 +6,11 @@ import {
   CreatePaymentInput,
   PaymentQueryParams,
 } from '../types/payment';
+import {
+  DeleteImpactPreview,
+  DeleteResult,
+  DeleteTransactionRequest,
+} from '../types/delete';
 
 export const paymentApi = {
   async getPaymentList(params: PaymentQueryParams = {}): Promise<PageResponse<Payment>> {
@@ -39,6 +44,16 @@ export const paymentApi = {
 
   async cancelPayment(id: number): Promise<Payment> {
     const response = await api.post<ApiResponse<Payment>>(`/pembayaran/${id}/cancel`);
+    return response.data.data!;
+  },
+
+  async getDeletePreview(id: number): Promise<DeleteImpactPreview> {
+    const response = await api.get<ApiResponse<DeleteImpactPreview>>(`/pembayaran/${id}/delete-preview`);
+    return response.data.data!;
+  },
+
+  async softDelete(id: number, payload: DeleteTransactionRequest): Promise<DeleteResult> {
+    const response = await api.post<ApiResponse<DeleteResult>>(`/pembayaran/${id}/delete`, payload);
     return response.data.data!;
   },
 };

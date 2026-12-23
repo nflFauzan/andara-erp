@@ -8,6 +8,11 @@ import {
   UpdatePenawaranStatusInput,
   PenawaranQueryParams,
 } from '../types/penawaran';
+import {
+  DeleteImpactPreview,
+  DeleteResult,
+  DeleteTransactionRequest,
+} from '../types/delete';
 
 export const penawaranApi = {
   async getPenawaranList(params: PenawaranQueryParams = {}): Promise<PageResponse<Penawaran>> {
@@ -70,6 +75,16 @@ export const penawaranApi = {
 
   async duplicatePenawaran(id: number): Promise<Penawaran> {
     const response = await api.post<ApiResponse<Penawaran>>(`/penawaran/${id}/duplicate`);
+    return response.data.data!;
+  },
+
+  async getDeletePreview(id: number): Promise<DeleteImpactPreview> {
+    const response = await api.get<ApiResponse<DeleteImpactPreview>>(`/penawaran/${id}/delete-preview`);
+    return response.data.data!;
+  },
+
+  async softDelete(id: number, payload: DeleteTransactionRequest): Promise<DeleteResult> {
+    const response = await api.post<ApiResponse<DeleteResult>>(`/penawaran/${id}/delete`, payload);
     return response.data.data!;
   },
 };
