@@ -2,6 +2,7 @@ package com.andara.erp.service;
 
 import com.andara.erp.dto.rekap.CustomerStatementDTO;
 import com.andara.erp.dto.rekap.CustomerStatementItemDTO;
+import com.andara.erp.dto.rekap.InvoiceSettlementSummaryDTO;
 import com.andara.erp.dto.rekap.MonthlyTrendItemDTO;
 import com.andara.erp.dto.rekap.RekapPiutangDTO;
 import com.andara.erp.dto.rekap.RekapPiutangSummaryDTO;
@@ -13,6 +14,8 @@ import com.andara.erp.entity.Invoice;
 import com.andara.erp.entity.InvoicePaymentStatus;
 import com.andara.erp.entity.InvoiceStatus;
 import com.andara.erp.entity.Payment;
+import com.andara.erp.entity.PaymentAllocation;
+import com.andara.erp.entity.PaymentMethod;
 import com.andara.erp.entity.PaymentStatus;
 import com.andara.erp.entity.Penawaran;
 import com.andara.erp.entity.PenawaranStatus;
@@ -37,6 +40,7 @@ import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -285,5 +289,123 @@ class RekapServiceTest {
             assertEquals(BigDecimal.ZERO, month.getInvoiceAmount());
             assertEquals(BigDecimal.ZERO, month.getPaymentAmount());
         }
+    }
+
+    @Test
+    @DisplayName("Soft-deleted Penawaran, Invoice, and Payment are excluded from Rekap summaries")
+    void testSoftDeletedTransactionsExcludedFromRekap() {
+        LocalDate txDate = LocalDate.of(2026, 3, 15);
+        OffsetDateTime deletedNow = OffsetDateTime.now();
+
+        Penawaran activeSph = new Penawaran();
+        activeSph.setId(601L);
+        activeSph.setNumber("SPH-601");
+        activeSph.setCustomer(sampleCustomer);
+        activeSph.setDate(txDate);
+        activeSph.setStatus(PenawaranStatus.APPROVED);
+        activeSph.setTotalAmount(new BigDecimal("30000000"));
+
+        Penawaran deletedSph = new Penawaran();
+        deletedSph.setId(602L);
+        deletedSph.setNumber("SPH-602-DEL");
+        deletedSph.setCustomer(sampleCustomer);
+        deletedSph.setDate(txDate);
+        deletedSph.setStatus(PenawaranStatus.APPROVED);
+        deletedSph.setTotalAmount(new BigDecimal("99000000"));
+        deletedSph.setDeletedAt(deletedNow);
+
+        Invoice activeInv = new Invoice();
+        activeInv.setId(701L);
+        activeInv.setNumber("INV-701");
+        activeInv.setCustomer(sampleCustomer);
+        activeInv.setDate(txDate);
+        activeInv.setStatus(InvoiceStatus.ISSUED);
+        activeInv.setPaymentStatus(InvoicePaymentStatus.PARTIAL);
+        activeInv.setTotalAmount(new BigDecimal("10000000"));
+        activeInv.setPaidAmount(new BigDecimal("4000000"));
+
+        Invoice deletedInv = new Invoice();
+        deletedInv.setId(702L);
+        deletedInv.setNumber("INV-702-DEL");
+        deletedInv.setCustomer(sampleCustomer);
+        deletedInv.setDate(txDate);
+        deletedInv.setStatus(InvoiceStatus.ISSUED);
+        deletedInv.setPaymentStatus(InvoicePaymentStatus.UNPAID);
+        deletedInv.setTotalAmount(new BigDecimal("50000000"));
+        deletedInv.setPaidAmount(BigDecimal.ZERO);
+        deletedInv.setDeletedAt(deletedNow);
+
+        Payment activePay = new Payment();
+        activePay.setId(801L);
+        activePay.setNumber("PAY-801");
+        activePay.setCustomer(sampleCustomer);
+        activePay.setDate(txDate);
+        activePay.setAmount(new BigDecimal("4000000"));
+        activePay.setPaymentMethod(PaymentMethod.BANK_TRANSFER);
+        activePay.setStatus(PaymentStatus.CONFIRMED);
+
+        Payment deletedPay = new Payment();
+        deletedPay.setId(802L);
+        deletedPay.setNumber("PAY-802-DEL");
+        deletedPay.setCustomer(sampleCustomer);
+        deletedPay.setDate(txDate);
+        deletedPay.setAmount(new BigDecimal("25000000"));
+        deletedPay.setPaymentMethod(PaymentMethod.BANK_TRANSFER);
+        deletedPay.setStatus(PaymentStatus.CONFIRMED);
+        deletedPay.setDeletedAt(deletedNow);
+
+        PaymentAllocation activeAlloc = new PaymentAllocation(activePay, activeInv, new BigDecimal("4000000"), null, "operator");
+        PaymentAllocation deletedAlloc = new PaymentAllocation(deletedPay, activeInv, new BigDecimal("25000000"), null, "operator");
+
+        when(customerRepository.findById(10L)).thenReturn(Optional.of(sampleCustomer));
+        when(depositTransactionRepository.calculateCurrentBalanceByCustomerId(10L)).thenReturn(BigDecimal.ZERO);
+        when(depositTransactionRepository.findByCustomerIdOrderByCreatedAtDesc(10L)).thenReturn(Collections.emptyList());
+        when(kegiatanRepository.findByCustomerIdOrderByCreatedAtDesc(10L)).thenReturn(Collections.emptyList());
+        when(kegiatanRepository.findAll()).thenReturn(Collections.emptyList());
+
+        when(penawaranRepository.findByCustomerIdOrderByDateDesc(10L)).thenReturn(List.of(activeSph, deletedSph));
+        when(invoiceRepository.findByCustomerIdOrderByDateDesc(10L)).thenReturn(List.of(activeInv, deletedInv));
+        when(paymentRepository.findByCustomerIdOrderByDateDesc(10L)).thenReturn(List.of(activePay, deletedPay));
+
+        when(penawaranRepository.findAll()).thenReturn(List.of(activeSph, deletedSph));
+        when(invoiceRepository.findBySourcePenawaranId(601L)).thenReturn(List.of(activeInv, deletedInv));
+        when(invoiceRepository.findAll()).thenReturn(List.of(activeInv, deletedInv));
+        when(paymentRepository.findAll()).thenReturn(List.of(activePay, deletedPay));
+        when(paymentAllocationRepository.findByInvoiceId(701L)).thenReturn(List.of(activeAlloc, deletedAlloc));
+
+        // 1. Customer Statement excludes soft-deleted Penawaran, Invoice, Payment
+        CustomerStatementDTO statement = rekapService.getCustomerStatement(
+                10L, LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31)
+        );
+        assertEquals(1, statement.getTotalPenawaranCount());
+        assertEquals(new BigDecimal("30000000"), statement.getTotalPenawaranAmount());
+        assertEquals(1, statement.getTotalInvoiceCount());
+        assertEquals(new BigDecimal("10000000"), statement.getTotalInvoiceAmount());
+        assertEquals(new BigDecimal("4000000"), statement.getTotalPaidAmount());
+        assertEquals(new BigDecimal("6000000"), statement.getTotalOutstandingAmount());
+        assertEquals(3, statement.getItems().size());
+
+        // 2. Unbilled SPH summary excludes soft-deleted Penawaran and soft-deleted linked Invoice
+        RekapUnbilledSummaryDTO unbilled = rekapService.getRekapUnbilledSph(
+                null, null, null, null, null, PageRequest.of(0, 10)
+        );
+        assertEquals(1, unbilled.getTotalApprovedSph());
+        assertEquals(new BigDecimal("30000000"), unbilled.getGrandTotalSphAmount());
+        assertEquals(new BigDecimal("10000000"), unbilled.getGrandTotalInvoicedAmount());
+        assertEquals(new BigDecimal("20000000"), unbilled.getGrandTotalUnbilledAmount());
+
+        // 3. Invoice Settlements summary excludes soft-deleted Invoice and soft-deleted Payment allocations
+        InvoiceSettlementSummaryDTO settlements = rekapService.getRekapInvoiceSettlements(
+                null, null, null, null, null, PageRequest.of(0, 10)
+        );
+        assertEquals(1, settlements.getTotalInvoices());
+        assertEquals(new BigDecimal("10000000"), settlements.getGrandTotalAmount());
+        assertEquals(1, settlements.getPage().getContent().get(0).getAllocations().size());
+
+        // 4. Monthly Trend excludes soft-deleted Penawaran, Invoice, Payment
+        YearlyTrendSummaryDTO trend = rekapService.getMonthlyTrend(2026, null);
+        assertEquals(new BigDecimal("30000000"), trend.getTotalSphAmount());
+        assertEquals(new BigDecimal("10000000"), trend.getTotalInvoiceAmount());
+        assertEquals(new BigDecimal("4000000"), trend.getTotalPaymentAmount());
     }
 }

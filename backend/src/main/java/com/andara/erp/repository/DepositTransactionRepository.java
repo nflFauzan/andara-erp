@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,4 +35,10 @@ public interface DepositTransactionRepository extends JpaRepository<DepositTrans
             "ELSE -dt.amount END), 0) " +
             "FROM DepositTransaction dt")
     BigDecimal calculateGrandTotalDepositBalance();
+
+    @Query("SELECT COALESCE(SUM(dt.amount), 0) FROM DepositTransaction dt " +
+            "WHERE dt.type = com.andara.erp.entity.DepositTransactionType.DEPOSIT_USED " +
+            "AND dt.referenceType = 'INVOICE' " +
+            "AND dt.referenceId IN :invoiceIds")
+    BigDecimal sumDirectDepositUsedByInvoiceIdIn(@Param("invoiceIds") Collection<Long> invoiceIds);
 }

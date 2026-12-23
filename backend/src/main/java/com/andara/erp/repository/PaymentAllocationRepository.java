@@ -14,19 +14,23 @@ public interface PaymentAllocationRepository extends JpaRepository<PaymentAlloca
 
     List<PaymentAllocation> findByPaymentId(Long paymentId);
 
-    List<PaymentAllocation> findByInvoiceId(Long invoiceId);
+    @Query("SELECT a FROM PaymentAllocation a WHERE a.invoice.id = :invoiceId AND a.payment.deletedAt IS NULL")
+    List<PaymentAllocation> findByInvoiceId(@Param("invoiceId") Long invoiceId);
 
     @Query("SELECT COALESCE(SUM(a.amount), 0) FROM PaymentAllocation a " +
             "WHERE a.invoice.id = :invoiceId " +
+            "AND a.payment.deletedAt IS NULL " +
             "AND a.payment.status != com.andara.erp.entity.PaymentStatus.CANCELLED")
     BigDecimal sumAllocatedAmountByInvoiceId(@Param("invoiceId") Long invoiceId);
 
     @Query("SELECT COALESCE(SUM(a.amount), 0) FROM PaymentAllocation a " +
-            "WHERE a.payment.id = :paymentId")
+            "WHERE a.payment.id = :paymentId " +
+            "AND a.payment.deletedAt IS NULL")
     BigDecimal sumAllocatedAmountByPaymentId(@Param("paymentId") Long paymentId);
 
     @Query("SELECT COALESCE(SUM(a.amount), 0) FROM PaymentAllocation a " +
-            "WHERE a.payment.status = 'CONFIRMED' " +
+            "WHERE a.payment.deletedAt IS NULL " +
+            "AND a.payment.status = 'CONFIRMED' " +
             "AND a.payment.date BETWEEN :startDate AND :endDate")
     BigDecimal sumAllocatedConfirmedByDateRange(
             @Param("startDate") java.time.LocalDate startDate,
@@ -34,7 +38,8 @@ public interface PaymentAllocationRepository extends JpaRepository<PaymentAlloca
     );
 
     @Query("SELECT COALESCE(SUM(a.amount), 0) FROM PaymentAllocation a " +
-            "WHERE a.payment.status = 'CONFIRMED' " +
+            "WHERE a.payment.deletedAt IS NULL " +
+            "AND a.payment.status = 'CONFIRMED' " +
             "AND a.payment.customer.id = :customerId " +
             "AND a.payment.date BETWEEN :startDate AND :endDate")
     BigDecimal sumAllocatedConfirmedByCustomerIdAndDateRange(

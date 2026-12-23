@@ -121,7 +121,7 @@ public class RekapService {
             long kegiatanCount = kegiatanRepository.countByCustomerId(c.getId());
             long invoiceCount = (startDate != null || endDate != null)
                     ? invoiceRepository.countActiveByCustomerIdAndDateRange(c.getId(), effectiveStart, effectiveEnd)
-                    : invoiceRepository.countByCustomerId(c.getId());
+                    : invoiceRepository.countByCustomerIdAndDeletedAtIsNull(c.getId());
             BigDecimal totalInvoice = invoiceRepository.sumTotalAmountActiveByCustomerIdAndDateRange(c.getId(), effectiveStart, effectiveEnd);
             BigDecimal totalPaid = paymentRepository.sumAmountConfirmedByCustomerIdAndDateRange(c.getId(), effectiveStart, effectiveEnd);
             BigDecimal outstanding = invoiceRepository.sumOutstandingActiveByCustomerIdAndDateRange(c.getId(), effectiveStart, effectiveEnd);
@@ -340,8 +340,12 @@ public class RekapService {
         );
 
         List<RekapKegiatanDTO> dtoList = kegiatanPage.getContent().stream().map(k -> {
-            int sphCount = penawaranDetailRepository.findPenawaranByKegiatanId(k.getId()).size();
-            int invCount = invoiceDetailRepository.findInvoicesByKegiatanId(k.getId()).size();
+            int sphCount = (int) penawaranDetailRepository.findPenawaranByKegiatanId(k.getId()).stream()
+                    .filter(p -> !p.isDeleted())
+                    .count();
+            int invCount = (int) invoiceDetailRepository.findInvoicesByKegiatanId(k.getId()).stream()
+                    .filter(inv -> !inv.isDeleted())
+                    .count();
 
             return new RekapKegiatanDTO(
                     k.getId(),
@@ -704,6 +708,9 @@ public class RekapService {
         BigDecimal totalPenawaranAmount = BigDecimal.ZERO;
 
         for (Penawaran p : penawaranList) {
+            if (p.isDeleted()) {
+                continue;
+            }
             if (p.getStatus() != PenawaranStatus.CANCELLED) {
                 totalPenawaranCount++;
                 totalPenawaranAmount = totalPenawaranAmount.add(p.getTotalAmount() != null ? p.getTotalAmount() : BigDecimal.ZERO);
@@ -736,6 +743,9 @@ public class RekapService {
         BigDecimal totalPaidOnInvoices = BigDecimal.ZERO;
 
         for (Invoice inv : invoiceList) {
+            if (inv.isDeleted()) {
+                continue;
+            }
             if (inv.getStatus() != InvoiceStatus.CANCELLED) {
                 totalInvoiceCount++;
                 totalInvoiceAmount = totalInvoiceAmount.add(inv.getTotalAmount() != null ? inv.getTotalAmount() : BigDecimal.ZERO);
@@ -768,6 +778,9 @@ public class RekapService {
         // 5. Query Payments
         List<Payment> paymentList = paymentRepository.findByCustomerIdOrderByDateDesc(customerId);
         for (Payment pay : paymentList) {
+            if (pay.isDeleted()) {
+                continue;
+            }
             if (pay.getStatus() != PaymentStatus.CANCELLED) {
                 LocalDate payDate = pay.getDate();
                 if (payDate != null && !payDate.isBefore(effectiveStart) && !payDate.isAfter(effectiveEnd)) {
@@ -878,7 +891,7 @@ public class RekapService {
         BigDecimal grandTotalUnbilledAmount = BigDecimal.ZERO;
 
         for (Penawaran p : penawaranList) {
-            if (p.getStatus() == PenawaranStatus.CANCELLED) {
+            if (p.isDeleted() || p.getStatus() == PenawaranStatus.CANCELLED) {
                 continue;
             }
 
@@ -896,7 +909,7 @@ public class RekapService {
             List<RekapUnbilledSphDTO.InvoiceBriefDTO> invoiceBriefs = new ArrayList<>();
 
             for (Invoice inv : invoices) {
-                if (inv.getStatus() != InvoiceStatus.CANCELLED) {
+                if (!inv.isDeleted() && inv.getStatus() != InvoiceStatus.CANCELLED) {
                     BigDecimal invAmount = inv.getTotalAmount() != null ? inv.getTotalAmount() : BigDecimal.ZERO;
                     totalInvoiced = totalInvoiced.add(invAmount);
                     invoiceBriefs.add(new RekapUnbilledSphDTO.InvoiceBriefDTO(
@@ -1014,7 +1027,7 @@ public class RekapService {
         BigDecimal grandTotalOutstanding = BigDecimal.ZERO;
 
         for (Invoice inv : invoiceList) {
-            if (inv.getStatus() == InvoiceStatus.CANCELLED) {
+            if (inv.isDeleted() || inv.getStatus() == InvoiceStatus.CANCELLED) {
                 continue;
             }
 
@@ -1057,7 +1070,7 @@ public class RekapService {
 
             for (PaymentAllocation pa : allocations) {
                 Payment pay = pa.getPayment();
-                if (pay != null && pay.getStatus() != PaymentStatus.CANCELLED) {
+                if (pay != null && !pay.isDeleted() && pay.getStatus() != PaymentStatus.CANCELLED) {
                     allocationDTOs.add(new InvoiceSettlementAllocationDTO(
                             pay.getId(),
                             pay.getNumber(),
@@ -1166,7 +1179,7 @@ public class RekapService {
             int sphCount = 0;
             BigDecimal sphAmount = BigDecimal.ZERO;
             for (Penawaran p : pList) {
-                if (p.getStatus() != PenawaranStatus.CANCELLED && p.getDate() != null && !p.getDate().isBefore(mStart) && !p.getDate().isAfter(mEnd)) {
+                if (!p.isDeleted() && p.getStatus() != PenawaranStatus.CANCELLED && p.getDate() != null && !p.getDate().isBefore(mStart) && !p.getDate().isAfter(mEnd)) {
                     sphCount++;
                     sphAmount = sphAmount.add(p.getTotalAmount() != null ? p.getTotalAmount() : BigDecimal.ZERO);
                 }
@@ -1179,7 +1192,7 @@ public class RekapService {
             BigDecimal invAmount = BigDecimal.ZERO;
             BigDecimal invOutstanding = BigDecimal.ZERO;
             for (Invoice inv : invList) {
-                if (inv.getStatus() != InvoiceStatus.CANCELLED && inv.getDate() != null && !inv.getDate().isBefore(mStart) && !inv.getDate().isAfter(mEnd)) {
+                if (!inv.isDeleted() && inv.getStatus() != InvoiceStatus.CANCELLED && inv.getDate() != null && !inv.getDate().isBefore(mStart) && !inv.getDate().isAfter(mEnd)) {
                     invCount++;
                     BigDecimal total = inv.getTotalAmount() != null ? inv.getTotalAmount() : BigDecimal.ZERO;
                     BigDecimal paid = inv.getPaidAmount() != null ? inv.getPaidAmount() : BigDecimal.ZERO;
@@ -1194,7 +1207,7 @@ public class RekapService {
             int payCount = 0;
             BigDecimal payAmount = BigDecimal.ZERO;
             for (Payment pay : payList) {
-                if (pay.getStatus() == PaymentStatus.CONFIRMED && pay.getDate() != null && !pay.getDate().isBefore(mStart) && !pay.getDate().isAfter(mEnd)) {
+                if (!pay.isDeleted() && pay.getStatus() == PaymentStatus.CONFIRMED && pay.getDate() != null && !pay.getDate().isBefore(mStart) && !pay.getDate().isAfter(mEnd)) {
                     payCount++;
                     payAmount = payAmount.add(pay.getAmount() != null ? pay.getAmount() : BigDecimal.ZERO);
                 }

@@ -18,6 +18,7 @@ public interface InvoiceDetailRepository extends JpaRepository<InvoiceDetail, Lo
 
     @Query("SELECT COALESCE(SUM(d.quantity), 0) FROM InvoiceDetail d " +
             "WHERE d.sourcePenawaranDetail.id = :penawaranDetailId " +
+            "AND d.invoice.deletedAt IS NULL " +
             "AND d.invoice.status != com.andara.erp.entity.InvoiceStatus.CANCELLED " +
             "AND (:excludeInvoiceId IS NULL OR d.invoice.id != :excludeInvoiceId)")
     BigDecimal sumBilledQuantityBySourcePenawaranDetailId(
@@ -26,7 +27,8 @@ public interface InvoiceDetailRepository extends JpaRepository<InvoiceDetail, Lo
     );
 
     @Query("SELECT DISTINCT d.invoice FROM InvoiceDetail d " +
-            "WHERE (d.sourceKegiatan.id = :kegiatanId " +
+            "WHERE d.invoice.deletedAt IS NULL " +
+            "AND (d.sourceKegiatan.id = :kegiatanId " +
             "   OR (d.sourcePenawaranDetail IS NOT NULL AND d.sourcePenawaranDetail.kegiatan.id = :kegiatanId) " +
             "   OR (d.sourcePenawaranDetail IS NOT NULL AND d.sourcePenawaranDetail.sphKegiatan IS NOT NULL AND d.sourcePenawaranDetail.sphKegiatan.kegiatan.id = :kegiatanId) " +
             "   OR (d.sphKegiatan IS NOT NULL AND d.sphKegiatan.kegiatan.id = :kegiatanId)) " +

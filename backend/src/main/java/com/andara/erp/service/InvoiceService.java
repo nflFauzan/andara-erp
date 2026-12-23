@@ -88,7 +88,7 @@ public class InvoiceService {
 
     @Transactional(readOnly = true)
     public InvoiceDTO getInvoiceById(Long id) {
-        Invoice invoice = invoiceRepository.findById(id)
+        Invoice invoice = invoiceRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new AppException(ErrorCode.INVOICE_NOT_FOUND, "Faktur dengan ID " + id + " tidak ditemukan"));
         InvoiceDTO dto = InvoiceDTO.fromEntity(invoice, true);
 
@@ -187,7 +187,7 @@ public class InvoiceService {
         Long expectedCustomerId = null;
 
         for (Long penawaranId : penawaranIds) {
-            Penawaran penawaran = penawaranRepository.findById(penawaranId)
+            Penawaran penawaran = penawaranRepository.findByIdAndDeletedAtIsNull(penawaranId)
                     .orElseThrow(() -> new AppException(ErrorCode.PENAWARAN_NOT_FOUND, "Penawaran dengan ID " + penawaranId + " tidak ditemukan"));
 
             if (penawaran.getStatus() != PenawaranStatus.APPROVED) {
@@ -245,7 +245,7 @@ public class InvoiceService {
 
         Penawaran sourcePenawaran = null;
         if (primaryPenawaranId != null) {
-            sourcePenawaran = penawaranRepository.findById(primaryPenawaranId)
+            sourcePenawaran = penawaranRepository.findByIdAndDeletedAtIsNull(primaryPenawaranId)
                     .orElseThrow(() -> new AppException(ErrorCode.PENAWARAN_NOT_FOUND, "Penawaran sumber tidak ditemukan"));
 
             // Guard: penawaran sumber harus berstatus APPROVED
@@ -264,7 +264,7 @@ public class InvoiceService {
 
         if (sourcePenawaranIds != null && sourcePenawaranIds.size() > 1) {
             for (Long sphId : sourcePenawaranIds) {
-                Penawaran sph = penawaranRepository.findById(sphId)
+                Penawaran sph = penawaranRepository.findByIdAndDeletedAtIsNull(sphId)
                         .orElseThrow(() -> new AppException(ErrorCode.PENAWARAN_NOT_FOUND, "Penawaran sumber dengan ID " + sphId + " tidak ditemukan"));
                 if (sph.getStatus() != PenawaranStatus.APPROVED) {
                     throw new AppException(ErrorCode.INVALID_REQUEST, "Penawaran " + sph.getNumber() + " belum berstatus APPROVED");
@@ -312,7 +312,7 @@ public class InvoiceService {
         boolean isRetentionInvoice = Boolean.TRUE.equals(request.getIsRetentionInvoice());
         invoice.setIsRetentionInvoice(isRetentionInvoice);
         if (request.getParentSettlementInvoiceId() != null) {
-            Invoice parentInv = invoiceRepository.findById(request.getParentSettlementInvoiceId())
+            Invoice parentInv = invoiceRepository.findByIdAndDeletedAtIsNull(request.getParentSettlementInvoiceId())
                     .orElseThrow(() -> new AppException(ErrorCode.INVOICE_NOT_FOUND, "Faktur pelunasan induk tidak ditemukan"));
             invoice.setParentSettlementInvoice(parentInv);
         }
@@ -368,7 +368,7 @@ public class InvoiceService {
             invoice.setTerminName(terminName);
 
             if (request.getPreviousDpInvoiceId() != null) {
-                Invoice prevDp = invoiceRepository.findById(request.getPreviousDpInvoiceId())
+                Invoice prevDp = invoiceRepository.findByIdAndDeletedAtIsNull(request.getPreviousDpInvoiceId())
                         .orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND, "Faktur DP referensi tidak ditemukan"));
                 if (prevDp.getStatus() == InvoiceStatus.CANCELLED) {
                     throw new AppException(ErrorCode.INVALID_REQUEST, "Faktur DP yang dibatalkan tidak dapat digunakan sebagai potongan");
@@ -400,7 +400,7 @@ public class InvoiceService {
 
     @Transactional
     public InvoiceDTO updateInvoice(Long id, UpdateInvoiceRequest request) {
-        Invoice invoice = invoiceRepository.findById(id)
+        Invoice invoice = invoiceRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new AppException(ErrorCode.INVOICE_NOT_FOUND, "Faktur tidak ditemukan"));
 
         // Financial locking safeguard: Invoices with payments cannot be updated
@@ -508,7 +508,7 @@ public class InvoiceService {
             invoice.setTerminName(terminName);
 
             if (request.getPreviousDpInvoiceId() != null) {
-                Invoice prevDp = invoiceRepository.findById(request.getPreviousDpInvoiceId())
+                Invoice prevDp = invoiceRepository.findByIdAndDeletedAtIsNull(request.getPreviousDpInvoiceId())
                         .orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND, "Faktur DP referensi tidak ditemukan"));
                 if (prevDp.getStatus() == InvoiceStatus.CANCELLED) {
                     throw new AppException(ErrorCode.INVALID_REQUEST, "Faktur DP yang dibatalkan tidak dapat digunakan sebagai potongan");
@@ -541,7 +541,7 @@ public class InvoiceService {
 
     @Transactional(readOnly = true)
     public PenawaranTerminSummaryDTO getTerminSummary(Long penawaranId) {
-        Penawaran penawaran = penawaranRepository.findById(penawaranId)
+        Penawaran penawaran = penawaranRepository.findByIdAndDeletedAtIsNull(penawaranId)
                 .orElseThrow(() -> new AppException(ErrorCode.PENAWARAN_NOT_FOUND, "Penawaran dengan ID " + penawaranId + " tidak ditemukan"));
 
         BigDecimal alreadyBilled = invoiceRepository.sumBilledTerminPercentageBySourcePenawaranId(penawaranId, null);
@@ -713,7 +713,7 @@ public class InvoiceService {
                     detail.setSourceKegiatanItem(kegiatanItem);
                 }
                 if (itemReq.getSourcePenawaranId() != null) {
-                    penawaranRepository.findById(itemReq.getSourcePenawaranId()).ifPresent(detail::setSourcePenawaran);
+                    penawaranRepository.findByIdAndDeletedAtIsNull(itemReq.getSourcePenawaranId()).ifPresent(detail::setSourcePenawaran);
                 } else if (invoice.getSourcePenawaran() != null) {
                     detail.setSourcePenawaran(invoice.getSourcePenawaran());
                 }
@@ -845,7 +845,7 @@ public class InvoiceService {
 
     @Transactional
     public InvoiceDTO updateStatus(Long id, UpdateInvoiceStatusRequest request) {
-        Invoice invoice = invoiceRepository.findById(id)
+        Invoice invoice = invoiceRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new AppException(ErrorCode.INVOICE_NOT_FOUND, "Faktur tidak ditemukan"));
 
         InvoiceStatus currentStatus = invoice.getStatus();
@@ -882,7 +882,7 @@ public class InvoiceService {
 
     @Transactional
     public void deleteInvoice(Long id) {
-        Invoice invoice = invoiceRepository.findById(id)
+        Invoice invoice = invoiceRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new AppException(ErrorCode.INVOICE_NOT_FOUND, "Faktur tidak ditemukan"));
 
         if (invoice.getStatus() != InvoiceStatus.DRAFT || invoice.getPaidAmount().compareTo(BigDecimal.ZERO) > 0) {

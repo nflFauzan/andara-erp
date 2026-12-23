@@ -81,7 +81,7 @@ public class PaymentService {
 
     @Transactional(readOnly = true)
     public PaymentDTO getPaymentById(Long id) {
-        Payment payment = paymentRepository.findById(id)
+        Payment payment = paymentRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_NOT_FOUND, "Pembayaran dengan ID " + id + " tidak ditemukan"));
         return mapToDTO(payment);
     }
@@ -203,6 +203,10 @@ public class PaymentService {
             Invoice invoice = invoiceRepository.findByIdForUpdate(item.getInvoiceId())
                     .orElseThrow(() -> new AppException(ErrorCode.INVOICE_NOT_FOUND, "Faktur dengan ID " + item.getInvoiceId() + " tidak ditemukan"));
 
+            if (invoice.isDeleted()) {
+                throw new AppException(ErrorCode.INVOICE_NOT_FOUND, "Faktur dengan ID " + item.getInvoiceId() + " tidak ditemukan");
+            }
+
             // Invariant: Invoice must belong to the customer
             if (!invoice.getCustomer().getId().equals(customer.getId())) {
                 throw new AppException(ErrorCode.INVALID_REQUEST, "Faktur " + invoice.getNumber() + " bukan milik customer " + customer.getName());
@@ -282,7 +286,7 @@ public class PaymentService {
 
     @Transactional
     public PaymentDTO cancelPayment(Long id, String username) {
-        Payment payment = paymentRepository.findById(id)
+        Payment payment = paymentRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_NOT_FOUND, "Pembayaran tidak ditemukan"));
 
         if (payment.getStatus() == PaymentStatus.CANCELLED) {

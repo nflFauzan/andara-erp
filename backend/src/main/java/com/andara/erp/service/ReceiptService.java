@@ -62,21 +62,21 @@ public class ReceiptService {
 
     @Transactional(readOnly = true)
     public ReceiptDTO getReceiptById(Long id) {
-        Receipt receipt = receiptRepository.findById(id)
+        Receipt receipt = receiptRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND, "Kwitansi dengan ID " + id + " tidak ditemukan"));
         return mapToDTO(receipt);
     }
 
     @Transactional(readOnly = true)
     public ReceiptDTO getReceiptByPaymentId(Long paymentId) {
-        Receipt receipt = receiptRepository.findByPaymentId(paymentId)
+        Receipt receipt = receiptRepository.findByPaymentIdAndDeletedAtIsNull(paymentId)
                 .orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND, "Kwitansi untuk pembayaran ID " + paymentId + " belum diterbitkan"));
         return mapToDTO(receipt);
     }
 
     @Transactional
     public ReceiptDTO generateReceipt(CreateReceiptRequest request, String username) {
-        Payment payment = paymentRepository.findById(request.getPaymentId())
+        Payment payment = paymentRepository.findByIdAndDeletedAtIsNull(request.getPaymentId())
                 .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_NOT_FOUND, "Pembayaran dengan ID " + request.getPaymentId() + " tidak ditemukan"));
 
         // Invariant: Cannot generate receipt for cancelled payment
@@ -85,7 +85,7 @@ public class ReceiptService {
         }
 
         // Invariant: 1 payment -> max 1 receipt (1:1 constraint)
-        if (receiptRepository.existsByPaymentId(payment.getId())) {
+        if (receiptRepository.existsByPaymentIdAndDeletedAtIsNull(payment.getId())) {
             throw new AppException(
                     ErrorCode.CONFLICT,
                     "Kwitansi untuk pembayaran " + payment.getNumber() + " sudah pernah diterbitkan sebelumnya"
@@ -153,7 +153,7 @@ public class ReceiptService {
 
     @Transactional
     public ReceiptDTO cancelReceipt(Long id, String username) {
-        Receipt receipt = receiptRepository.findById(id)
+        Receipt receipt = receiptRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND, "Kwitansi tidak ditemukan"));
 
         if (receipt.getStatus() == ReceiptStatus.CANCELLED) {

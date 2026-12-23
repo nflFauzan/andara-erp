@@ -17,16 +17,24 @@ public interface ReceiptRepository extends JpaRepository<Receipt, Long> {
 
     Optional<Receipt> findByNumber(String number);
 
+    Optional<Receipt> findByIdAndDeletedAtIsNull(Long id);
+
     Optional<Receipt> findByPaymentId(Long paymentId);
 
+    Optional<Receipt> findByPaymentIdAndDeletedAtIsNull(Long paymentId);
+
     boolean existsByPaymentId(Long paymentId);
+
+    boolean existsByPaymentIdAndDeletedAtIsNull(Long paymentId);
 
     boolean existsByNumber(String number);
 
     @Query("SELECT r FROM Receipt r " +
             "JOIN r.payment p " +
             "JOIN p.customer c " +
-            "WHERE (:customerId IS NULL OR p.customer.id = :customerId) " +
+            "WHERE r.deletedAt IS NULL " +
+            "AND p.deletedAt IS NULL " +
+            "AND (:customerId IS NULL OR p.customer.id = :customerId) " +
             "AND (:status IS NULL OR r.status = :status) " +
             "AND (:startDate IS NULL OR r.date >= :startDate) " +
             "AND (:endDate IS NULL OR r.date <= :endDate) " +

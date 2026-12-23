@@ -81,12 +81,12 @@ public class PenawaranService {
 
     @Transactional(readOnly = true)
     public PenawaranDTO getPenawaranById(Long id) {
-        Penawaran penawaran = penawaranRepository.findById(id)
+        Penawaran penawaran = penawaranRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new AppException(ErrorCode.PENAWARAN_NOT_FOUND, "Penawaran dengan ID " + id + " tidak ditemukan"));
         PenawaranDTO dto = PenawaranDTO.fromEntity(penawaran, true);
 
         // Fetch addendums if this is a parent quotation
-        List<Penawaran> addendums = penawaranRepository.findByParentPenawaranIdOrderByAddendumNumberIndexAsc(id);
+        List<Penawaran> addendums = penawaranRepository.findByParentPenawaranIdAndDeletedAtIsNullOrderByAddendumNumberIndexAsc(id);
         if (!addendums.isEmpty()) {
             dto.setAddendums(addendums.stream()
                     .map(a -> PenawaranDTO.fromEntity(a, false))
@@ -106,9 +106,9 @@ public class PenawaranService {
 
     @Transactional(readOnly = true)
     public List<PenawaranDTO> getAddendumsByParentId(Long parentId) {
-        penawaranRepository.findById(parentId)
+        penawaranRepository.findByIdAndDeletedAtIsNull(parentId)
                 .orElseThrow(() -> new AppException(ErrorCode.PENAWARAN_NOT_FOUND, "SPH Induk tidak ditemukan"));
-        return penawaranRepository.findByParentPenawaranIdOrderByAddendumNumberIndexAsc(parentId).stream()
+        return penawaranRepository.findByParentPenawaranIdAndDeletedAtIsNullOrderByAddendumNumberIndexAsc(parentId).stream()
                 .map(a -> PenawaranDTO.fromEntity(a, false))
                 .collect(Collectors.toList());
     }
@@ -136,7 +136,7 @@ public class PenawaranService {
         int addendumIndex = 0;
 
         if (isAddendum && request.getParentPenawaranId() != null) {
-            parentPenawaran = penawaranRepository.findById(request.getParentPenawaranId())
+            parentPenawaran = penawaranRepository.findByIdAndDeletedAtIsNull(request.getParentPenawaranId())
                     .orElseThrow(() -> new AppException(ErrorCode.PENAWARAN_NOT_FOUND, "SPH Induk tidak ditemukan"));
 
             if (parentPenawaran.getStatus() != PenawaranStatus.APPROVED) {
@@ -148,7 +148,7 @@ public class PenawaranService {
                 throw new AppException(ErrorCode.INVALID_REQUEST, "Customer SPH Addendum harus sama dengan customer SPH Induk");
             }
 
-            long currentCount = penawaranRepository.countByParentPenawaranId(parentPenawaran.getId());
+            long currentCount = penawaranRepository.countByParentPenawaranIdAndDeletedAtIsNull(parentPenawaran.getId());
             addendumIndex = request.getAddendumNumberIndex() != null && request.getAddendumNumberIndex() > 0
                     ? request.getAddendumNumberIndex()
                     : (int) currentCount + 1;
@@ -206,7 +206,7 @@ public class PenawaranService {
 
     @Transactional
     public PenawaranDTO updatePenawaran(Long id, UpdatePenawaranRequest request) {
-        Penawaran penawaran = penawaranRepository.findById(id)
+        Penawaran penawaran = penawaranRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new AppException(ErrorCode.PENAWARAN_NOT_FOUND, "Penawaran tidak ditemukan"));
 
         // Financial locking safeguard: Approved penawaran cannot be modified
@@ -248,7 +248,7 @@ public class PenawaranService {
 
     @Transactional
     public PenawaranDTO updateStatus(Long id, UpdatePenawaranStatusRequest request) {
-        Penawaran penawaran = penawaranRepository.findById(id)
+        Penawaran penawaran = penawaranRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND, "Penawaran tidak ditemukan"));
 
         PenawaranStatus currentStatus = penawaran.getStatus();
@@ -284,7 +284,7 @@ public class PenawaranService {
 
     @Transactional
     public void deletePenawaran(Long id) {
-        Penawaran penawaran = penawaranRepository.findById(id)
+        Penawaran penawaran = penawaranRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new AppException(ErrorCode.PENAWARAN_NOT_FOUND, "Penawaran tidak ditemukan"));
 
         if (penawaran.getStatus() != PenawaranStatus.DRAFT) {
@@ -294,7 +294,7 @@ public class PenawaranService {
             );
         }
 
-        if (penawaranRepository.countByParentPenawaranId(id) > 0) {
+        if (penawaranRepository.countByParentPenawaranIdAndDeletedAtIsNull(id) > 0) {
             throw new AppException(
                     ErrorCode.INVALID_REQUEST,
                     "SPH Induk tidak dapat dihapus karena memiliki riwayat SPH Addendum"
@@ -313,7 +313,7 @@ public class PenawaranService {
 
     @Transactional
     public PenawaranDTO duplicatePenawaran(Long id) {
-        Penawaran source = penawaranRepository.findById(id)
+        Penawaran source = penawaranRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new AppException(ErrorCode.PENAWARAN_NOT_FOUND, "SPH sumber tidak ditemukan"));
 
         Customer customer = source.getCustomer();
