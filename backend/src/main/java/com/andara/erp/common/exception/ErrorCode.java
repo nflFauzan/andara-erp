@@ -15,6 +15,7 @@ public enum ErrorCode {
     // Auth & Users
     USER_NOT_FOUND("USER_NOT_FOUND", "Pengguna tidak ditemukan", HttpStatus.NOT_FOUND),
     INVALID_CREDENTIALS("INVALID_CREDENTIALS", "Nama pengguna atau kata sandi salah", HttpStatus.UNAUTHORIZED),
+    INVALID_CONFIRMATION_PASSWORD("INVALID_CONFIRMATION_PASSWORD", "Kata sandi Operator tidak sesuai", HttpStatus.BAD_REQUEST),
     USER_INACTIVE("USER_INACTIVE", "Akun pengguna tidak aktif", HttpStatus.FORBIDDEN),
 
     // Customer

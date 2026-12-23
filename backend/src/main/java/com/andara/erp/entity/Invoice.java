@@ -137,6 +137,15 @@ public class Invoice {
     @Column(name = "updated_by", length = 50)
     private String updatedBy;
 
+    @Column(name = "deleted_at")
+    private OffsetDateTime deletedAt;
+
+    @Column(name = "deleted_by", length = 50)
+    private String deletedBy;
+
+    @Column(name = "delete_reason", columnDefinition = "TEXT")
+    private String deleteReason;
+
     public Invoice() {
     }
 
@@ -584,5 +593,33 @@ public class Invoice {
 
     public void setParentSettlementInvoice(Invoice parentSettlementInvoice) {
         this.parentSettlementInvoice = parentSettlementInvoice;
+    }
+
+    public OffsetDateTime getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(OffsetDateTime deletedAt) {
+        this.deletedAt = deletedAt;
+    }
+
+    public String getDeletedBy() {
+        return deletedBy;
+    }
+
+    public void setDeletedBy(String deletedBy) {
+        this.deletedBy = deletedBy;
+    }
+
+    public String getDeleteReason() {
+        return deleteReason;
+    }
+
+    public void setDeleteReason(String deleteReason) {
+        this.deleteReason = deleteReason;
+    }
+
+    public boolean isDeleted() {
+        return deletedAt != null;
     }
 }
