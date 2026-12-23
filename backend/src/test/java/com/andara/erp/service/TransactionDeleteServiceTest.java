@@ -726,4 +726,303 @@ class TransactionDeleteServiceTest {
         assertTrue(paymentRepository.findById(retentionPay.getId()).orElseThrow().isDeleted());
         assertTrue(receiptRepository.findById(settleReceipt.getId()).orElseThrow().isDeleted());
     }
+
+    private Penawaran createTestSph(Customer customer, String suffix, BigDecimal unitPrice, BigDecimal qty) {
+        String uid = UUID.randomUUID().toString().substring(0, 8);
+        Penawaran sph = new Penawaran();
+        sph.setNumber("SPH-DEL-" + suffix + "-" + uid);
+        sph.setCustomer(customer);
+        sph.setDate(LocalDate.now());
+        sph.setStatus(PenawaranStatus.APPROVED);
+        sph.setCreatedBy("operator");
+        sph.setUpdatedBy("operator");
+        PenawaranDetail detail = new PenawaranDetail("Jasa " + suffix, qty, "Paket", unitPrice, 1);
+        sph.addDetail(detail);
+        Penawaran saved = penawaranRepository.save(sph);
+        createdPenawaranIds.add(saved.getId());
+        return saved;
+    }
+
+    private Penawaran createTestAddendum(Penawaran parentSph, String suffix, BigDecimal unitPrice) {
+        String uid = UUID.randomUUID().toString().substring(0, 8);
+        Penawaran addendum = new Penawaran();
+        addendum.setNumber("SPH-ADD-" + suffix + "-" + uid);
+        addendum.setCustomer(parentSph.getCustomer());
+        addendum.setParentPenawaran(parentSph);
+        addendum.setIsAddendum(true);
+        addendum.setAddendumNumberIndex(1);
+        addendum.setDate(LocalDate.now());
+        addendum.setStatus(PenawaranStatus.APPROVED);
+        addendum.setCreatedBy("operator");
+        addendum.setUpdatedBy("operator");
+        PenawaranDetail detail = new PenawaranDetail("Addendum " + suffix, BigDecimal.ONE, "Paket", unitPrice, 1);
+        addendum.addDetail(detail);
+        Penawaran saved = penawaranRepository.save(addendum);
+        createdPenawaranIds.add(saved.getId());
+        return saved;
+    }
+
+    private Invoice createTestInvoiceForSph(Customer customer, Penawaran sph, String suffix, BigDecimal totalAmount) {
+        String uid = UUID.randomUUID().toString().substring(0, 8);
+        Invoice invoice = new Invoice();
+        invoice.setNumber("INV-SPH-" + suffix + "-" + uid);
+        invoice.setCustomer(customer);
+        invoice.setSourcePenawaran(sph);
+        invoice.setDate(LocalDate.now());
+        invoice.setDueDate(LocalDate.now().plusDays(14));
+        invoice.setStatus(InvoiceStatus.ISSUED);
+        invoice.setPaymentStatus(InvoicePaymentStatus.UNPAID);
+        invoice.setTaxPpnType(TaxPpnType.NONE);
+        invoice.setTaxPphType(TaxPphType.NONE);
+        invoice.setCreatedBy("operator");
+        invoice.setUpdatedBy("operator");
+        InvoiceDetail detail = new InvoiceDetail("Tagihan " + suffix, BigDecimal.ONE, "Paket", totalAmount, 1);
+        detail.setSourcePenawaran(sph);
+        if (!sph.getDetails().isEmpty()) {
+            detail.setSourcePenawaranDetail(sph.getDetails().get(0));
+        }
+        invoice.addDetail(detail);
+        Invoice saved = invoiceRepository.save(invoice);
+        createdInvoiceIds.add(saved.getId());
+        return saved;
+    }
+
+    @Test
+    void testSoftDeleteSphDetachOnlyUnlinksPaidInvoiceAndPreservesFinancials() {
+        Customer customer = createTestCustomer("SPH-DET");
+        Penawaran sph = createTestSph(customer, "DET", new BigDecimal("10000000.00"), BigDecimal.ONE);
+        Penawaran addendum = createTestAddendum(sph, "DET", new BigDecimal("2000000.00"));
+
+        Invoice invoice = createTestInvoiceForSph(customer, sph, "DET", new BigDecimal("10000000.00"));
+        PaymentDTO payment = createTestPayment(
+                customer,
+                new BigDecimal("10000000.00"),
+                BigDecimal.ZERO,
+                invoice,
+                new BigDecimal("10000000.00")
+        );
+        ReceiptDTO receipt = createTestReceipt(payment.getId());
+
+        // Preview must support mode selection with default DETACH_ONLY and list addendum, invoice, payment, receipt
+        DeleteImpactPreviewDTO preview = transactionDeleteService.previewDeletePenawaran(sph.getId());
+        assertEquals("PENAWARAN", preview.getEntityType());
+        assertEquals(sph.getId(), preview.getEntityId());
+        assertEquals(sph.getNumber(), preview.getEntityNumber());
+        assertTrue(preview.isCanDelete());
+        assertTrue(preview.isSupportsModeSelection());
+        assertEquals(DeleteCascadeMode.DETACH_ONLY, preview.getDefaultMode());
+        assertEquals(1, preview.getAffectedAddendums().size());
+        assertEquals(addendum.getId(), preview.getAffectedAddendums().get(0).getId());
+        assertEquals(1, preview.getAffectedInvoices().size());
+        assertEquals(invoice.getId(), preview.getAffectedInvoices().get(0).getId());
+        assertEquals(1, preview.getAffectedPayments().size());
+        assertEquals(1, preview.getAffectedReceipts().size());
+
+        // Execute DETACH_ONLY (also testing default when cascadeMode is null)
+        DeleteTransactionRequest req = new DeleteTransactionRequest("operator123", "  SPH lama dibersihkan tanpa ganggu faktur  ", null);
+        DeleteResultDTO result = transactionDeleteService.softDeletePenawaran(sph.getId(), req, "operator");
+        assertEquals("PENAWARAN", result.getDeletedEntityType());
+        assertEquals(sph.getId(), result.getDeletedEntityId());
+        assertEquals(DeleteCascadeMode.DETACH_ONLY, result.getCascadeMode());
+        assertEquals(1, result.getDetachedInvoicesCount());
+        assertEquals(1, result.getCascadedCount().getAddendums());
+        assertEquals(0, result.getCascadedCount().getInvoices());
+        assertEquals(0, result.getCascadedCount().getPayments());
+        assertEquals(0, result.getCascadedCount().getReceipts());
+
+        // SPH and Addendum are soft-deleted and CANCELLED
+        Penawaran afterSph = penawaranRepository.findById(sph.getId()).orElseThrow();
+        assertTrue(afterSph.isDeleted());
+        assertEquals(PenawaranStatus.CANCELLED, afterSph.getStatus());
+        assertEquals("operator", afterSph.getDeletedBy());
+        assertEquals("SPH lama dibersihkan tanpa ganggu faktur", afterSph.getDeleteReason());
+
+        Penawaran afterAddendum = penawaranRepository.findById(addendum.getId()).orElseThrow();
+        assertTrue(afterAddendum.isDeleted());
+        assertEquals(PenawaranStatus.CANCELLED, afterAddendum.getStatus());
+
+        // Invoice remains ACTIVE and PAID, but unlinked from deleted SPH
+        Invoice afterInv = invoiceRepository.findByIdAndDeletedAtIsNull(invoice.getId()).orElseThrow();
+        assertEquals(InvoiceStatus.ISSUED, afterInv.getStatus());
+        assertEquals(InvoicePaymentStatus.PAID, afterInv.getPaymentStatus());
+        assertEquals(0, new BigDecimal("10000000.00").compareTo(afterInv.getPaidAmount()));
+        assertNull(afterInv.getSourcePenawaran());
+        assertTrue(invoiceRepository.findActiveByAnyPenawaranIdIn(List.of(sph.getId(), addendum.getId())).isEmpty());
+
+        // Payment and Receipt remain ACTIVE and untouched
+        Payment afterPay = paymentRepository.findByIdAndDeletedAtIsNull(payment.getId()).orElseThrow();
+        assertEquals(PaymentStatus.CONFIRMED, afterPay.getStatus());
+        Receipt afterReceipt = receiptRepository.findByIdAndDeletedAtIsNull(receipt.getId()).orElseThrow();
+        assertEquals(ReceiptStatus.VALID, afterReceipt.getStatus());
+    }
+
+    @Test
+    void testSoftDeleteSphCascadeAllDeletesFullChainAndReversesFinancials() {
+        Customer customer = createTestCustomer("SPH-CAS");
+        depositService.recordDepositIn(customer, new BigDecimal("2000000.00"), "INITIAL", 20L, "Saldo awal", "operator");
+
+        Penawaran sph = createTestSph(customer, "CAS", new BigDecimal("10000000.00"), BigDecimal.ONE);
+        Penawaran addendum = createTestAddendum(sph, "CAS", new BigDecimal("3000000.00"));
+        Invoice invoice = createTestInvoiceForSph(customer, sph, "CAS", new BigDecimal("10000000.00"));
+
+        // Cash 9M + Deposit 2M = 11M, allocated 10M -> excess 1M -> deposit balance becomes 2M - 2M + 1M = 1M
+        PaymentDTO payment = createTestPayment(
+                customer,
+                new BigDecimal("9000000.00"),
+                new BigDecimal("2000000.00"),
+                invoice,
+                new BigDecimal("10000000.00")
+        );
+        ReceiptDTO receipt = createTestReceipt(payment.getId());
+        assertEquals(0, new BigDecimal("1000000.00").compareTo(depositService.getDepositBalance(customer.getId())));
+
+        // Execute CASCADE_ALL
+        DeleteTransactionRequest req = new DeleteTransactionRequest("operator123", "Batal proyek keseluruhan", DeleteCascadeMode.CASCADE_ALL);
+        DeleteResultDTO result = transactionDeleteService.softDeletePenawaran(sph.getId(), req, "operator");
+        assertEquals("PENAWARAN", result.getDeletedEntityType());
+        assertEquals(sph.getId(), result.getDeletedEntityId());
+        assertEquals(DeleteCascadeMode.CASCADE_ALL, result.getCascadeMode());
+        assertEquals(0, result.getDetachedInvoicesCount());
+        assertEquals(1, result.getCascadedCount().getAddendums());
+        assertEquals(1, result.getCascadedCount().getInvoices());
+        assertEquals(1, result.getCascadedCount().getPayments());
+        assertEquals(1, result.getCascadedCount().getReceipts());
+
+        // Entire chain is soft-deleted & CANCELLED
+        assertTrue(penawaranRepository.findById(sph.getId()).orElseThrow().isDeleted());
+        assertEquals(PenawaranStatus.CANCELLED, penawaranRepository.findById(sph.getId()).orElseThrow().getStatus());
+        assertTrue(penawaranRepository.findById(addendum.getId()).orElseThrow().isDeleted());
+        assertTrue(invoiceRepository.findById(invoice.getId()).orElseThrow().isDeleted());
+        assertEquals(InvoiceStatus.CANCELLED, invoiceRepository.findById(invoice.getId()).orElseThrow().getStatus());
+        assertTrue(paymentRepository.findById(payment.getId()).orElseThrow().isDeleted());
+        assertEquals(PaymentStatus.CANCELLED, paymentRepository.findById(payment.getId()).orElseThrow().getStatus());
+        assertTrue(receiptRepository.findById(receipt.getId()).orElseThrow().isDeleted());
+        assertEquals(ReceiptStatus.CANCELLED, receiptRepository.findById(receipt.getId()).orElseThrow().getStatus());
+
+        // Deposit balance restored to initial 2M (+2M DEPOSIT_IN, -1M DEPOSIT_REFUND)
+        assertEquals(0, new BigDecimal("2000000.00").compareTo(depositService.getDepositBalance(customer.getId())));
+    }
+
+    @Test
+    void testSoftDeleteSphCascadeAllWithSelfContainedExcessAndUsedDepositSucceeds() {
+        Customer customer = createTestCustomer("SPH-NETDEP");
+        Penawaran sph = createTestSph(customer, "NETDEP", new BigDecimal("70000000.00"), BigDecimal.ONE);
+        Invoice inv1 = createTestInvoiceForSph(customer, sph, "NET-1", new BigDecimal("50000000.00"));
+        Invoice inv2 = createTestInvoiceForSph(customer, sph, "NET-2", new BigDecimal("20000000.00"));
+
+        // Payment 1: Cash 60M allocated 50M to inv1 -> excess 10M enters customer deposit (balance = 10M)
+        PaymentDTO pay1 = createTestPayment(
+                customer,
+                new BigDecimal("60000000.00"),
+                BigDecimal.ZERO,
+                inv1,
+                new BigDecimal("50000000.00")
+        );
+        assertEquals(0, new BigDecimal("10000000.00").compareTo(depositService.getDepositBalance(customer.getId())));
+
+        // Payment 2: Cash 10M + Deposit 10M = 20M allocated to inv2 -> consumes the 10M deposit (balance = 0)
+        PaymentDTO pay2 = createTestPayment(
+                customer,
+                new BigDecimal("10000000.00"),
+                new BigDecimal("10000000.00"),
+                inv2,
+                new BigDecimal("20000000.00")
+        );
+        assertEquals(0, BigDecimal.ZERO.compareTo(depositService.getDepositBalance(customer.getId())));
+
+        // Preview should NOT report a deposit blocker
+        DeleteImpactPreviewDTO preview = transactionDeleteService.previewDeletePenawaran(sph.getId());
+        assertTrue(preview.isCanDelete());
+        assertEquals(2, preview.getAffectedInvoices().size());
+        assertEquals(2, preview.getAffectedPayments().size());
+        assertTrue(preview.getBlockers().isEmpty());
+
+        // CASCADE_ALL must succeed via two-phase net deposit reversal (DEPOSIT_IN +10M first, then DEPOSIT_REFUND -10M)
+        DeleteTransactionRequest req = new DeleteTransactionRequest("operator123", "Batal SPH dengan siklus deposit internal", DeleteCascadeMode.CASCADE_ALL);
+        DeleteResultDTO result = transactionDeleteService.softDeletePenawaran(sph.getId(), req, "operator");
+        assertEquals(DeleteCascadeMode.CASCADE_ALL, result.getCascadeMode());
+        assertEquals(2, result.getCascadedCount().getInvoices());
+        assertEquals(2, result.getCascadedCount().getPayments());
+
+        // All entities deleted & net deposit balance remains 0
+        assertTrue(penawaranRepository.findById(sph.getId()).orElseThrow().isDeleted());
+        assertTrue(invoiceRepository.findById(inv1.getId()).orElseThrow().isDeleted());
+        assertTrue(invoiceRepository.findById(inv2.getId()).orElseThrow().isDeleted());
+        assertTrue(paymentRepository.findById(pay1.getId()).orElseThrow().isDeleted());
+        assertTrue(paymentRepository.findById(pay2.getId()).orElseThrow().isDeleted());
+        assertEquals(0, BigDecimal.ZERO.compareTo(depositService.getDepositBalance(customer.getId())));
+    }
+
+    @Test
+    void testSoftDeleteSphCascadeAllBlockedOnMultiSphConsolidatedInvoice() {
+        Customer customer = createTestCustomer("SPH-MULTI");
+        Penawaran sphA = createTestSph(customer, "MULTI-A", new BigDecimal("5000000.00"), BigDecimal.ONE);
+        Penawaran sphB = createTestSph(customer, "MULTI-B", new BigDecimal("7000000.00"), BigDecimal.ONE);
+
+        // Consolidated invoice referencing both SPH A (header + detail 1) and SPH B (detail 2)
+        String uid = UUID.randomUUID().toString().substring(0, 8);
+        Invoice consolidated = new Invoice();
+        consolidated.setNumber("INV-MULTI-" + uid);
+        consolidated.setCustomer(customer);
+        consolidated.setSourcePenawaran(sphA);
+        consolidated.setDate(LocalDate.now());
+        consolidated.setDueDate(LocalDate.now().plusDays(14));
+        consolidated.setStatus(InvoiceStatus.ISSUED);
+        consolidated.setPaymentStatus(InvoicePaymentStatus.UNPAID);
+        consolidated.setTaxPpnType(TaxPpnType.NONE);
+        consolidated.setTaxPphType(TaxPphType.NONE);
+        consolidated.setCreatedBy("operator");
+        consolidated.setUpdatedBy("operator");
+
+        InvoiceDetail detA = new InvoiceDetail("Item dari SPH A", BigDecimal.ONE, "Paket", new BigDecimal("5000000.00"), 1);
+        detA.setSourcePenawaran(sphA);
+        detA.setSourcePenawaranDetail(sphA.getDetails().get(0));
+        consolidated.addDetail(detA);
+
+        InvoiceDetail detB = new InvoiceDetail("Item dari SPH B", BigDecimal.ONE, "Paket", new BigDecimal("7000000.00"), 2);
+        detB.setSourcePenawaran(sphB);
+        detB.setSourcePenawaranDetail(sphB.getDetails().get(0));
+        consolidated.addDetail(detB);
+
+        consolidated = invoiceRepository.save(consolidated);
+        createdInvoiceIds.add(consolidated.getId());
+
+        // Preview keeps canDelete=true (DETACH_ONLY allowed) and warns about CASCADE_ALL conflict naming SPH B
+        DeleteImpactPreviewDTO preview = transactionDeleteService.previewDeletePenawaran(sphA.getId());
+        assertTrue(preview.isCanDelete());
+        assertTrue(preview.isSupportsModeSelection());
+        assertEquals(DeleteCascadeMode.DETACH_ONLY, preview.getDefaultMode());
+        String sphBNumber = sphB.getNumber();
+        assertTrue(preview.getWarnings().stream().anyMatch(w -> w.contains(sphBNumber)));
+
+        // CASCADE_ALL MUST be blocked with 409 CONFLICT naming the external active SPH B and consolidated invoice
+        DeleteTransactionRequest cascadeReq = new DeleteTransactionRequest("operator123", "Coba cascade multi-SPH", DeleteCascadeMode.CASCADE_ALL);
+        AppException conflictEx = assertThrows(AppException.class, () ->
+                transactionDeleteService.softDeletePenawaran(sphA.getId(), cascadeReq, "operator"));
+        assertEquals(ErrorCode.CONFLICT, conflictEx.getErrorCode());
+        assertTrue(conflictEx.getMessage().contains(sphBNumber));
+        assertTrue(conflictEx.getMessage().contains(consolidated.getNumber()));
+
+        // SPH A and consolidated invoice remain untouched after blocked CASCADE_ALL
+        assertTrue(penawaranRepository.findByIdAndDeletedAtIsNull(sphA.getId()).isPresent());
+        assertTrue(invoiceRepository.findByIdAndDeletedAtIsNull(consolidated.getId()).isPresent());
+
+        // DETACH_ONLY MUST succeed cleanly: unlinks SPH A while keeping consolidated invoice & SPH B intact
+        DeleteTransactionRequest detachReq = new DeleteTransactionRequest("operator123", "Lepas tautan SPH A saja", DeleteCascadeMode.DETACH_ONLY);
+        DeleteResultDTO detachResult = transactionDeleteService.softDeletePenawaran(sphA.getId(), detachReq, "operator");
+        assertEquals(DeleteCascadeMode.DETACH_ONLY, detachResult.getCascadeMode());
+        assertEquals(1, detachResult.getDetachedInvoicesCount());
+        assertEquals(0, detachResult.getCascadedCount().getInvoices());
+
+        assertTrue(penawaranRepository.findById(sphA.getId()).orElseThrow().isDeleted());
+        assertTrue(penawaranRepository.findByIdAndDeletedAtIsNull(sphB.getId()).isPresent());
+
+        Invoice afterConsolidated = invoiceRepository.findByIdAndDeletedAtIsNull(consolidated.getId()).orElseThrow();
+        assertNull(afterConsolidated.getSourcePenawaran());
+        assertTrue(invoiceRepository.findActiveByAnyPenawaranIdIn(List.of(sphA.getId())).isEmpty());
+        // External SPH B reference on detail 2 is preserved!
+        List<Invoice> stillLinkedToSphB = invoiceRepository.findActiveByAnyPenawaranIdIn(List.of(sphB.getId()));
+        assertEquals(1, stillLinkedToSphB.size());
+        assertEquals(consolidated.getId(), stillLinkedToSphB.get(0).getId());
+    }
 }
