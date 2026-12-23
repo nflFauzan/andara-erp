@@ -78,7 +78,7 @@ class PenawaranDuplicateTest {
     @Test
     @DisplayName("Duplikasi SPH: Berhasil membuat SPH Draft baru dengan rincian kegiatan lengkap dan nomor baru")
     void testDuplicatePenawaran_Success() {
-        when(penawaranRepository.findById(10L)).thenReturn(Optional.of(sourcePenawaran));
+        when(penawaranRepository.findByIdAndDeletedAtIsNull(10L)).thenReturn(Optional.of(sourcePenawaran));
         when(numberingService.generateNextNumber(eq(DocumentType.PENAWARAN), any(LocalDate.class)))
                 .thenReturn("010/SPH/ANDARA/X/2026");
         when(penawaranRepository.save(any(Penawaran.class))).thenAnswer(invocation -> {
@@ -122,7 +122,7 @@ class PenawaranDuplicateTest {
     @DisplayName("Duplikasi SPH: Gagal jika customer sumber nonaktif")
     void testDuplicatePenawaran_InactiveCustomer_ThrowsException() {
         testCustomer.setActive(false);
-        when(penawaranRepository.findById(10L)).thenReturn(Optional.of(sourcePenawaran));
+        when(penawaranRepository.findByIdAndDeletedAtIsNull(10L)).thenReturn(Optional.of(sourcePenawaran));
 
         AppException ex = assertThrows(AppException.class, () -> penawaranService.duplicatePenawaran(10L));
         assertEquals(ErrorCode.INVALID_REQUEST, ex.getErrorCode());
@@ -132,7 +132,7 @@ class PenawaranDuplicateTest {
     @Test
     @DisplayName("Duplikasi SPH: Gagal jika SPH sumber tidak ditemukan")
     void testDuplicatePenawaran_SourceNotFound_ThrowsException() {
-        when(penawaranRepository.findById(999L)).thenReturn(Optional.empty());
+        when(penawaranRepository.findByIdAndDeletedAtIsNull(999L)).thenReturn(Optional.empty());
 
         AppException ex = assertThrows(AppException.class, () -> penawaranService.duplicatePenawaran(999L));
         assertEquals(ErrorCode.PENAWARAN_NOT_FOUND, ex.getErrorCode());
