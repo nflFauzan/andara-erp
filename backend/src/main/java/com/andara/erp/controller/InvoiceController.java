@@ -1,10 +1,14 @@
 package com.andara.erp.controller;
 
 import com.andara.erp.common.dto.ApiResponse;
+import com.andara.erp.dto.delete.DeleteImpactPreviewDTO;
+import com.andara.erp.dto.delete.DeleteResultDTO;
+import com.andara.erp.dto.delete.DeleteTransactionRequest;
 import com.andara.erp.dto.invoice.*;
 import com.andara.erp.entity.InvoicePaymentStatus;
 import com.andara.erp.entity.InvoiceStatus;
 import com.andara.erp.service.InvoiceService;
+import com.andara.erp.service.TransactionDeleteService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -13,6 +17,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -23,9 +29,11 @@ import java.util.List;
 public class InvoiceController {
 
     private final InvoiceService invoiceService;
+    private final TransactionDeleteService transactionDeleteService;
 
-    public InvoiceController(InvoiceService invoiceService) {
+    public InvoiceController(InvoiceService invoiceService, TransactionDeleteService transactionDeleteService) {
         this.invoiceService = invoiceService;
+        this.transactionDeleteService = transactionDeleteService;
     }
 
     @GetMapping
@@ -104,7 +112,27 @@ public class InvoiceController {
         return ApiResponse.success(updated, "Status faktur berhasil diubah menjadi " + updated.getStatus());
     }
 
+    @GetMapping("/{id}/delete-preview")
+    @PreAuthorize("hasRole('OPERATOR')")
+    public ApiResponse<DeleteImpactPreviewDTO> previewDeleteInvoice(@PathVariable Long id) {
+        DeleteImpactPreviewDTO preview = transactionDeleteService.previewDeleteInvoice(id);
+        return ApiResponse.success(preview);
+    }
+
+    @PostMapping("/{id}/delete")
+    @PreAuthorize("hasRole('OPERATOR')")
+    public ApiResponse<DeleteResultDTO> softDeleteInvoice(
+            @PathVariable Long id,
+            @Valid @RequestBody DeleteTransactionRequest request,
+            Authentication authentication
+    ) {
+        String username = authentication != null ? authentication.getName() : "";
+        DeleteResultDTO result = transactionDeleteService.softDeleteInvoice(id, request, username);
+        return ApiResponse.success(result, "Faktur penjualan berhasil dihapus");
+    }
+
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('OPERATOR')")
     public ApiResponse<Void> deleteInvoice(@PathVariable Long id) {
         invoiceService.deleteInvoice(id);
         return ApiResponse.success(null, "Faktur penjualan berhasil dihapus");

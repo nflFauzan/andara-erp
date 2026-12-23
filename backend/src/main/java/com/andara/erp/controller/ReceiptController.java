@@ -1,10 +1,14 @@
 package com.andara.erp.controller;
 
 import com.andara.erp.common.dto.ApiResponse;
+import com.andara.erp.dto.delete.DeleteImpactPreviewDTO;
+import com.andara.erp.dto.delete.DeleteResultDTO;
+import com.andara.erp.dto.delete.DeleteTransactionRequest;
 import com.andara.erp.dto.receipt.CreateReceiptRequest;
 import com.andara.erp.dto.receipt.ReceiptDTO;
 import com.andara.erp.entity.ReceiptStatus;
 import com.andara.erp.service.ReceiptService;
+import com.andara.erp.service.TransactionDeleteService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -24,9 +28,11 @@ import java.time.LocalDate;
 public class ReceiptController {
 
     private final ReceiptService receiptService;
+    private final TransactionDeleteService transactionDeleteService;
 
-    public ReceiptController(ReceiptService receiptService) {
+    public ReceiptController(ReceiptService receiptService, TransactionDeleteService transactionDeleteService) {
         this.receiptService = receiptService;
+        this.transactionDeleteService = transactionDeleteService;
     }
 
     @GetMapping
@@ -81,5 +87,24 @@ public class ReceiptController {
         String username = authentication != null ? authentication.getName() : "operator";
         ReceiptDTO cancelled = receiptService.cancelReceipt(id, username);
         return ApiResponse.success(cancelled, "Kwitansi berhasil dibatalkan");
+    }
+
+    @GetMapping("/{id}/delete-preview")
+    @PreAuthorize("hasRole('OPERATOR')")
+    public ApiResponse<DeleteImpactPreviewDTO> previewDeleteReceipt(@PathVariable Long id) {
+        DeleteImpactPreviewDTO preview = transactionDeleteService.previewDeleteReceipt(id);
+        return ApiResponse.success(preview);
+    }
+
+    @PostMapping("/{id}/delete")
+    @PreAuthorize("hasRole('OPERATOR')")
+    public ApiResponse<DeleteResultDTO> softDeleteReceipt(
+            @PathVariable Long id,
+            @Valid @RequestBody DeleteTransactionRequest request,
+            Authentication authentication
+    ) {
+        String username = authentication != null ? authentication.getName() : "";
+        DeleteResultDTO result = transactionDeleteService.softDeleteReceipt(id, request, username);
+        return ApiResponse.success(result, "Kwitansi berhasil dihapus");
     }
 }

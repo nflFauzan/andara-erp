@@ -1,9 +1,13 @@
 package com.andara.erp.controller;
 
 import com.andara.erp.common.dto.ApiResponse;
+import com.andara.erp.dto.delete.DeleteImpactPreviewDTO;
+import com.andara.erp.dto.delete.DeleteResultDTO;
+import com.andara.erp.dto.delete.DeleteTransactionRequest;
 import com.andara.erp.dto.penawaran.*;
 import com.andara.erp.entity.PenawaranStatus;
 import com.andara.erp.service.PenawaranService;
+import com.andara.erp.service.TransactionDeleteService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -12,6 +16,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -22,9 +28,11 @@ import java.util.List;
 public class PenawaranController {
 
     private final PenawaranService penawaranService;
+    private final TransactionDeleteService transactionDeleteService;
 
-    public PenawaranController(PenawaranService penawaranService) {
+    public PenawaranController(PenawaranService penawaranService, TransactionDeleteService transactionDeleteService) {
         this.penawaranService = penawaranService;
+        this.transactionDeleteService = transactionDeleteService;
     }
 
     @GetMapping
@@ -113,7 +121,27 @@ public class PenawaranController {
                 .body(ApiResponse.success(duplicated, "Penawaran berhasil diduplikasi sebagai draft baru"));
     }
 
+    @GetMapping("/{id}/delete-preview")
+    @PreAuthorize("hasRole('OPERATOR')")
+    public ApiResponse<DeleteImpactPreviewDTO> previewDeletePenawaran(@PathVariable Long id) {
+        DeleteImpactPreviewDTO preview = transactionDeleteService.previewDeletePenawaran(id);
+        return ApiResponse.success(preview);
+    }
+
+    @PostMapping("/{id}/delete")
+    @PreAuthorize("hasRole('OPERATOR')")
+    public ApiResponse<DeleteResultDTO> softDeletePenawaran(
+            @PathVariable Long id,
+            @Valid @RequestBody DeleteTransactionRequest request,
+            Authentication authentication
+    ) {
+        String username = authentication != null ? authentication.getName() : "";
+        DeleteResultDTO result = transactionDeleteService.softDeletePenawaran(id, request, username);
+        return ApiResponse.success(result, "Penawaran berhasil dihapus");
+    }
+
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('OPERATOR')")
     public ApiResponse<Void> deletePenawaran(@PathVariable Long id) {
         penawaranService.deletePenawaran(id);
         return ApiResponse.success(null, "Penawaran berhasil dihapus");
