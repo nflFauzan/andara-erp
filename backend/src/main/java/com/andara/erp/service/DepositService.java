@@ -223,6 +223,10 @@ public class DepositService {
         Invoice invoice = invoiceRepository.findByIdForUpdate(request.getInvoiceId())
                 .orElseThrow(() -> new AppException(ErrorCode.INVOICE_NOT_FOUND, "Invoice tidak ditemukan"));
 
+        if (invoice.isDeleted()) {
+            throw new AppException(ErrorCode.INVOICE_NOT_FOUND, "Invoice tidak ditemukan");
+        }
+
         // Invariant 1: Invoice must belong to the same customer
         if (!invoice.getCustomer().getId().equals(customer.getId())) {
             throw new AppException(ErrorCode.INVALID_REQUEST, "Faktur tidak dimiliki oleh customer yang bersangkutan");

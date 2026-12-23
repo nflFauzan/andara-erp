@@ -666,6 +666,10 @@ public class InvoiceService {
                 PenawaranDetail pDetail = penawaranDetailRepository.findById(itemReq.getSourcePenawaranDetailId())
                         .orElseThrow(() -> new AppException(ErrorCode.NOT_FOUND, "Item penawaran sumber tidak ditemukan"));
 
+                if (pDetail.getPenawaran() != null && pDetail.getPenawaran().isDeleted()) {
+                    throw new AppException(ErrorCode.PENAWARAN_NOT_FOUND, "Penawaran tidak ditemukan");
+                }
+
                 // Sum already billed quantity from all non-cancelled invoices (excluding current invoice if editing)
                 BigDecimal alreadyBilled = invoiceDetailRepository.sumBilledQuantityBySourcePenawaranDetailId(pDetail.getId(), currentInvoiceId);
                 BigDecimal requested = itemReq.getQuantity();
