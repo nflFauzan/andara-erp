@@ -9,6 +9,7 @@ import com.andara.erp.dto.delete.DeleteResultDTO;
 import com.andara.erp.dto.delete.DeleteTransactionRequest;
 import com.andara.erp.entity.*;
 import com.andara.erp.repository.*;
+import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,7 @@ public class TransactionDeleteService {
     private final PaymentAllocationRepository paymentAllocationRepository;
     private final InvoiceRepository invoiceRepository;
     private final CustomerRepository customerRepository;
+    private final EntityManager entityManager;
 
     public TransactionDeleteService(
             OperatorPasswordVerifier operatorPasswordVerifier,
@@ -36,7 +38,8 @@ public class TransactionDeleteService {
             PaymentRepository paymentRepository,
             PaymentAllocationRepository paymentAllocationRepository,
             InvoiceRepository invoiceRepository,
-            CustomerRepository customerRepository
+            CustomerRepository customerRepository,
+            EntityManager entityManager
     ) {
         this.operatorPasswordVerifier = operatorPasswordVerifier;
         this.depositService = depositService;
@@ -46,6 +49,7 @@ public class TransactionDeleteService {
         this.paymentAllocationRepository = paymentAllocationRepository;
         this.invoiceRepository = invoiceRepository;
         this.customerRepository = customerRepository;
+        this.entityManager = entityManager;
     }
 
     @Transactional(readOnly = true)
@@ -167,6 +171,12 @@ public class TransactionDeleteService {
         Customer customer = customerRepository.findByIdForUpdate(payment.getCustomer().getId())
                 .orElseThrow(() -> new AppException(ErrorCode.CUSTOMER_NOT_FOUND, "Customer tidak ditemukan"));
 
+        // Refresh Payment under the customer pessimistic lock to prevent stale-cache double-reversal races
+        entityManager.refresh(payment);
+        if (payment.isDeleted()) {
+            throw new AppException(ErrorCode.PAYMENT_NOT_FOUND, "Pembayaran tidak ditemukan");
+        }
+
         PaymentStatus prevStatus = payment.getStatus();
         OffsetDateTime now = OffsetDateTime.now();
 
@@ -220,6 +230,17 @@ public class TransactionDeleteService {
         return trimmed;
     }
 
+    protected List<Payment> refreshActivePaymentsUnderLock(Collection<Payment> payments) {
+        List<Payment> activePayments = new ArrayList<>();
+        for (Payment payment : payments) {
+            entityManager.refresh(payment);
+            if (!payment.isDeleted()) {
+                activePayments.add(payment);
+            }
+        }
+        return activePayments;
+    }
+
     protected void validatePaymentsDepositReversalFeasibility(
             Long customerId,
             Collection<Payment> payments,
@@ -256,8 +277,13 @@ public class TransactionDeleteService {
             String username,
             OffsetDateTime now
     ) {
+        List<Payment> activePayments = new ArrayList<>();
         List<Payment> confirmedPayments = new ArrayList<>();
         for (Payment payment : payments) {
+            if (payment.isDeleted()) {
+                continue;
+            }
+            activePayments.add(payment);
             if (payment.getStatus() == PaymentStatus.CONFIRMED) {
                 confirmedPayments.add(payment);
             }
@@ -313,9 +339,9 @@ public class TransactionDeleteService {
             payment.setStatus(PaymentStatus.CANCELLED);
         }
 
-        // Soft-delete all payments (including already-CANCELLED ones without double reversal) and cascade active receipts
+        // Soft-delete all active payments (including already-CANCELLED ones without double reversal) and cascade active receipts
         int receiptsDeleted = 0;
-        for (Payment payment : payments) {
+        for (Payment payment : activePayments) {
             String effectiveReason = (reasonPrefix != null && !reasonPrefix.isBlank())
                     ? reasonPrefix + ": " + reason
                     : reason;
