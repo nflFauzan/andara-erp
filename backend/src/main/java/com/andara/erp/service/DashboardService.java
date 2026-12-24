@@ -61,7 +61,7 @@ public class DashboardService {
         LocalDate effectiveEnd = (endDate != null) ? endDate : LocalDate.of(2099, 12, 31);
 
         long activeCustomers = customerRepository.countByIsActiveTrue();
-        long activeKegiatan = kegiatanRepository.countByStatusIn(List.of(KegiatanStatus.PLANNED, KegiatanStatus.ACTIVE));
+        long activeKegiatan = kegiatanRepository.countByStatusInAndDeletedAtIsNull(List.of(KegiatanStatus.PLANNED, KegiatanStatus.ACTIVE));
 
         long totalPenawaran = (customerId != null)
                 ? penawaranRepository.countActiveByCustomerIdAndDateRange(customerId, effectiveStart, effectiveEnd)

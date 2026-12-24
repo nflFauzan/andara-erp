@@ -169,7 +169,7 @@ class RekapServiceTest {
     void testCustomerStatement_TimelineAndRunningBalance() {
         when(customerRepository.findById(10L)).thenReturn(Optional.of(sampleCustomer));
         when(depositTransactionRepository.calculateCurrentBalanceByCustomerId(10L)).thenReturn(new BigDecimal("5000000"));
-        when(kegiatanRepository.findByCustomerIdOrderByCreatedAtDesc(10L)).thenReturn(Collections.emptyList());
+        when(kegiatanRepository.findByCustomerIdAndDeletedAtIsNullOrderByCreatedAtDesc(10L)).thenReturn(Collections.emptyList());
         when(depositTransactionRepository.findByCustomerIdOrderByCreatedAtDesc(10L)).thenReturn(Collections.emptyList());
 
         // Invoice on Day 5: 10,000,000
@@ -360,7 +360,7 @@ class RekapServiceTest {
         when(customerRepository.findById(10L)).thenReturn(Optional.of(sampleCustomer));
         when(depositTransactionRepository.calculateCurrentBalanceByCustomerId(10L)).thenReturn(BigDecimal.ZERO);
         when(depositTransactionRepository.findByCustomerIdOrderByCreatedAtDesc(10L)).thenReturn(Collections.emptyList());
-        when(kegiatanRepository.findByCustomerIdOrderByCreatedAtDesc(10L)).thenReturn(Collections.emptyList());
+        when(kegiatanRepository.findByCustomerIdAndDeletedAtIsNullOrderByCreatedAtDesc(10L)).thenReturn(Collections.emptyList());
         when(kegiatanRepository.findAll()).thenReturn(Collections.emptyList());
 
         when(penawaranRepository.findByCustomerIdOrderByDateDesc(10L)).thenReturn(List.of(activeSph, deletedSph));

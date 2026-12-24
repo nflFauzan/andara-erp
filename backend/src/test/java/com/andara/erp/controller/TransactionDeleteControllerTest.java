@@ -56,6 +56,9 @@ class TransactionDeleteControllerTest {
     private CustomerRepository customerRepository;
 
     @Autowired
+    private KegiatanRepository kegiatanRepository;
+
+    @Autowired
     private PenawaranRepository penawaranRepository;
 
     @Autowired
@@ -74,6 +77,7 @@ class TransactionDeleteControllerTest {
     private final List<Long> createdPaymentIds = new ArrayList<>();
     private final List<Long> createdInvoiceIds = new ArrayList<>();
     private final List<Long> createdPenawaranIds = new ArrayList<>();
+    private final List<Long> createdKegiatanIds = new ArrayList<>();
     private final List<Long> createdCustomerIds = new ArrayList<>();
 
     @AfterEach
@@ -104,6 +108,11 @@ class TransactionDeleteControllerTest {
             penawaranRepository.findById(createdPenawaranIds.get(i)).ifPresent(penawaranRepository::delete);
         }
         createdPenawaranIds.clear();
+
+        for (int i = createdKegiatanIds.size() - 1; i >= 0; i--) {
+            kegiatanRepository.findById(createdKegiatanIds.get(i)).ifPresent(kegiatanRepository::delete);
+        }
+        createdKegiatanIds.clear();
 
         for (Long customerId : createdCustomerIds) {
             customerRepository.findById(customerId).ifPresent(customerRepository::delete);
@@ -241,6 +250,18 @@ class TransactionDeleteControllerTest {
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
+                .andExpect(status().isForbidden());
+
+        // Kegiatan (/api/kegiatan): GET delete-preview, POST delete, legacy DELETE
+        mockMvc.perform(get("/api/kegiatan/1/delete-preview"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/kegiatan/1/delete")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete("/api/kegiatan/1")
+                        .with(csrf()))
                 .andExpect(status().isForbidden());
     }
 
@@ -390,6 +411,39 @@ class TransactionDeleteControllerTest {
                 .andExpect(jsonPath("$.data.deletedEntityNumber").value(sph.getNumber()));
 
         mockMvc.perform(get("/api/penawaran/" + sph.getId()))
+                .andExpect(status().isNotFound());
+
+        // 5. Kegiatan: preview -> 200, delete -> 200, get -> 404
+        String uid = UUID.randomUUID().toString().substring(0, 8);
+        Kegiatan kegiatan = new Kegiatan();
+        kegiatan.setCustomer(customer);
+        kegiatan.setCode("KEG-CTRL-DEL-" + uid);
+        kegiatan.setName("Kegiatan Uji Controller");
+        kegiatan.setStatus(KegiatanStatus.ACTIVE);
+        kegiatan.setTotalAmount(new BigDecimal("5000000.00"));
+        kegiatan.setCreatedBy("operator");
+        kegiatan.setUpdatedBy("operator");
+        kegiatan = kegiatanRepository.save(kegiatan);
+        createdKegiatanIds.add(kegiatan.getId());
+
+        mockMvc.perform(get("/api/kegiatan/" + kegiatan.getId() + "/delete-preview"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.entityType").value("KEGIATAN"))
+                .andExpect(jsonPath("$.data.entityId").value(kegiatan.getId()))
+                .andExpect(jsonPath("$.data.canDelete").value(true));
+
+        mockMvc.perform(post("/api/kegiatan/" + kegiatan.getId() + "/delete")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.deletedEntityType").value("KEGIATAN"))
+                .andExpect(jsonPath("$.data.deletedEntityId").value(kegiatan.getId()))
+                .andExpect(jsonPath("$.data.deletedEntityNumber").value(kegiatan.getCode()));
+
+        mockMvc.perform(get("/api/kegiatan/" + kegiatan.getId()))
                 .andExpect(status().isNotFound());
     }
 }

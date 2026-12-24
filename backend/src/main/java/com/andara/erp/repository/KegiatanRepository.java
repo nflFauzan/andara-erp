@@ -15,6 +15,8 @@ import java.util.Optional;
 @Repository
 public interface KegiatanRepository extends JpaRepository<Kegiatan, Long> {
 
+    Optional<Kegiatan> findByIdAndDeletedAtIsNull(Long id);
+
     Optional<Kegiatan> findByCode(String code);
 
     boolean existsByCode(String code);
@@ -24,11 +26,17 @@ public interface KegiatanRepository extends JpaRepository<Kegiatan, Long> {
 
     List<Kegiatan> findByCustomerIdOrderByCreatedAtDesc(Long customerId);
 
+    List<Kegiatan> findByCustomerIdAndDeletedAtIsNullOrderByCreatedAtDesc(Long customerId);
+
     List<Kegiatan> findByCustomerIdAndStatus(Long customerId, KegiatanStatus status);
 
     long countByStatusIn(List<KegiatanStatus> statuses);
 
+    long countByStatusInAndDeletedAtIsNull(List<KegiatanStatus> statuses);
+
     long countByCustomerId(Long customerId);
+
+    long countByCustomerIdAndDeletedAtIsNull(Long customerId);
 
     default Page<Kegiatan> findWithFilters(
             String searchPattern,
@@ -48,7 +56,8 @@ public interface KegiatanRepository extends JpaRepository<Kegiatan, Long> {
 
     @Query("SELECT k FROM Kegiatan k " +
             "JOIN k.customer c " +
-            "WHERE (:customerId IS NULL OR k.customer.id = :customerId) " +
+            "WHERE k.deletedAt IS NULL " +
+            "AND (:customerId IS NULL OR k.customer.id = :customerId) " +
             "AND (:status IS NULL OR k.status = :status) " +
             "AND (k.createdAt >= :startDateTime) " +
             "AND (k.createdAt <= :endDateTime) " +

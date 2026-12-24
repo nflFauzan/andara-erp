@@ -78,6 +78,8 @@ public class DeleteResultDTO {
 
     public static class CascadedCountDTO {
 
+        private int kegiatan;
+        private int penawaran;
         private int addendums;
         private int invoices;
         private int payments;
@@ -87,10 +89,32 @@ public class DeleteResultDTO {
         }
 
         public CascadedCountDTO(int addendums, int invoices, int payments, int receipts) {
+            this(0, 0, addendums, invoices, payments, receipts);
+        }
+
+        public CascadedCountDTO(int kegiatan, int penawaran, int addendums, int invoices, int payments, int receipts) {
+            this.kegiatan = kegiatan;
+            this.penawaran = penawaran;
             this.addendums = addendums;
             this.invoices = invoices;
             this.payments = payments;
             this.receipts = receipts;
+        }
+
+        public int getKegiatan() {
+            return kegiatan;
+        }
+
+        public void setKegiatan(int kegiatan) {
+            this.kegiatan = kegiatan;
+        }
+
+        public int getPenawaran() {
+            return penawaran;
+        }
+
+        public void setPenawaran(int penawaran) {
+            this.penawaran = penawaran;
         }
 
         public int getAddendums() {

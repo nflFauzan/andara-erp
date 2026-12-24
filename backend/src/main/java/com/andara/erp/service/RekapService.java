@@ -118,7 +118,7 @@ public class RekapService {
         Page<Customer> customerPage = customerRepository.searchCustomers(search, null, pageable);
 
         List<RekapCustomerDTO> dtoList = customerPage.getContent().stream().map(c -> {
-            long kegiatanCount = kegiatanRepository.countByCustomerId(c.getId());
+            long kegiatanCount = kegiatanRepository.countByCustomerIdAndDeletedAtIsNull(c.getId());
             long invoiceCount = (startDate != null || endDate != null)
                     ? invoiceRepository.countActiveByCustomerIdAndDateRange(c.getId(), effectiveStart, effectiveEnd)
                     : invoiceRepository.countByCustomerIdAndDeletedAtIsNull(c.getId());
@@ -674,7 +674,7 @@ public class RekapService {
         List<CustomerStatementItemDTO> rawItems = new ArrayList<>();
 
         // 2. Query Kegiatan
-        List<Kegiatan> kegiatanList = kegiatanRepository.findByCustomerIdOrderByCreatedAtDesc(customerId);
+        List<Kegiatan> kegiatanList = kegiatanRepository.findByCustomerIdAndDeletedAtIsNullOrderByCreatedAtDesc(customerId);
         int totalKegiatanCount = 0;
         BigDecimal totalKegiatanAmount = BigDecimal.ZERO;
 
@@ -1162,12 +1162,12 @@ public class RekapService {
             OffsetDateTime mEndOdt = mEnd.atTime(LocalTime.MAX).atOffset(ZoneOffset.UTC);
 
             List<Kegiatan> kList = customerId != null
-                    ? kegiatanRepository.findByCustomerIdOrderByCreatedAtDesc(customerId)
+                    ? kegiatanRepository.findByCustomerIdAndDeletedAtIsNullOrderByCreatedAtDesc(customerId)
                     : kegiatanRepository.findAll();
             int kCount = 0;
             BigDecimal kAmount = BigDecimal.ZERO;
             for (Kegiatan k : kList) {
-                if (k.getCreatedAt() != null && !k.getCreatedAt().isBefore(mStartOdt) && !k.getCreatedAt().isAfter(mEndOdt)) {
+                if (!k.isDeleted() && k.getCreatedAt() != null && !k.getCreatedAt().isBefore(mStartOdt) && !k.getCreatedAt().isAfter(mEndOdt)) {
                     kCount++;
                     kAmount = kAmount.add(k.getTotalAmount() != null ? k.getTotalAmount() : BigDecimal.ZERO);
                 }

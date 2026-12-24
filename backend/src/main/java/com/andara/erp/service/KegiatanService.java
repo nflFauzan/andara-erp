@@ -65,7 +65,7 @@ public class KegiatanService {
 
     @Transactional(readOnly = true)
     public List<KegiatanDTO> getKegiatanByCustomer(Long customerId) {
-        return kegiatanRepository.findByCustomerIdOrderByCreatedAtDesc(customerId)
+        return kegiatanRepository.findByCustomerIdAndDeletedAtIsNullOrderByCreatedAtDesc(customerId)
                 .stream()
                 .map(k -> KegiatanDTO.fromEntity(k, true))
                 .collect(Collectors.toList());
@@ -289,7 +289,7 @@ public class KegiatanService {
     }
 
     private Kegiatan findKegiatanOrThrow(Long id) {
-        return kegiatanRepository.findById(id)
+        return kegiatanRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new AppException(ErrorCode.KEGIATAN_NOT_FOUND, "Kegiatan dengan ID " + id + " tidak ditemukan"));
     }
 }

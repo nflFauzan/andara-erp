@@ -16,6 +16,8 @@ public class DeleteImpactPreviewDTO {
     private List<String> warnings = new ArrayList<>();
     private boolean supportsModeSelection;
     private DeleteCascadeMode defaultMode;
+    private List<DeleteImpactItemDTO> affectedKegiatan = new ArrayList<>();
+    private List<DeleteImpactItemDTO> affectedPenawaran = new ArrayList<>();
     private List<DeleteImpactItemDTO> affectedAddendums = new ArrayList<>();
     private List<DeleteImpactItemDTO> affectedInvoices = new ArrayList<>();
     private List<DeleteImpactItemDTO> affectedPayments = new ArrayList<>();
@@ -104,6 +106,22 @@ public class DeleteImpactPreviewDTO {
 
     public void setDefaultMode(DeleteCascadeMode defaultMode) {
         this.defaultMode = defaultMode;
+    }
+
+    public List<DeleteImpactItemDTO> getAffectedKegiatan() {
+        return affectedKegiatan;
+    }
+
+    public void setAffectedKegiatan(List<DeleteImpactItemDTO> affectedKegiatan) {
+        this.affectedKegiatan = affectedKegiatan != null ? affectedKegiatan : new ArrayList<>();
+    }
+
+    public List<DeleteImpactItemDTO> getAffectedPenawaran() {
+        return affectedPenawaran;
+    }
+
+    public void setAffectedPenawaran(List<DeleteImpactItemDTO> affectedPenawaran) {
+        this.affectedPenawaran = affectedPenawaran != null ? affectedPenawaran : new ArrayList<>();
     }
 
     public List<DeleteImpactItemDTO> getAffectedAddendums() {

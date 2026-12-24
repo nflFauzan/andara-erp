@@ -62,6 +62,9 @@ class TransactionDeleteServiceTest {
     private CustomerRepository customerRepository;
 
     @Autowired
+    private KegiatanRepository kegiatanRepository;
+
+    @Autowired
     private PenawaranRepository penawaranRepository;
 
     @Autowired
@@ -83,6 +86,7 @@ class TransactionDeleteServiceTest {
     private final List<Long> createdPaymentIds = new ArrayList<>();
     private final List<Long> createdInvoiceIds = new ArrayList<>();
     private final List<Long> createdPenawaranIds = new ArrayList<>();
+    private final List<Long> createdKegiatanIds = new ArrayList<>();
     private final List<Long> createdCustomerIds = new ArrayList<>();
 
     @AfterEach
@@ -114,6 +118,11 @@ class TransactionDeleteServiceTest {
             penawaranRepository.findById(createdPenawaranIds.get(i)).ifPresent(penawaranRepository::delete);
         }
         createdPenawaranIds.clear();
+
+        for (int i = createdKegiatanIds.size() - 1; i >= 0; i--) {
+            kegiatanRepository.findById(createdKegiatanIds.get(i)).ifPresent(kegiatanRepository::delete);
+        }
+        createdKegiatanIds.clear();
 
         for (Long customerId : createdCustomerIds) {
             customerRepository.findById(customerId).ifPresent(customerRepository::delete);
@@ -1024,5 +1033,317 @@ class TransactionDeleteServiceTest {
         List<Invoice> stillLinkedToSphB = invoiceRepository.findActiveByAnyPenawaranIdIn(List.of(sphB.getId()));
         assertEquals(1, stillLinkedToSphB.size());
         assertEquals(consolidated.getId(), stillLinkedToSphB.get(0).getId());
+    }
+
+    private Kegiatan createTestKegiatan(Customer customer, String suffix, String description, BigDecimal unitPrice) {
+        String uid = UUID.randomUUID().toString().substring(0, 8);
+        Kegiatan kegiatan = new Kegiatan();
+        kegiatan.setCustomer(customer);
+        kegiatan.setCode("KEG-DEL-" + suffix + "-" + uid);
+        kegiatan.setName("Kegiatan Delete Test " + suffix);
+        kegiatan.setLocation("Jakarta");
+        kegiatan.setDescription(description);
+        kegiatan.setStatus(KegiatanStatus.ACTIVE);
+        kegiatan.setCreatedBy("operator");
+        kegiatan.setUpdatedBy("operator");
+
+        KegiatanItem item = new KegiatanItem();
+        item.setDescription("Item Uji " + suffix);
+        item.setVolume(BigDecimal.ONE);
+        item.setUnit("Paket");
+        item.setUnitPrice(unitPrice);
+        item.setSubtotal(unitPrice);
+        item.setSortOrder(1);
+        item.setCreatedBy("operator");
+        item.setUpdatedBy("operator");
+        kegiatan.addItem(item);
+        kegiatan.setTotalAmount(unitPrice);
+
+        Kegiatan saved = kegiatanRepository.save(kegiatan);
+        createdKegiatanIds.add(saved.getId());
+        return saved;
+    }
+
+    @Test
+    void testSoftDeleteSphAutoCleansOrphanedAutoCreatedKegiatanAndPreservesManual() {
+        Customer customer = createTestCustomer("SPH-KEG-CLEAN");
+        String uid = UUID.randomUUID().toString().substring(0, 8);
+        String sphNumber = "SPH-AUTO-" + uid;
+
+        // 1. Orphaned auto-created Kegiatan (only referenced by this SPH) -> MUST be soft-deleted
+        Kegiatan autoOrphan = createTestKegiatan(
+                customer,
+                "AUTO-ORPHAN",
+                "Didaftarkan otomatis melalui SPH " + sphNumber,
+                new BigDecimal("4000000.00")
+        );
+
+        // 2. Shared auto-created Kegiatan (also referenced by another active SPH) -> MUST be preserved
+        Kegiatan autoShared = createTestKegiatan(
+                customer,
+                "AUTO-SHARED",
+                "Didaftarkan otomatis melalui SPH " + sphNumber,
+                new BigDecimal("3000000.00")
+        );
+
+        // 3. Manual Kegiatan (description does not start with auto prefix) -> MUST be preserved
+        Kegiatan manualKegiatan = createTestKegiatan(
+                customer,
+                "MANUAL",
+                "Kegiatan dibuat manual oleh admin",
+                new BigDecimal("5000000.00")
+        );
+
+        // Create target SPH referencing all 3 Kegiatan
+        Penawaran targetSph = new Penawaran();
+        targetSph.setNumber(sphNumber);
+        targetSph.setCustomer(customer);
+        targetSph.setDate(LocalDate.now());
+        targetSph.setStatus(PenawaranStatus.APPROVED);
+        targetSph.setCreatedBy("operator");
+        targetSph.setUpdatedBy("operator");
+
+        SphKegiatan skOrphan = new SphKegiatan(autoOrphan.getName(), 1);
+        skOrphan.setKegiatan(autoOrphan);
+        targetSph.addKegiatan(skOrphan);
+        skOrphan.addItem(new PenawaranDetail("Item Auto Orphan", BigDecimal.ONE, "Paket", new BigDecimal("4000000.00"), 1));
+
+        SphKegiatan skShared = new SphKegiatan(autoShared.getName(), 2);
+        skShared.setKegiatan(autoShared);
+        targetSph.addKegiatan(skShared);
+        skShared.addItem(new PenawaranDetail("Item Auto Shared", BigDecimal.ONE, "Paket", new BigDecimal("3000000.00"), 2));
+
+        SphKegiatan skManual = new SphKegiatan(manualKegiatan.getName(), 3);
+        skManual.setKegiatan(manualKegiatan);
+        targetSph.addKegiatan(skManual);
+        skManual.addItem(new PenawaranDetail("Item Manual", BigDecimal.ONE, "Paket", new BigDecimal("5000000.00"), 3));
+
+        targetSph = penawaranRepository.save(targetSph);
+        createdPenawaranIds.add(targetSph.getId());
+
+        // Create another active SPH that also references autoShared
+        Penawaran otherSph = new Penawaran();
+        otherSph.setNumber("SPH-OTHER-" + uid);
+        otherSph.setCustomer(customer);
+        otherSph.setDate(LocalDate.now());
+        otherSph.setStatus(PenawaranStatus.APPROVED);
+        otherSph.setCreatedBy("operator");
+        otherSph.setUpdatedBy("operator");
+
+        SphKegiatan otherSk = new SphKegiatan(autoShared.getName(), 1);
+        otherSk.setKegiatan(autoShared);
+        otherSph.addKegiatan(otherSk);
+        otherSk.addItem(new PenawaranDetail("Item Shared di SPH Lain", BigDecimal.ONE, "Paket", new BigDecimal("3000000.00"), 1));
+
+        otherSph = penawaranRepository.save(otherSph);
+        createdPenawaranIds.add(otherSph.getId());
+
+        // Preview must list ONLY autoOrphan in affectedKegiatan
+        DeleteImpactPreviewDTO preview = transactionDeleteService.previewDeletePenawaran(targetSph.getId());
+        assertTrue(preview.isCanDelete());
+        assertEquals(1, preview.getAffectedKegiatan().size());
+        assertEquals(autoOrphan.getId(), preview.getAffectedKegiatan().get(0).getId());
+        assertFalse(preview.getWarnings().isEmpty());
+
+        // Execute soft-delete on targetSph
+        DeleteTransactionRequest req = new DeleteTransactionRequest("operator123", "Batal SPH dan bersihkan kegiatan otomatis", DeleteCascadeMode.CASCADE_ALL);
+        DeleteResultDTO result = transactionDeleteService.softDeletePenawaran(targetSph.getId(), req, "operator");
+        assertEquals("PENAWARAN", result.getDeletedEntityType());
+        assertEquals(1, result.getCascadedCount().getKegiatan());
+
+        // Verify: autoOrphan is soft-deleted & CANCELLED
+        Kegiatan afterOrphan = kegiatanRepository.findById(autoOrphan.getId()).orElseThrow();
+        assertTrue(afterOrphan.isDeleted());
+        assertEquals(KegiatanStatus.CANCELLED, afterOrphan.getStatus());
+        assertEquals("operator", afterOrphan.getDeletedBy());
+        assertTrue(afterOrphan.getDeleteReason().contains(targetSph.getNumber()));
+        assertTrue(kegiatanRepository.findByIdAndDeletedAtIsNull(autoOrphan.getId()).isEmpty());
+
+        // Verify: autoShared and manualKegiatan remain ACTIVE & not deleted
+        Kegiatan afterShared = kegiatanRepository.findByIdAndDeletedAtIsNull(autoShared.getId()).orElseThrow();
+        assertEquals(KegiatanStatus.ACTIVE, afterShared.getStatus());
+        assertFalse(afterShared.isDeleted());
+
+        Kegiatan afterManual = kegiatanRepository.findByIdAndDeletedAtIsNull(manualKegiatan.getId()).orElseThrow();
+        assertEquals(KegiatanStatus.ACTIVE, afterManual.getStatus());
+        assertFalse(afterManual.isDeleted());
+    }
+
+    @Test
+    void testSoftDeleteKegiatanDetachOnlyUnlinksSphAndInvoice() {
+        Customer customer = createTestCustomer("KEG-DET");
+        Kegiatan kegiatan = createTestKegiatan(customer, "DET", "Kegiatan proyek jalan", new BigDecimal("10000000.00"));
+        KegiatanItem kegItem = kegiatan.getItems().get(0);
+
+        String uid = UUID.randomUUID().toString().substring(0, 8);
+        Penawaran sph = new Penawaran();
+        sph.setNumber("SPH-KEG-DET-" + uid);
+        sph.setCustomer(customer);
+        sph.setDate(LocalDate.now());
+        sph.setStatus(PenawaranStatus.APPROVED);
+        sph.setCreatedBy("operator");
+        sph.setUpdatedBy("operator");
+
+        SphKegiatan sk = new SphKegiatan(kegiatan.getName(), 1);
+        sk.setKegiatan(kegiatan);
+        sph.addKegiatan(sk);
+        PenawaranDetail pDet = new PenawaranDetail("Jasa Pengujian", BigDecimal.ONE, "Paket", new BigDecimal("10000000.00"), 1);
+        pDet.setKegiatan(kegiatan);
+        pDet.setKegiatanItem(kegItem);
+        sk.addItem(pDet);
+        sph = penawaranRepository.save(sph);
+        createdPenawaranIds.add(sph.getId());
+
+        Invoice invoice = new Invoice();
+        invoice.setNumber("INV-KEG-DET-" + uid);
+        invoice.setCustomer(customer);
+        invoice.setSourcePenawaran(sph);
+        invoice.setDate(LocalDate.now());
+        invoice.setDueDate(LocalDate.now().plusDays(14));
+        invoice.setStatus(InvoiceStatus.ISSUED);
+        invoice.setPaymentStatus(InvoicePaymentStatus.UNPAID);
+        invoice.setTaxPpnType(TaxPpnType.NONE);
+        invoice.setTaxPphType(TaxPphType.NONE);
+        invoice.setCreatedBy("operator");
+        invoice.setUpdatedBy("operator");
+
+        InvoiceDetail invDet = new InvoiceDetail("Tagihan Jasa Pengujian", BigDecimal.ONE, "Paket", new BigDecimal("10000000.00"), 1);
+        invDet.setSourcePenawaran(sph);
+        invDet.setSourcePenawaranDetail(sph.getKegiatanList().get(0).getItems().get(0));
+        invDet.setSphKegiatan(sph.getKegiatanList().get(0));
+        invDet.setSourceKegiatan(kegiatan);
+        invDet.setSourceKegiatanItem(kegItem);
+        invoice.addDetail(invDet);
+        invoice = invoiceRepository.save(invoice);
+        createdInvoiceIds.add(invoice.getId());
+
+        // Preview delete kegiatan
+        DeleteImpactPreviewDTO preview = transactionDeleteService.previewDeleteKegiatan(kegiatan.getId());
+        assertEquals("KEGIATAN", preview.getEntityType());
+        assertEquals(kegiatan.getId(), preview.getEntityId());
+        assertTrue(preview.isCanDelete());
+        assertTrue(preview.isSupportsModeSelection());
+        assertEquals(DeleteCascadeMode.DETACH_ONLY, preview.getDefaultMode());
+        assertEquals(1, preview.getAffectedPenawaran().size());
+        assertEquals(sph.getId(), preview.getAffectedPenawaran().get(0).getId());
+        assertEquals(1, preview.getAffectedInvoices().size());
+        assertEquals(invoice.getId(), preview.getAffectedInvoices().get(0).getId());
+
+        // Execute DETACH_ONLY (also tests null -> default DETACH_ONLY)
+        DeleteTransactionRequest req = new DeleteTransactionRequest("operator123", "Hapus kegiatan saja tanpa hapus SPH/Faktur", null);
+        DeleteResultDTO result = transactionDeleteService.softDeleteKegiatan(kegiatan.getId(), req, "operator");
+        assertEquals("KEGIATAN", result.getDeletedEntityType());
+        assertEquals(kegiatan.getId(), result.getDeletedEntityId());
+        assertEquals(DeleteCascadeMode.DETACH_ONLY, result.getCascadeMode());
+        assertEquals(1, result.getDetachedInvoicesCount());
+        assertEquals(0, result.getCascadedCount().getPenawaran());
+        assertEquals(0, result.getCascadedCount().getInvoices());
+
+        // Kegiatan is soft-deleted & CANCELLED
+        Kegiatan afterKeg = kegiatanRepository.findById(kegiatan.getId()).orElseThrow();
+        assertTrue(afterKeg.isDeleted());
+        assertEquals(KegiatanStatus.CANCELLED, afterKeg.getStatus());
+        assertEquals("operator", afterKeg.getDeletedBy());
+        assertTrue(kegiatanRepository.findByIdAndDeletedAtIsNull(kegiatan.getId()).isEmpty());
+
+        // SPH and Invoice remain ACTIVE, and are unlinked from the deleted Kegiatan
+        Penawaran afterSph = penawaranRepository.findByIdAndDeletedAtIsNull(sph.getId()).orElseThrow();
+        assertEquals(PenawaranStatus.APPROVED, afterSph.getStatus());
+        assertTrue(penawaranRepository.findPenawaranByKegiatanId(kegiatan.getId()).isEmpty());
+
+        Invoice afterInv = invoiceRepository.findByIdAndDeletedAtIsNull(invoice.getId()).orElseThrow();
+        assertEquals(InvoiceStatus.ISSUED, afterInv.getStatus());
+    }
+
+    @Test
+    void testSoftDeleteKegiatanCascadeAllDeletesSphInvoicePaymentAndReceipt() {
+        Customer customer = createTestCustomer("KEG-CAS");
+        Kegiatan kegiatan = createTestKegiatan(customer, "CAS", "Kegiatan proyek jembatan", new BigDecimal("10000000.00"));
+        KegiatanItem kegItem = kegiatan.getItems().get(0);
+
+        String uid = UUID.randomUUID().toString().substring(0, 8);
+        Penawaran sph = new Penawaran();
+        sph.setNumber("SPH-KEG-CAS-" + uid);
+        sph.setCustomer(customer);
+        sph.setDate(LocalDate.now());
+        sph.setStatus(PenawaranStatus.APPROVED);
+        sph.setCreatedBy("operator");
+        sph.setUpdatedBy("operator");
+
+        SphKegiatan sk = new SphKegiatan(kegiatan.getName(), 1);
+        sk.setKegiatan(kegiatan);
+        sph.addKegiatan(sk);
+        PenawaranDetail pDet = new PenawaranDetail("Jasa Uji Jembatan", BigDecimal.ONE, "Paket", new BigDecimal("10000000.00"), 1);
+        pDet.setKegiatan(kegiatan);
+        pDet.setKegiatanItem(kegItem);
+        sk.addItem(pDet);
+        sph = penawaranRepository.save(sph);
+        createdPenawaranIds.add(sph.getId());
+
+        Penawaran addendum = createTestAddendum(sph, "KEG-CAS", new BigDecimal("2000000.00"));
+
+        Invoice invoice = new Invoice();
+        invoice.setNumber("INV-KEG-CAS-" + uid);
+        invoice.setCustomer(customer);
+        invoice.setSourcePenawaran(sph);
+        invoice.setDate(LocalDate.now());
+        invoice.setDueDate(LocalDate.now().plusDays(14));
+        invoice.setStatus(InvoiceStatus.ISSUED);
+        invoice.setPaymentStatus(InvoicePaymentStatus.UNPAID);
+        invoice.setTaxPpnType(TaxPpnType.NONE);
+        invoice.setTaxPphType(TaxPphType.NONE);
+        invoice.setCreatedBy("operator");
+        invoice.setUpdatedBy("operator");
+
+        InvoiceDetail invDet = new InvoiceDetail("Tagihan Uji Jembatan", BigDecimal.ONE, "Paket", new BigDecimal("10000000.00"), 1);
+        invDet.setSourcePenawaran(sph);
+        invDet.setSourcePenawaranDetail(sph.getKegiatanList().get(0).getItems().get(0));
+        invDet.setSphKegiatan(sph.getKegiatanList().get(0));
+        invDet.setSourceKegiatan(kegiatan);
+        invDet.setSourceKegiatanItem(kegItem);
+        invoice.addDetail(invDet);
+        invoice = invoiceRepository.save(invoice);
+        createdInvoiceIds.add(invoice.getId());
+
+        PaymentDTO payment = createTestPayment(
+                customer,
+                new BigDecimal("10000000.00"),
+                BigDecimal.ZERO,
+                invoice,
+                new BigDecimal("10000000.00")
+        );
+        ReceiptDTO receipt = createTestReceipt(payment.getId());
+
+        // Preview must list penawaran, addendum, invoice, payment, receipt
+        DeleteImpactPreviewDTO preview = transactionDeleteService.previewDeleteKegiatan(kegiatan.getId());
+        assertEquals("KEGIATAN", preview.getEntityType());
+        assertTrue(preview.isCanDelete());
+        assertTrue(preview.isSupportsModeSelection());
+        assertEquals(1, preview.getAffectedPenawaran().size());
+        assertEquals(1, preview.getAffectedAddendums().size());
+        assertEquals(1, preview.getAffectedInvoices().size());
+        assertEquals(1, preview.getAffectedPayments().size());
+        assertEquals(1, preview.getAffectedReceipts().size());
+
+        // Execute CASCADE_ALL
+        DeleteTransactionRequest req = new DeleteTransactionRequest("operator123", "Batal seluruh proyek kegiatan", DeleteCascadeMode.CASCADE_ALL);
+        DeleteResultDTO result = transactionDeleteService.softDeleteKegiatan(kegiatan.getId(), req, "operator");
+        assertEquals("KEGIATAN", result.getDeletedEntityType());
+        assertEquals(kegiatan.getId(), result.getDeletedEntityId());
+        assertEquals(DeleteCascadeMode.CASCADE_ALL, result.getCascadeMode());
+        assertEquals(1, result.getCascadedCount().getPenawaran());
+        assertEquals(1, result.getCascadedCount().getAddendums());
+        assertEquals(1, result.getCascadedCount().getInvoices());
+        assertEquals(1, result.getCascadedCount().getPayments());
+        assertEquals(1, result.getCascadedCount().getReceipts());
+
+        // Entire chain is soft-deleted & CANCELLED
+        assertTrue(kegiatanRepository.findById(kegiatan.getId()).orElseThrow().isDeleted());
+        assertEquals(KegiatanStatus.CANCELLED, kegiatanRepository.findById(kegiatan.getId()).orElseThrow().getStatus());
+        assertTrue(penawaranRepository.findById(sph.getId()).orElseThrow().isDeleted());
+        assertTrue(penawaranRepository.findById(addendum.getId()).orElseThrow().isDeleted());
+        assertTrue(invoiceRepository.findById(invoice.getId()).orElseThrow().isDeleted());
+        assertTrue(paymentRepository.findById(payment.getId()).orElseThrow().isDeleted());
+        assertTrue(receiptRepository.findById(receipt.getId()).orElseThrow().isDeleted());
     }
 }

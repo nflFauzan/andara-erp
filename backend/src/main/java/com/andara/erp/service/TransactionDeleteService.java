@@ -20,6 +20,8 @@ import java.util.*;
 @Service
 public class TransactionDeleteService {
 
+    private static final String AUTO_CREATED_KEGIATAN_DESC_PREFIX = "Didaftarkan otomatis melalui SPH ";
+
     private final OperatorPasswordVerifier operatorPasswordVerifier;
     private final DepositService depositService;
     private final AuditLogService auditLogService;
@@ -27,7 +29,9 @@ public class TransactionDeleteService {
     private final PaymentRepository paymentRepository;
     private final PaymentAllocationRepository paymentAllocationRepository;
     private final InvoiceRepository invoiceRepository;
+    private final InvoiceDetailRepository invoiceDetailRepository;
     private final PenawaranRepository penawaranRepository;
+    private final KegiatanRepository kegiatanRepository;
     private final CustomerRepository customerRepository;
     private final DepositTransactionRepository depositTransactionRepository;
     private final EntityManager entityManager;
@@ -40,7 +44,9 @@ public class TransactionDeleteService {
             PaymentRepository paymentRepository,
             PaymentAllocationRepository paymentAllocationRepository,
             InvoiceRepository invoiceRepository,
+            InvoiceDetailRepository invoiceDetailRepository,
             PenawaranRepository penawaranRepository,
+            KegiatanRepository kegiatanRepository,
             CustomerRepository customerRepository,
             DepositTransactionRepository depositTransactionRepository,
             EntityManager entityManager
@@ -52,7 +58,9 @@ public class TransactionDeleteService {
         this.paymentRepository = paymentRepository;
         this.paymentAllocationRepository = paymentAllocationRepository;
         this.invoiceRepository = invoiceRepository;
+        this.invoiceDetailRepository = invoiceDetailRepository;
         this.penawaranRepository = penawaranRepository;
+        this.kegiatanRepository = kegiatanRepository;
         this.customerRepository = customerRepository;
         this.depositTransactionRepository = depositTransactionRepository;
         this.entityManager = entityManager;
@@ -389,8 +397,30 @@ public class TransactionDeleteService {
         }
         preview.setDirectDepositRefundAmount(invoiceScope.totalDirectDepositRefundAmount);
 
+        List<Penawaran> allDeletedPenawarans = new ArrayList<>();
+        allDeletedPenawarans.add(penawaran);
+        allDeletedPenawarans.addAll(addendums);
+        Set<Long> previewDeletedInvoiceIds = new LinkedHashSet<>();
+        for (Invoice inv : invoiceScope.allTargetInvoices) {
+            previewDeletedInvoiceIds.add(inv.getId());
+        }
+        List<Kegiatan> orphanedAutoKegiatan = findOrphanedAutoCreatedKegiatanForSph(
+                allDeletedPenawarans,
+                deletedPenawaranIds,
+                previewDeletedInvoiceIds
+        );
+        for (Kegiatan k : orphanedAutoKegiatan) {
+            preview.getAffectedKegiatan().add(toKegiatanImpactItem(k));
+        }
+
         for (String blocker : cascadeAllBlockers) {
             preview.getWarnings().add("Mode CASCADE_ALL tidak dapat digunakan: " + blocker);
+        }
+        if (!orphanedAutoKegiatan.isEmpty()) {
+            preview.getWarnings().add(
+                    "Terdapat " + orphanedAutoKegiatan.size()
+                            + " kegiatan yang dibuat otomatis melalui SPH ini dan akan ikut terhapus (jika tidak digunakan oleh SPH/faktur aktif lain)."
+            );
         }
         if (!addendums.isEmpty()) {
             preview.getWarnings().add(
@@ -499,6 +529,7 @@ public class TransactionDeleteService {
         int cascadedInvoicesCount = 0;
         int cascadedPaymentsCount = 0;
         int cascadedReceiptsCount = 0;
+        Set<Long> deletedInvoiceIds = new LinkedHashSet<>();
 
         if (!linkedInvoices.isEmpty()) {
             if (effectiveMode == DeleteCascadeMode.DETACH_ONLY) {
@@ -560,6 +591,7 @@ public class TransactionDeleteService {
                 cascadedInvoicesCount = cascadeResult.rootInvoicesDeleted + cascadeResult.companionInvoicesDeleted;
                 cascadedPaymentsCount = cascadeResult.paymentsDeleted;
                 cascadedReceiptsCount = cascadeResult.receiptsDeleted;
+                deletedInvoiceIds.addAll(cascadeResult.deletedInvoiceIds);
             }
         }
 
@@ -581,6 +613,30 @@ public class TransactionDeleteService {
         penawaran.setUpdatedAt(now);
         penawaranRepository.save(penawaran);
 
+        List<Penawaran> allDeletedPenawarans = new ArrayList<>();
+        allDeletedPenawarans.add(penawaran);
+        allDeletedPenawarans.addAll(addendums);
+        List<Kegiatan> orphanedAutoKegiatan = findOrphanedAutoCreatedKegiatanForSph(
+                allDeletedPenawarans,
+                deletedPenawaranIds,
+                deletedInvoiceIds
+        );
+        int cascadedKegiatanCount = 0;
+        for (Kegiatan k : orphanedAutoKegiatan) {
+            entityManager.refresh(k);
+            if (k.isDeleted()) {
+                continue;
+            }
+            k.setStatus(KegiatanStatus.CANCELLED);
+            k.setDeletedAt(now);
+            k.setDeletedBy(username);
+            k.setDeleteReason("Otomatis terhapus bersama SPH " + penawaran.getNumber() + ": " + reason);
+            k.setUpdatedBy(username);
+            k.setUpdatedAt(now);
+            kegiatanRepository.save(k);
+            cascadedKegiatanCount++;
+        }
+
         auditLogService.log(
                 "SOFT_DELETE_PENAWARAN",
                 "PENAWARAN",
@@ -589,19 +645,471 @@ public class TransactionDeleteService {
                 "Penawaran " + penawaran.getNumber() + " dihapus oleh " + username + " (" + effectiveMode + "). Alasan: " + reason
         );
 
+        DeleteResultDTO.CascadedCountDTO cascadedCount = new DeleteResultDTO.CascadedCountDTO(
+                cascadedKegiatanCount,
+                0,
+                addendums.size(),
+                cascadedInvoicesCount,
+                cascadedPaymentsCount,
+                cascadedReceiptsCount
+        );
+
         return new DeleteResultDTO(
                 "PENAWARAN",
                 penawaran.getId(),
                 penawaran.getNumber(),
                 effectiveMode,
+                cascadedCount,
+                detachedInvoicesCount
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public DeleteImpactPreviewDTO previewDeleteKegiatan(Long kegiatanId) {
+        Kegiatan kegiatan = kegiatanRepository.findByIdAndDeletedAtIsNull(kegiatanId)
+                .orElseThrow(() -> new AppException(ErrorCode.KEGIATAN_NOT_FOUND, "Kegiatan tidak ditemukan"));
+
+        KegiatanPenawaranScope penawaranScope = collectLinkedPenawaranForKegiatan(kegiatanId, false);
+        List<Invoice> linkedInvoices = collectLinkedInvoicesForKegiatan(kegiatanId, penawaranScope.allPenawaranIds, false);
+        InvoiceCascadeScope invoiceScope = analyzeInvoiceCascadeScope(linkedInvoices);
+
+        List<String> cascadeAllBlockers = new ArrayList<>();
+        cascadeAllBlockers.addAll(detectMultiSphConsolidatedInvoiceBlockers(
+                invoiceScope.allTargetInvoices,
+                penawaranScope.allPenawaranIds
+        ));
+        cascadeAllBlockers.addAll(invoiceScope.blockers);
+
+        boolean hasLinkedDocs = !penawaranScope.allPenawaranIds.isEmpty() || !invoiceScope.allTargetInvoices.isEmpty();
+
+        DeleteImpactPreviewDTO preview = new DeleteImpactPreviewDTO();
+        preview.setEntityType("KEGIATAN");
+        preview.setEntityId(kegiatan.getId());
+        preview.setEntityNumber(formatKegiatanLabel(kegiatan));
+        preview.setEntityStatus(kegiatan.getStatus() != null ? kegiatan.getStatus().name() : null);
+        preview.setEntityAmount(kegiatan.getTotalAmount());
+        preview.setCanDelete(true);
+        preview.setSupportsModeSelection(hasLinkedDocs);
+        preview.setDefaultMode(hasLinkedDocs ? DeleteCascadeMode.DETACH_ONLY : DeleteCascadeMode.CASCADE_ALL);
+
+        for (Penawaran p : penawaranScope.primaryPenawarans) {
+            preview.getAffectedPenawaran().add(toPenawaranImpactItem(p));
+        }
+        for (Penawaran addendum : penawaranScope.addendums) {
+            preview.getAffectedAddendums().add(toPenawaranImpactItem(addendum));
+        }
+        for (Invoice inv : invoiceScope.allTargetInvoices) {
+            preview.getAffectedInvoices().add(toInvoiceImpactItem(inv));
+        }
+        for (Payment payment : invoiceScope.affectedPayments) {
+            preview.getAffectedPayments().add(toPaymentImpactItem(payment));
+        }
+        for (Receipt receipt : invoiceScope.affectedReceipts) {
+            preview.getAffectedReceipts().add(toReceiptImpactItem(receipt));
+        }
+        for (Invoice externalInv : invoiceScope.sharedPaymentExternalInvoices) {
+            preview.getSharedPaymentExternalInvoices().add(toInvoiceImpactItem(externalInv));
+        }
+        preview.setDirectDepositRefundAmount(invoiceScope.totalDirectDepositRefundAmount);
+
+        for (String blocker : cascadeAllBlockers) {
+            preview.getWarnings().add("Mode CASCADE_ALL tidak dapat digunakan: " + blocker);
+        }
+        if (hasLinkedDocs) {
+            preview.getWarnings().add(
+                    "Kegiatan ini terhubung ke " + penawaranScope.allPenawaranIds.size()
+                            + " penawaran dan " + invoiceScope.allTargetInvoices.size()
+                            + " faktur aktif. Mode DETACH_ONLY hanya melepas tautan kegiatan tanpa mengubah SPH/faktur/pembayaran."
+            );
+        }
+        if (!invoiceScope.sharedPaymentExternalInvoices.isEmpty()) {
+            preview.getWarnings().add(
+                    "Pada mode CASCADE_ALL, pembayaran lintas faktur akan mempengaruhi "
+                            + invoiceScope.sharedPaymentExternalInvoices.size() + " faktur lain."
+            );
+        }
+        if (invoiceScope.totalDirectDepositRefundAmount.compareTo(BigDecimal.ZERO) > 0) {
+            preview.getWarnings().add(
+                    "Pada mode CASCADE_ALL, pemakaian deposit langsung Rp "
+                            + invoiceScope.totalDirectDepositRefundAmount
+                            + " akan dikembalikan ke saldo deposit customer."
+            );
+        }
+
+        return preview;
+    }
+
+    @Transactional
+    public DeleteResultDTO softDeleteKegiatan(Long kegiatanId, DeleteTransactionRequest request, String username) {
+        String reason = verifyOperatorAndReason(request, username);
+
+        Kegiatan kegiatan = kegiatanRepository.findByIdAndDeletedAtIsNull(kegiatanId)
+                .orElseThrow(() -> new AppException(ErrorCode.KEGIATAN_NOT_FOUND, "Kegiatan tidak ditemukan"));
+
+        // Pre-discover involved customers and acquire pessimistic locks in deterministic ID order
+        KegiatanPenawaranScope initialPenawaranScope = collectLinkedPenawaranForKegiatan(kegiatanId, false);
+        List<Invoice> initialLinkedInvoices = collectLinkedInvoicesForKegiatan(
+                kegiatanId,
+                initialPenawaranScope.allPenawaranIds,
+                false
+        );
+        List<Invoice> initialAllInvoices = new ArrayList<>(initialLinkedInvoices);
+        for (Invoice inv : initialLinkedInvoices) {
+            initialAllInvoices.addAll(invoiceRepository.findActiveByParentSettlementInvoiceId(inv.getId()));
+        }
+        List<Long> initialInvoiceIds = initialAllInvoices.stream().map(Invoice::getId).distinct().toList();
+        List<Payment> initialPayments = initialInvoiceIds.isEmpty()
+                ? Collections.emptyList()
+                : paymentRepository.findActivePaymentsByInvoiceIdIn(initialInvoiceIds);
+
+        Set<Long> customerIdsToLock = new TreeSet<>();
+        if (kegiatan.getCustomer() != null && kegiatan.getCustomer().getId() != null) {
+            customerIdsToLock.add(kegiatan.getCustomer().getId());
+        }
+        for (Penawaran p : initialPenawaranScope.allPenawarans) {
+            if (p.getCustomer() != null && p.getCustomer().getId() != null) {
+                customerIdsToLock.add(p.getCustomer().getId());
+            }
+        }
+        for (Invoice inv : initialAllInvoices) {
+            if (inv.getCustomer() != null && inv.getCustomer().getId() != null) {
+                customerIdsToLock.add(inv.getCustomer().getId());
+            }
+        }
+        for (Payment p : initialPayments) {
+            if (p.getCustomer() != null && p.getCustomer().getId() != null) {
+                customerIdsToLock.add(p.getCustomer().getId());
+            }
+        }
+
+        Map<Long, Customer> lockedCustomers = new LinkedHashMap<>();
+        for (Long customerId : customerIdsToLock) {
+            Customer locked = customerRepository.findByIdForUpdate(customerId)
+                    .orElseThrow(() -> new AppException(ErrorCode.CUSTOMER_NOT_FOUND, "Customer tidak ditemukan"));
+            lockedCustomers.put(customerId, locked);
+        }
+
+        // Refresh target kegiatan under lock to prevent concurrent double-delete races
+        entityManager.refresh(kegiatan);
+        if (kegiatan.isDeleted()) {
+            throw new AppException(ErrorCode.KEGIATAN_NOT_FOUND, "Kegiatan tidak ditemukan");
+        }
+
+        KegiatanPenawaranScope penawaranScope = collectLinkedPenawaranForKegiatan(kegiatanId, true);
+        List<Invoice> linkedInvoices = collectLinkedInvoicesForKegiatan(
+                kegiatanId,
+                penawaranScope.allPenawaranIds,
+                true
+        );
+
+        boolean hasLinkedDocs = !penawaranScope.allPenawaranIds.isEmpty() || !linkedInvoices.isEmpty();
+        DeleteCascadeMode effectiveMode;
+        if (!hasLinkedDocs) {
+            effectiveMode = (request != null && request.getCascadeMode() != null)
+                    ? request.getCascadeMode()
+                    : DeleteCascadeMode.CASCADE_ALL;
+        } else {
+            effectiveMode = (request != null && request.getCascadeMode() != null)
+                    ? request.getCascadeMode()
+                    : DeleteCascadeMode.DETACH_ONLY;
+        }
+
+        KegiatanStatus prevStatus = kegiatan.getStatus();
+        OffsetDateTime now = OffsetDateTime.now();
+
+        int detachedInvoicesCount = 0;
+        int cascadedPenawaranCount = 0;
+        int cascadedAddendumsCount = 0;
+        int cascadedInvoicesCount = 0;
+        int cascadedPaymentsCount = 0;
+        int cascadedReceiptsCount = 0;
+
+        if (effectiveMode == DeleteCascadeMode.DETACH_ONLY) {
+            for (Penawaran p : penawaranScope.allPenawarans) {
+                boolean penawaranModified = false;
+                if (p.getKegiatanList() != null) {
+                    for (SphKegiatan sk : p.getKegiatanList()) {
+                        if (sk.getKegiatan() != null && kegiatanId.equals(sk.getKegiatan().getId())) {
+                            sk.setKegiatan(null);
+                            penawaranModified = true;
+                        }
+                    }
+                }
+                if (p.getDetails() != null) {
+                    for (PenawaranDetail detail : p.getDetails()) {
+                        if (detail.getKegiatan() != null && kegiatanId.equals(detail.getKegiatan().getId())) {
+                            detail.setKegiatan(null);
+                            penawaranModified = true;
+                        }
+                        if (detail.getKegiatanItem() != null
+                                && detail.getKegiatanItem().getKegiatan() != null
+                                && kegiatanId.equals(detail.getKegiatanItem().getKegiatan().getId())) {
+                            detail.setKegiatanItem(null);
+                            penawaranModified = true;
+                        }
+                    }
+                }
+                if (penawaranModified) {
+                    p.setUpdatedBy(username);
+                    p.setUpdatedAt(now);
+                    penawaranRepository.save(p);
+                }
+            }
+
+            for (Invoice inv : linkedInvoices) {
+                boolean invoiceModified = false;
+                if (inv.getDetails() != null) {
+                    for (InvoiceDetail detail : inv.getDetails()) {
+                        if (detail.getSourceKegiatan() != null
+                                && kegiatanId.equals(detail.getSourceKegiatan().getId())) {
+                            detail.setSourceKegiatan(null);
+                            invoiceModified = true;
+                        }
+                        if (detail.getSourceKegiatanItem() != null
+                                && detail.getSourceKegiatanItem().getKegiatan() != null
+                                && kegiatanId.equals(detail.getSourceKegiatanItem().getKegiatan().getId())) {
+                            detail.setSourceKegiatanItem(null);
+                            invoiceModified = true;
+                        }
+                    }
+                }
+                if (invoiceModified) {
+                    inv.setUpdatedBy(username);
+                    inv.setUpdatedAt(now);
+                    invoiceRepository.save(inv);
+                    detachedInvoicesCount++;
+                }
+            }
+        } else {
+            // CASCADE_ALL
+            if (!linkedInvoices.isEmpty()) {
+                List<Invoice> targetAndCompanions = new ArrayList<>(linkedInvoices);
+                for (Invoice inv : linkedInvoices) {
+                    targetAndCompanions.addAll(
+                            refreshActiveInvoicesUnderLock(
+                                    invoiceRepository.findActiveByParentSettlementInvoiceId(inv.getId())
+                            )
+                    );
+                }
+                List<String> multiSphBlockers = detectMultiSphConsolidatedInvoiceBlockers(
+                        targetAndCompanions,
+                        penawaranScope.allPenawaranIds
+                );
+                if (!multiSphBlockers.isEmpty()) {
+                    throw new AppException(ErrorCode.CONFLICT, multiSphBlockers.get(0));
+                }
+
+                InvoiceCascadeExecutionResult cascadeResult = executeInvoiceCascadeSoftDelete(
+                        linkedInvoices,
+                        lockedCustomers,
+                        "Kegiatan " + kegiatan.getCode(),
+                        true,
+                        reason,
+                        username,
+                        now
+                );
+                cascadedInvoicesCount = cascadeResult.rootInvoicesDeleted + cascadeResult.companionInvoicesDeleted;
+                cascadedPaymentsCount = cascadeResult.paymentsDeleted;
+                cascadedReceiptsCount = cascadeResult.receiptsDeleted;
+            }
+
+            for (Penawaran addendum : penawaranScope.addendums) {
+                addendum.setStatus(PenawaranStatus.CANCELLED);
+                addendum.setDeletedAt(now);
+                addendum.setDeletedBy(username);
+                addendum.setDeleteReason("Otomatis terhapus bersama Kegiatan " + kegiatan.getCode() + ": " + reason);
+                addendum.setUpdatedBy(username);
+                addendum.setUpdatedAt(now);
+                penawaranRepository.save(addendum);
+                cascadedAddendumsCount++;
+            }
+
+            for (Penawaran p : penawaranScope.primaryPenawarans) {
+                p.setStatus(PenawaranStatus.CANCELLED);
+                p.setDeletedAt(now);
+                p.setDeletedBy(username);
+                p.setDeleteReason("Otomatis terhapus bersama Kegiatan " + kegiatan.getCode() + ": " + reason);
+                p.setUpdatedBy(username);
+                p.setUpdatedAt(now);
+                penawaranRepository.save(p);
+                cascadedPenawaranCount++;
+            }
+        }
+
+        kegiatan.setStatus(KegiatanStatus.CANCELLED);
+        kegiatan.setDeletedAt(now);
+        kegiatan.setDeletedBy(username);
+        kegiatan.setDeleteReason(reason);
+        kegiatan.setUpdatedBy(username);
+        kegiatan.setUpdatedAt(now);
+        kegiatanRepository.save(kegiatan);
+
+        auditLogService.log(
+                "SOFT_DELETE_KEGIATAN",
+                "KEGIATAN",
+                kegiatan.getId(),
+                "Status: " + prevStatus + ", Mode: " + effectiveMode + ", Total: Rp" + kegiatan.getTotalAmount(),
+                "Kegiatan " + kegiatan.getCode() + " dihapus oleh " + username + " (" + effectiveMode + "). Alasan: " + reason
+        );
+
+        return new DeleteResultDTO(
+                "KEGIATAN",
+                kegiatan.getId(),
+                kegiatan.getCode(),
+                effectiveMode,
                 new DeleteResultDTO.CascadedCountDTO(
-                        addendums.size(),
+                        0,
+                        cascadedPenawaranCount,
+                        cascadedAddendumsCount,
                         cascadedInvoicesCount,
                         cascadedPaymentsCount,
                         cascadedReceiptsCount
                 ),
                 detachedInvoicesCount
         );
+    }
+
+    protected List<Kegiatan> findOrphanedAutoCreatedKegiatanForSph(
+            Collection<Penawaran> deletedPenawarans,
+            Set<Long> deletedPenawaranIds,
+            Set<Long> deletedInvoiceIds
+    ) {
+        Map<Long, Kegiatan> candidates = new LinkedHashMap<>();
+        if (deletedPenawarans != null) {
+            for (Penawaran p : deletedPenawarans) {
+                if (p == null) {
+                    continue;
+                }
+                if (p.getKegiatanList() != null) {
+                    for (SphKegiatan sk : p.getKegiatanList()) {
+                        Kegiatan k = sk.getKegiatan();
+                        if (k != null && !k.isDeleted()) {
+                            candidates.putIfAbsent(k.getId(), k);
+                        }
+                    }
+                }
+                if (p.getDetails() != null) {
+                    for (PenawaranDetail d : p.getDetails()) {
+                        Kegiatan k = d.getKegiatan();
+                        if (k != null && !k.isDeleted()) {
+                            candidates.putIfAbsent(k.getId(), k);
+                        }
+                    }
+                }
+            }
+        }
+
+        List<Kegiatan> orphaned = new ArrayList<>();
+        for (Kegiatan k : candidates.values()) {
+            if (k.getDescription() == null || !k.getDescription().startsWith(AUTO_CREATED_KEGIATAN_DESC_PREFIX)) {
+                continue;
+            }
+            boolean usedByOtherActiveSph = penawaranRepository.findPenawaranByKegiatanId(k.getId()).stream()
+                    .anyMatch(p -> !p.isDeleted() && !deletedPenawaranIds.contains(p.getId()));
+            if (usedByOtherActiveSph) {
+                continue;
+            }
+            boolean usedByOtherActiveInvoice = invoiceDetailRepository.findInvoicesByKegiatanId(k.getId()).stream()
+                    .anyMatch(inv -> !inv.isDeleted() && !deletedInvoiceIds.contains(inv.getId()));
+            if (usedByOtherActiveInvoice) {
+                continue;
+            }
+            orphaned.add(k);
+        }
+        return orphaned;
+    }
+
+    protected KegiatanPenawaranScope collectLinkedPenawaranForKegiatan(Long kegiatanId, boolean refreshUnderLock) {
+        List<Penawaran> direct = penawaranRepository.findPenawaranByKegiatanId(kegiatanId);
+        if (refreshUnderLock) {
+            direct = refreshActivePenawaransUnderLock(direct);
+        }
+
+        Map<Long, Penawaran> primaryMap = new LinkedHashMap<>();
+        for (Penawaran p : direct) {
+            if (!p.isDeleted()) {
+                primaryMap.putIfAbsent(p.getId(), p);
+            }
+        }
+
+        Map<Long, Penawaran> addendumMap = new LinkedHashMap<>();
+        for (Penawaran p : new ArrayList<>(primaryMap.values())) {
+            List<Penawaran> childAddendums = penawaranRepository
+                    .findByParentPenawaranIdAndDeletedAtIsNullOrderByAddendumNumberIndexAsc(p.getId());
+            if (refreshUnderLock) {
+                childAddendums = refreshActivePenawaransUnderLock(childAddendums);
+            }
+            for (Penawaran add : childAddendums) {
+                if (!add.isDeleted()) {
+                    primaryMap.remove(add.getId());
+                    addendumMap.putIfAbsent(add.getId(), add);
+                }
+            }
+        }
+
+        List<Penawaran> allPenawarans = new ArrayList<>();
+        allPenawarans.addAll(primaryMap.values());
+        allPenawarans.addAll(addendumMap.values());
+
+        Set<Long> allPenawaranIds = new LinkedHashSet<>();
+        for (Penawaran p : allPenawarans) {
+            allPenawaranIds.add(p.getId());
+        }
+
+        return new KegiatanPenawaranScope(
+                new ArrayList<>(primaryMap.values()),
+                new ArrayList<>(addendumMap.values()),
+                allPenawarans,
+                allPenawaranIds
+        );
+    }
+
+    protected List<Invoice> collectLinkedInvoicesForKegiatan(
+            Long kegiatanId,
+            Set<Long> linkedPenawaranIds,
+            boolean refreshUnderLock
+    ) {
+        Map<Long, Invoice> invoiceMap = new LinkedHashMap<>();
+        List<Invoice> byKegiatan = invoiceDetailRepository.findInvoicesByKegiatanId(kegiatanId);
+        if (refreshUnderLock) {
+            byKegiatan = refreshActiveInvoicesUnderLock(byKegiatan);
+        }
+        for (Invoice inv : byKegiatan) {
+            if (!inv.isDeleted()) {
+                invoiceMap.putIfAbsent(inv.getId(), inv);
+            }
+        }
+        if (linkedPenawaranIds != null && !linkedPenawaranIds.isEmpty()) {
+            List<Invoice> byPenawaran = invoiceRepository.findActiveByAnyPenawaranIdIn(linkedPenawaranIds);
+            if (refreshUnderLock) {
+                byPenawaran = refreshActiveInvoicesUnderLock(byPenawaran);
+            }
+            for (Invoice inv : byPenawaran) {
+                if (!inv.isDeleted()) {
+                    invoiceMap.putIfAbsent(inv.getId(), inv);
+                }
+            }
+        }
+        return new ArrayList<>(invoiceMap.values());
+    }
+
+    protected static class KegiatanPenawaranScope {
+        final List<Penawaran> primaryPenawarans;
+        final List<Penawaran> addendums;
+        final List<Penawaran> allPenawarans;
+        final Set<Long> allPenawaranIds;
+
+        KegiatanPenawaranScope(
+                List<Penawaran> primaryPenawarans,
+                List<Penawaran> addendums,
+                List<Penawaran> allPenawarans,
+                Set<Long> allPenawaranIds
+        ) {
+            this.primaryPenawarans = primaryPenawarans;
+            this.addendums = addendums;
+            this.allPenawarans = allPenawarans;
+            this.allPenawaranIds = allPenawaranIds;
+        }
     }
 
     protected Set<Long> collectPenawaranIds(Penawaran rootPenawaran, Collection<Penawaran> addendums) {
@@ -1005,7 +1513,15 @@ public class TransactionDeleteService {
             rootDeleted++;
         }
 
-        return new InvoiceCascadeExecutionResult(companionDeleted, rootDeleted, paymentsDeleted, receiptsDeleted);
+        Set<Long> deletedInvoiceIds = new LinkedHashSet<>();
+        for (Invoice companion : scope.companionRetentionInvoices) {
+            deletedInvoiceIds.add(companion.getId());
+        }
+        for (Invoice rootInv : scope.rootInvoices) {
+            deletedInvoiceIds.add(rootInv.getId());
+        }
+
+        return new InvoiceCascadeExecutionResult(companionDeleted, rootDeleted, paymentsDeleted, receiptsDeleted, deletedInvoiceIds);
     }
 
     protected static class InvoiceCascadeScope {
@@ -1050,17 +1566,20 @@ public class TransactionDeleteService {
         final int rootInvoicesDeleted;
         final int paymentsDeleted;
         final int receiptsDeleted;
+        final Set<Long> deletedInvoiceIds;
 
         InvoiceCascadeExecutionResult(
                 int companionInvoicesDeleted,
                 int rootInvoicesDeleted,
                 int paymentsDeleted,
-                int receiptsDeleted
+                int receiptsDeleted,
+                Set<Long> deletedInvoiceIds
         ) {
             this.companionInvoicesDeleted = companionInvoicesDeleted;
             this.rootInvoicesDeleted = rootInvoicesDeleted;
             this.paymentsDeleted = paymentsDeleted;
             this.receiptsDeleted = receiptsDeleted;
+            this.deletedInvoiceIds = deletedInvoiceIds != null ? deletedInvoiceIds : Collections.emptySet();
         }
     }
 
@@ -1200,6 +1719,24 @@ public class TransactionDeleteService {
         receipt.setDeleteReason("Otomatis terhapus bersama Pembayaran " + payment.getNumber() + ": " + reason);
         receiptRepository.save(receipt);
         return true;
+    }
+
+    protected String formatKegiatanLabel(Kegiatan kegiatan) {
+        if (kegiatan.getName() != null && !kegiatan.getName().isBlank()) {
+            return kegiatan.getCode() + " - " + kegiatan.getName();
+        }
+        return kegiatan.getCode();
+    }
+
+    protected DeleteImpactItemDTO toKegiatanImpactItem(Kegiatan kegiatan) {
+        return new DeleteImpactItemDTO(
+                kegiatan.getId(),
+                formatKegiatanLabel(kegiatan),
+                kegiatan.getStatus() != null ? kegiatan.getStatus().name() : null,
+                null,
+                kegiatan.getTotalAmount(),
+                null
+        );
     }
 
     protected DeleteImpactItemDTO toPenawaranImpactItem(Penawaran penawaran) {
