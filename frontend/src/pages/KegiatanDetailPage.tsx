@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Building,
@@ -25,20 +25,38 @@ import { KegiatanModal } from '../components/kegiatan/KegiatanModal';
 import { KegiatanItemModal } from '../components/kegiatan/KegiatanItemModal';
 import { KegiatanItem, KegiatanItemInput, UpdateKegiatanInput, KegiatanStatus } from '../types/kegiatan';
 import { Attachment } from '../types/attachment';
+import { DeleteResult } from '@/types/delete';
 import { formatRupiah } from '../lib/utils';
+import { useAuth } from '../context/AuthContext';
 import { BentoCard } from '@/components/common/BentoCard';
 import { PageHeader } from '@/components/common/PageHeader';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { TransactionDeleteModal } from '@/components/common/TransactionDeleteModal';
+
+const INVALIDATE_QUERY_KEYS = [
+  ['kegiatan'],
+  ['penawaran'],
+  ['invoices'],
+  ['payments'],
+  ['receipts'],
+  ['deposits'],
+  ['dashboard'],
+  ['rekap'],
+] as const;
 
 export const KegiatanDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const kegiatanId = Number(id);
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const isOperator = user?.role === 'OPERATOR';
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // States
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isItemModalOpen, setIsItemModalOpen] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedItem, setSelectedItem] = useState<KegiatanItem | null>(null);
   const [activeTab, setActiveTab] = useState<'items' | 'attachments' | 'documents'>('items');
   const [feedbackMessage, setFeedbackMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -232,6 +250,17 @@ export const KegiatanDetailPage: React.FC = () => {
     }
   };
 
+  const handleDeleted = (result: DeleteResult) => {
+    setShowDeleteModal(false);
+    INVALIDATE_QUERY_KEYS.forEach((queryKey) => {
+      void queryClient.invalidateQueries({ queryKey });
+    });
+    navigate('/kegiatan', {
+      replace: true,
+      state: { successMessage: `Kegiatan ${result.deletedEntityNumber} berhasil dihapus.` },
+    });
+  };
+
   const formatFileSize = (bytes: number): string => {
     if (bytes === 0) return '0 B';
     const k = 1024;
@@ -317,6 +346,18 @@ export const KegiatanDetailPage: React.FC = () => {
               <Edit2 className="w-3.5 h-3.5 text-slate-400" />
               <span>Edit Data</span>
             </button>
+            {isOperator && (
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(true)}
+                className="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-semibold rounded-xl shadow-xs transition cursor-pointer"
+                title={`Hapus Kegiatan ${kegiatan.code}`}
+                aria-label={`Hapus Kegiatan ${kegiatan.code}`}
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Hapus</span>
+              </button>
+            )}
           </div>
         }
       />
@@ -903,6 +944,17 @@ export const KegiatanDetailPage: React.FC = () => {
         item={selectedItem}
         isLoading={addItemMutation.isPending || updateItemMutation.isPending}
       />
+
+      {isOperator && (
+        <TransactionDeleteModal
+          isOpen={showDeleteModal}
+          entityType="KEGIATAN"
+          entityId={kegiatan.id}
+          entityNumber={kegiatan.code}
+          onClose={() => setShowDeleteModal(false)}
+          onDeleted={handleDeleted}
+        />
+      )}
     </div>
   );
 };

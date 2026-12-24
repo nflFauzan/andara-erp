@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import axios from 'axios';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
   AlertTriangle,
@@ -13,6 +13,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
+import { kegiatanApi } from '@/api/kegiatanApi';
 import { penawaranApi } from '@/api/penawaranApi';
 import { invoiceApi } from '@/api/invoiceApi';
 import { paymentApi } from '@/api/paymentApi';
@@ -39,11 +40,24 @@ export interface TransactionDeleteModalProps {
 }
 
 const ENTITY_TITLES: Record<DeletableEntityType, string> = {
+  KEGIATAN: 'Hapus Kegiatan',
   PENAWARAN: 'Hapus SPH',
   INVOICE: 'Hapus Faktur',
   PAYMENT: 'Hapus Pembayaran',
   RECEIPT: 'Hapus Kwitansi',
 };
+
+const INVALIDATE_AFTER_DELETE_KEYS = [
+  ['kegiatan'],
+  ['kegiatan-documents'],
+  ['penawaran'],
+  ['invoices'],
+  ['payments'],
+  ['receipts'],
+  ['deposits'],
+  ['dashboard'],
+  ['rekap'],
+] as const;
 
 const MIN_REASON_LENGTH = 3;
 const MAX_REASON_LENGTH = 500;
@@ -53,6 +67,8 @@ function fetchDeletePreview(
   entityId: number
 ): Promise<DeleteImpactPreview> {
   switch (entityType) {
+    case 'KEGIATAN':
+      return kegiatanApi.getDeletePreview(entityId);
     case 'PENAWARAN':
       return penawaranApi.getDeletePreview(entityId);
     case 'INVOICE':
@@ -70,6 +86,8 @@ function executeSoftDelete(
   payload: DeleteTransactionRequest
 ): Promise<DeleteResult> {
   switch (entityType) {
+    case 'KEGIATAN':
+      return kegiatanApi.softDelete(entityId, payload);
     case 'PENAWARAN':
       return penawaranApi.softDelete(entityId, payload);
     case 'INVOICE':
@@ -171,6 +189,7 @@ export const TransactionDeleteModal: React.FC<TransactionDeleteModalProps> = ({
   onClose,
   onDeleted,
 }) => {
+  const queryClient = useQueryClient();
   const titleId = useId();
   const reasonId = useId();
   const passwordId = useId();
@@ -206,6 +225,9 @@ export const TransactionDeleteModal: React.FC<TransactionDeleteModalProps> = ({
     mutationFn: (payload: DeleteTransactionRequest) =>
       executeSoftDelete(entityType, entityId as number, payload),
     onSuccess: (result) => {
+      INVALIDATE_AFTER_DELETE_KEYS.forEach((queryKey) => {
+        void queryClient.invalidateQueries({ queryKey });
+      });
       onDeleted(result);
     },
     onError: (err) => {
@@ -291,9 +313,14 @@ export const TransactionDeleteModal: React.FC<TransactionDeleteModalProps> = ({
   const isBlocked = Boolean(preview && !preview.canDelete);
   const displayNumber = preview?.entityNumber || entityNumber || `#${entityId}`;
 
+  const affectedKegiatan = preview?.affectedKegiatan ?? [];
+  const affectedPenawaran = preview?.affectedPenawaran ?? [];
+
   const hasAffectedItems = Boolean(
     preview &&
-      (preview.affectedAddendums.length > 0 ||
+      (affectedKegiatan.length > 0 ||
+        affectedPenawaran.length > 0 ||
+        preview.affectedAddendums.length > 0 ||
         preview.affectedInvoices.length > 0 ||
         preview.affectedPayments.length > 0 ||
         preview.affectedReceipts.length > 0 ||
@@ -461,14 +488,16 @@ export const TransactionDeleteModal: React.FC<TransactionDeleteModalProps> = ({
                 </div>
               )}
 
-              {/* SPH Mode Selector */}
+              {/* Cascade Mode Selector (SPH / Kegiatan) */}
               {preview.supportsModeSelection && (
                 <fieldset
                   disabled={isBlocked || isSubmitting}
                   className="space-y-2"
                 >
                   <legend className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                    Mode penghapusan SPH
+                    {entityType === 'KEGIATAN'
+                      ? 'Mode penghapusan Kegiatan'
+                      : 'Mode penghapusan SPH'}
                   </legend>
                   <div className="grid grid-cols-1 gap-2.5">
                     <label
@@ -490,10 +519,14 @@ export const TransactionDeleteModal: React.FC<TransactionDeleteModalProps> = ({
                       />
                       <div className="space-y-0.5 text-xs">
                         <p className="font-semibold text-slate-900 dark:text-slate-100">
-                          Hapus SPH saja
+                          {entityType === 'KEGIATAN'
+                            ? 'Hapus Kegiatan saja'
+                            : 'Hapus SPH saja'}
                         </p>
                         <p className="text-slate-600 dark:text-slate-400">
-                          Faktur &amp; pembayaran tetap aman di laporan keuangan, hanya tautan ke SPH dilepas.
+                          {entityType === 'KEGIATAN'
+                            ? 'SPH & Faktur terkait tetap aman, hanya tautan ke Kegiatan dilepas.'
+                            : 'Faktur & pembayaran tetap aman di laporan keuangan, hanya tautan ke SPH dilepas.'}
                         </p>
                       </div>
                     </label>
@@ -517,10 +550,14 @@ export const TransactionDeleteModal: React.FC<TransactionDeleteModalProps> = ({
                       />
                       <div className="space-y-0.5 text-xs">
                         <p className="font-semibold text-slate-900 dark:text-slate-100">
-                          Hapus SPH beserta Faktur &amp; Pembayaran terkait
+                          {entityType === 'KEGIATAN'
+                            ? 'Hapus Kegiatan beserta SPH & Faktur terkait'
+                            : 'Hapus SPH beserta Faktur & Pembayaran terkait'}
                         </p>
                         <p className="text-slate-600 dark:text-slate-400">
-                          Seluruh rangkaian dokumen &amp; mutasi pembayarannya ikut dihapus dari laporan keuangan.
+                          {entityType === 'KEGIATAN'
+                            ? 'Seluruh SPH, Faktur, Pembayaran, & Kwitansi yang terhubung ikut dihapus.'
+                            : 'Seluruh rangkaian dokumen & mutasi pembayarannya ikut dihapus dari laporan keuangan.'}
                         </p>
                       </div>
                     </label>
@@ -545,12 +582,27 @@ export const TransactionDeleteModal: React.FC<TransactionDeleteModalProps> = ({
                         )}
                       >
                         {isDetachModeSelected
-                          ? 'Faktur dilepas (tidak dihapus)'
+                          ? entityType === 'KEGIATAN'
+                            ? 'SPH & Faktur dilepas (tidak dihapus)'
+                            : 'Faktur dilepas (tidak dihapus)'
                           : 'Dokumen terkait ikut dihapus'}
                       </span>
                     )}
                   </div>
 
+                  <ImpactListSection
+                    title="Kegiatan Terkait (Otomatis Dihapus)"
+                    items={affectedKegiatan}
+                  />
+                  <ImpactListSection
+                    title={
+                      isDetachModeSelected
+                        ? 'SPH Terkait (Tautan Dilepas)'
+                        : 'SPH Terdampak'
+                    }
+                    items={affectedPenawaran}
+                    muted={isDetachModeSelected}
+                  />
                   <ImpactListSection
                     title="Adendum Terkait"
                     items={preview.affectedAddendums}

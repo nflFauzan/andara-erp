@@ -1,4 +1,4 @@
-export type DeletableEntityType = 'PENAWARAN' | 'INVOICE' | 'PAYMENT' | 'RECEIPT';
+export type DeletableEntityType = 'KEGIATAN' | 'PENAWARAN' | 'INVOICE' | 'PAYMENT' | 'RECEIPT';
 
 export type DeleteCascadeMode = 'DETACH_ONLY' | 'CASCADE_ALL';
 
@@ -28,6 +28,8 @@ export interface DeleteImpactPreview {
   warnings: string[];
   supportsModeSelection: boolean;
   defaultMode: DeleteCascadeMode;
+  affectedKegiatan?: DeleteImpactItem[];
+  affectedPenawaran?: DeleteImpactItem[];
   affectedAddendums: DeleteImpactItem[];
   affectedInvoices: DeleteImpactItem[];
   affectedPayments: DeleteImpactItem[];
@@ -42,6 +44,8 @@ export interface DeleteResult {
   deletedEntityNumber: string;
   cascadeMode: DeleteCascadeMode;
   cascadedCount: {
+    kegiatan?: number;
+    penawaran?: number;
     addendums: number;
     invoices: number;
     payments: number;

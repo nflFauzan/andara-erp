@@ -1,6 +1,7 @@
 import api from '../lib/axios';
 import { ApiResponse } from '../types/api';
 import { PageResponse } from '../types/customer';
+import { DeleteImpactPreview, DeleteResult, DeleteTransactionRequest } from '../types/delete';
 import {
   Kegiatan,
   KegiatanItem,
@@ -71,6 +72,16 @@ export const kegiatanApi = {
 
   async deleteKegiatan(id: number): Promise<void> {
     await api.delete(`/kegiatan/${id}`);
+  },
+
+  async getDeletePreview(id: number): Promise<DeleteImpactPreview> {
+    const response = await api.get<ApiResponse<DeleteImpactPreview>>(`/kegiatan/${id}/delete-preview`);
+    return response.data.data!;
+  },
+
+  async softDelete(id: number, payload: DeleteTransactionRequest): Promise<DeleteResult> {
+    const response = await api.post<ApiResponse<DeleteResult>>(`/kegiatan/${id}/delete`, payload);
+    return response.data.data!;
   },
 
   async addItem(kegiatanId: number, data: KegiatanItemInput): Promise<KegiatanItem> {

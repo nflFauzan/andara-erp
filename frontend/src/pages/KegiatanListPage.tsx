@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   HardHat,
   Plus,
@@ -22,14 +22,32 @@ import {
 import { kegiatanApi, KegiatanQueryParams } from '../api/kegiatanApi';
 import { customerApi } from '../api/customerApi';
 import { Kegiatan, CreateKegiatanInput, UpdateKegiatanInput, KegiatanStatus } from '../types/kegiatan';
+import { DeleteResult } from '@/types/delete';
 import { KegiatanModal } from '../components/kegiatan/KegiatanModal';
 import { formatRupiah } from '../lib/utils';
+import { useAuth } from '../context/AuthContext';
 import { BentoCard } from '@/components/common/BentoCard';
 import { PageHeader } from '@/components/common/PageHeader';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { TransactionDeleteModal } from '@/components/common/TransactionDeleteModal';
+
+const INVALIDATE_QUERY_KEYS = [
+  ['kegiatan'],
+  ['penawaran'],
+  ['invoices'],
+  ['payments'],
+  ['receipts'],
+  ['deposits'],
+  ['dashboard'],
+  ['rekap'],
+] as const;
 
 export const KegiatanListPage: React.FC = () => {
   const queryClient = useQueryClient();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const isOperator = user?.role === 'OPERATOR';
 
   // Filters & State
   const [searchTerm, setSearchTerm] = useState('');
@@ -41,7 +59,16 @@ export const KegiatanListPage: React.FC = () => {
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedKegiatan, setSelectedKegiatan] = useState<Kegiatan | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: number; number: string } | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  useEffect(() => {
+    const state = location.state as { successMessage?: string } | null;
+    if (state?.successMessage) {
+      setFeedbackMessage({ type: 'success', text: state.successMessage });
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state, location.pathname, navigate]);
 
   // Fetch Customers for filter dropdown
   const { data: activeCustomers = [] } = useQuery({
@@ -106,23 +133,17 @@ export const KegiatanListPage: React.FC = () => {
     },
   });
 
-  // Delete Mutation
-  const deleteMutation = useMutation({
-    mutationFn: (id: number) => kegiatanApi.deleteKegiatan(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['kegiatan'] });
-      setFeedbackMessage({
-        type: 'success',
-        text: 'Kegiatan berhasil dihapus.',
-      });
-      setTimeout(() => setFeedbackMessage(null), 4000);
-    },
-    onError: (error: any) => {
-      const msg = error.response?.data?.message || 'Gagal menghapus kegiatan.';
-      setFeedbackMessage({ type: 'error', text: msg });
-      setTimeout(() => setFeedbackMessage(null), 5000);
-    },
-  });
+  const handleDeleted = (result: DeleteResult) => {
+    setDeleteTarget(null);
+    setFeedbackMessage({
+      type: 'success',
+      text: `Kegiatan ${result.deletedEntityNumber} berhasil dihapus.`,
+    });
+    INVALIDATE_QUERY_KEYS.forEach((queryKey) => {
+      void queryClient.invalidateQueries({ queryKey });
+    });
+    void refetch();
+  };
 
   const handleOpenCreateModal = () => {
     setSelectedKegiatan(null);
@@ -366,6 +387,18 @@ export const KegiatanListPage: React.FC = () => {
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
+
+                    {isOperator && (
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget({ id: k.id, number: k.code })}
+                        className="p-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 transition min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
+                        title={`Hapus Kegiatan ${k.code}`}
+                        aria-label={`Hapus Kegiatan ${k.code}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -506,17 +539,17 @@ export const KegiatanListPage: React.FC = () => {
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
-                        <button
-                          onClick={() => {
-                            if (confirm(`Yakin ingin menghapus kegiatan '${k.name}'?`)) {
-                              deleteMutation.mutate(k.id);
-                            }
-                          }}
-                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 rounded-lg transition"
-                          title="Hapus Kegiatan"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        {isOperator && (
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget({ id: k.id, number: k.code })}
+                            className="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition cursor-pointer"
+                            title={`Hapus Kegiatan ${k.code}`}
+                            aria-label={`Hapus Kegiatan ${k.code}`}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -564,6 +597,17 @@ export const KegiatanListPage: React.FC = () => {
         kegiatan={selectedKegiatan}
         isLoading={createMutation.isPending || updateMutation.isPending}
       />
+
+      {isOperator && (
+        <TransactionDeleteModal
+          isOpen={deleteTarget !== null}
+          entityType="KEGIATAN"
+          entityId={deleteTarget?.id ?? null}
+          entityNumber={deleteTarget?.number}
+          onClose={() => setDeleteTarget(null)}
+          onDeleted={handleDeleted}
+        />
+      )}
     </div>
   );
 };
