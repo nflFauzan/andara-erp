@@ -1346,4 +1346,45 @@ class TransactionDeleteServiceTest {
         assertTrue(paymentRepository.findById(payment.getId()).orElseThrow().isDeleted());
         assertTrue(receiptRepository.findById(receipt.getId()).orElseThrow().isDeleted());
     }
+
+    @Test
+    void testSoftDeleteConfirmedPaymentWithWriteOffReversesFullSettledAmount() {
+        Customer customer = createTestCustomer("WO-REV");
+        Invoice invoice = createTestInvoice(customer, new BigDecimal("7030000.00"), "WO-7030");
+
+        CreatePaymentRequest createReq = new CreatePaymentRequest();
+        createReq.setCustomerId(customer.getId());
+        createReq.setPaymentDate(LocalDate.now());
+        createReq.setCashAmount(new BigDecimal("7000000.00"));
+        createReq.setDepositAmount(BigDecimal.ZERO);
+        createReq.setAmount(new BigDecimal("7000000.00"));
+        createReq.setPaymentMethod(PaymentMethod.BANK_TRANSFER);
+        AllocationItemRequest alloc = new AllocationItemRequest(
+                invoice.getId(),
+                new BigDecimal("7000000.00"),
+                new BigDecimal("30000.00"),
+                "Ikhlaskan sisa Rp 30.000"
+        );
+        createReq.setAllocations(List.of(alloc));
+
+        PaymentDTO payment = paymentService.createPayment(createReq, "operator");
+        createdPaymentIds.add(payment.getId());
+
+        Invoice settled = invoiceRepository.findById(invoice.getId()).orElseThrow();
+        assertEquals(InvoicePaymentStatus.PAID, settled.getPaymentStatus());
+        assertEquals(0, new BigDecimal("7030000.00").compareTo(settled.getPaidAmount()));
+        assertEquals(0, BigDecimal.ZERO.compareTo(settled.getOutstanding()));
+
+        DeleteTransactionRequest delReq = new DeleteTransactionRequest(
+                "operator123",
+                "Salah input pembayaran write-off",
+                DeleteCascadeMode.CASCADE_ALL
+        );
+        transactionDeleteService.softDeletePayment(payment.getId(), delReq, "operator");
+
+        Invoice reverted = invoiceRepository.findById(invoice.getId()).orElseThrow();
+        assertEquals(InvoicePaymentStatus.UNPAID, reverted.getPaymentStatus());
+        assertEquals(0, BigDecimal.ZERO.compareTo(reverted.getPaidAmount()));
+        assertEquals(0, new BigDecimal("7030000.00").compareTo(reverted.getOutstanding()));
+    }
 }

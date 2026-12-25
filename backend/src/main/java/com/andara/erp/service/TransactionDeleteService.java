@@ -1672,7 +1672,7 @@ public class TransactionDeleteService {
                 Invoice invoice = invoiceRepository.findByIdForUpdate(invoiceId)
                         .orElseThrow(() -> new AppException(ErrorCode.INVOICE_NOT_FOUND, "Faktur tidak ditemukan"));
                 BigDecimal newPaid = nonNull(invoice.getPaidAmount())
-                        .subtract(nonNull(allocation.getAmount()))
+                        .subtract(nonNull(allocation.getTotalSettled()))
                         .max(BigDecimal.ZERO);
                 invoice.setPaidAmount(newPaid);
                 invoice.updatePaymentStatus();
