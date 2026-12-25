@@ -261,9 +261,10 @@ public class RekapService {
                             .reduce(BigDecimal.ZERO, BigDecimal::add)
                     : BigDecimal.ZERO;
 
+            BigDecimal totalDiscount = p.getTotalDiscountAmount();
             BigDecimal excess = p.getAmount().subtract(allocated).max(BigDecimal.ZERO);
 
-            return new RekapPaymentDTO(
+            RekapPaymentDTO dto = new RekapPaymentDTO(
                     p.getId(),
                     p.getNumber(),
                     p.getDate(),
@@ -279,6 +280,8 @@ public class RekapService {
                     p.getStatus().name(),
                     p.getReference()
             );
+            dto.setTotalDiscountAmount(totalDiscount);
+            return dto;
         }).toList();
 
         Page<RekapPaymentDTO> pagedResult = new PageImpl<>(dtoList, pageable, paymentPage.getTotalElements());
@@ -291,17 +294,23 @@ public class RekapService {
                 ? paymentAllocationRepository.sumAllocatedConfirmedByCustomerIdAndDateRange(customerId, effectiveStart, effectiveEnd)
                 : paymentAllocationRepository.sumAllocatedConfirmedByDateRange(effectiveStart, effectiveEnd);
 
+        BigDecimal grandTotalDiscount = (customerId != null)
+                ? paymentAllocationRepository.sumDiscountConfirmedByCustomerIdAndDateRange(customerId, effectiveStart, effectiveEnd)
+                : paymentAllocationRepository.sumDiscountConfirmedByDateRange(effectiveStart, effectiveEnd);
+
         BigDecimal grandTotalExcess = (grandTotalAmount != null && grandTotalAllocated != null)
                 ? grandTotalAmount.subtract(grandTotalAllocated).max(BigDecimal.ZERO)
                 : BigDecimal.ZERO;
 
-        return new RekapPaymentSummaryDTO(
+        RekapPaymentSummaryDTO summary = new RekapPaymentSummaryDTO(
                 pagedResult,
                 paymentPage.getTotalElements(),
                 grandTotalAmount != null ? grandTotalAmount : BigDecimal.ZERO,
                 grandTotalAllocated != null ? grandTotalAllocated : BigDecimal.ZERO,
                 grandTotalExcess
         );
+        summary.setGrandTotalDiscountAmount(grandTotalDiscount != null ? grandTotalDiscount : BigDecimal.ZERO);
+        return summary;
     }
 
     public RekapKegiatanSummaryDTO getRekapKegiatan(
@@ -777,11 +786,14 @@ public class RekapService {
 
         // 5. Query Payments
         List<Payment> paymentList = paymentRepository.findByCustomerIdOrderByDateDesc(customerId);
+        BigDecimal totalDiscountOnPayments = BigDecimal.ZERO;
         for (Payment pay : paymentList) {
             if (pay.isDeleted()) {
                 continue;
             }
             if (pay.getStatus() != PaymentStatus.CANCELLED) {
+                BigDecimal payDiscount = pay.getTotalDiscountAmount();
+                totalDiscountOnPayments = totalDiscountOnPayments.add(payDiscount);
                 LocalDate payDate = pay.getDate();
                 if (payDate != null && !payDate.isBefore(effectiveStart) && !payDate.isAfter(effectiveEnd)) {
                     BigDecimal payAmount = pay.getAmount() != null ? pay.getAmount() : BigDecimal.ZERO;
@@ -798,9 +810,25 @@ public class RekapService {
                             BigDecimal.ZERO,
                             pay.getReference() != null ? "Ref: " + pay.getReference() : pay.getNotes()
                     ));
+                    if (payDiscount.compareTo(BigDecimal.ZERO) > 0) {
+                        rawItems.add(new CustomerStatementItemDTO(
+                                payDate,
+                                "WRITE_OFF",
+                                pay.getId(),
+                                pay.getNumber(),
+                                "Potongan Pelunasan (Diikhlaskan) atas " + pay.getNumber(),
+                                pay.getStatus() != null ? pay.getStatus().name() : "CONFIRMED",
+                                payDiscount,
+                                BigDecimal.ZERO,
+                                payDiscount,
+                                BigDecimal.ZERO,
+                                "Potongan pelunasan faktur"
+                        ));
+                    }
                 }
             }
         }
+        statement.setTotalDiscountAmount(totalDiscountOnPayments);
 
         // 6. Query Deposit Transactions
         List<DepositTransaction> depositList = depositTransactionRepository.findByCustomerIdOrderByCreatedAtDesc(customerId);
@@ -839,7 +867,7 @@ public class RekapService {
         for (CustomerStatementItemDTO item : rawItems) {
             if ("INVOICE".equals(item.getType())) {
                 runningPiutang = runningPiutang.add(item.getDebit());
-            } else if ("PAYMENT".equals(item.getType())) {
+            } else if ("PAYMENT".equals(item.getType()) || "WRITE_OFF".equals(item.getType())) {
                 runningPiutang = runningPiutang.subtract(item.getCredit());
                 if (runningPiutang.compareTo(BigDecimal.ZERO) < 0) {
                     runningPiutang = BigDecimal.ZERO;
@@ -859,7 +887,8 @@ public class RekapService {
             case "SPH": return 2;
             case "INVOICE": return 3;
             case "PAYMENT": return 4;
-            case "DEPOSIT": return 5;
+            case "WRITE_OFF": return 5;
+            case "DEPOSIT": return 6;
             default: return 10;
         }
     }

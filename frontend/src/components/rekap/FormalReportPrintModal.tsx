@@ -489,7 +489,8 @@ export const FormalReportPrintModal: React.FC<FormalReportPrintModalProps> = ({
                     {row.allocations && row.allocations.length > 0 ? (
                       row.allocations.map((a: any, idx: number) => (
                         <div key={idx} className="font-mono text-slate-700">
-                          &bull; {a.paymentNumber} ({formatDate(a.paymentDate)}): {formatCurrency(a.allocatedAmount)} [{a.paymentMethod}]
+                          &bull; {a.paymentNumber} ({formatDate(a.paymentDate)}): {formatCurrency(a.allocatedAmount)}
+                          {Number(a.discountAmount || 0) > 0 ? ` + Potongan ${formatCurrency(a.discountAmount)}` : ''} [{a.paymentMethod}]
                         </div>
                       ))
                     ) : (

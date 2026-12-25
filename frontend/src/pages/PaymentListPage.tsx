@@ -467,7 +467,7 @@ export const PaymentListPage: React.FC = () => {
                       {formatCurrency(payment.allocatedAmount)}
                     </span>
                     {Number(payment.totalDiscountAmount || 0) > 0 && (
-                      <span className="block text-[10px] font-semibold text-teal-600 dark:text-teal-400 tabular-nums">
+                      <span className="block text-[10px] font-semibold text-teal-700 dark:text-teal-400 tabular-nums">
                         + Potongan {formatCurrency(payment.totalDiscountAmount)}
                       </span>
                     )}
@@ -606,7 +606,7 @@ export const PaymentListPage: React.FC = () => {
                           {payment.allocations?.length || 0} faktur terpotong
                         </div>
                         {Number(payment.totalDiscountAmount || 0) > 0 && (
-                          <div className="text-[10.5px] font-semibold text-teal-600 dark:text-teal-400 tabular-nums">
+                          <div className="text-[10.5px] font-semibold text-teal-700 dark:text-teal-400 tabular-nums">
                             + Potongan {formatCurrency(payment.totalDiscountAmount)}
                           </div>
                         )}

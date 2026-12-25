@@ -22,6 +22,7 @@ public class CustomerStatementDTO {
     private int totalInvoiceCount;
     private BigDecimal totalInvoiceAmount;
     private BigDecimal totalPaidAmount;
+    private BigDecimal totalDiscountAmount = BigDecimal.ZERO;
     private BigDecimal totalOutstandingAmount;
 
     private List<CustomerStatementItemDTO> items = new ArrayList<>();
@@ -153,6 +154,14 @@ public class CustomerStatementDTO {
 
     public void setTotalPaidAmount(BigDecimal totalPaidAmount) {
         this.totalPaidAmount = totalPaidAmount != null ? totalPaidAmount : BigDecimal.ZERO;
+    }
+
+    public BigDecimal getTotalDiscountAmount() {
+        return totalDiscountAmount;
+    }
+
+    public void setTotalDiscountAmount(BigDecimal totalDiscountAmount) {
+        this.totalDiscountAmount = totalDiscountAmount != null ? totalDiscountAmount : BigDecimal.ZERO;
     }
 
     public BigDecimal getTotalOutstandingAmount() {

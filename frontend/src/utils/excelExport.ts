@@ -731,6 +731,7 @@ export function exportRekapTabToExcel(options: {
           { header: 'Perusahaan', key: 'companyName', width: 160 },
           { header: 'Nominal Kas (Rp)', key: 'amount', width: 135, type: 'currency' },
           { header: 'Alokasi Faktur (Rp)', key: 'allocatedAmount', width: 135, type: 'currency' },
+          { header: 'Potongan / Diikhlaskan (Rp)', key: 'totalDiscountAmount', width: 145, type: 'currency' },
           { header: 'Sisa Deposit (Rp)', key: 'excessDeposit', width: 130, type: 'currency' },
           { header: 'Metode', key: 'paymentMethod', width: 95, align: 'center' },
           { header: 'Rekening Tujuan', key: 'destinationAccount', width: 180 },
@@ -740,6 +741,7 @@ export function exportRekapTabToExcel(options: {
         totals: {
           amount: summary?.grandTotalAmount || 0,
           allocatedAmount: summary?.grandTotalAllocatedAmount || 0,
+          totalDiscountAmount: summary?.grandTotalDiscountAmount || 0,
           excessDeposit: summary?.grandTotalExcessDeposit || 0,
         },
       });
@@ -815,7 +817,11 @@ export function exportRekapTabToExcel(options: {
                 ? allocs
                     .map(
                       (a) =>
-                        `${a.paymentNumber} (${a.paymentDate}): Rp ${Number(a.allocatedAmount).toLocaleString('id-ID')}`
+                        `${a.paymentNumber} (${a.paymentDate}): Rp ${Number(a.allocatedAmount).toLocaleString('id-ID')}${
+                          Number(a.discountAmount || 0) > 0
+                            ? ` + Potongan Rp ${Number(a.discountAmount).toLocaleString('id-ID')}`
+                            : ''
+                        }`
                     )
                     .join('; ')
                 : 'Belum Ada Alokasi Kas',
@@ -907,7 +913,10 @@ export function exportCustomerStatementToExcel(statement: any): void {
     { label: 'Saldo Deposit Klien', value: statement.depositBalance || 0, isCurrency: true },
     { label: 'Total Sisa Piutang Berjalan', value: statement.totalOutstandingAmount || 0, isCurrency: true },
     { label: 'Total Tagihan Faktur', value: statement.totalInvoiceAmount || 0, isCurrency: true },
-    { label: 'Total Pembayaran Kas Diterima', value: statement.totalPaidAmount || 0, isCurrency: true },
+    { label: 'Total Pelunasan Faktur (Kas + Potongan)', value: statement.totalPaidAmount || 0, isCurrency: true },
+    ...(Number(statement.totalDiscountAmount || 0) > 0
+      ? [{ label: 'Total Potongan Pelunasan (Diikhlaskan)', value: statement.totalDiscountAmount || 0, isCurrency: true }]
+      : []),
     { label: 'Total Nilai Penawaran (SPH)', value: statement.totalPenawaranAmount || 0, isCurrency: true },
     { label: 'Total Nilai Proyek (Kegiatan)', value: statement.totalKegiatanAmount || 0, isCurrency: true },
   ];

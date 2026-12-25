@@ -64,6 +64,7 @@ export interface RekapPayment {
   companyName: string | null;
   amount: number;
   allocatedAmount: number;
+  totalDiscountAmount?: number;
   excessDeposit: number;
   paymentMethod: string;
   destinationAccount: string | null;
@@ -76,6 +77,7 @@ export interface RekapPaymentSummary {
   totalPayments: number;
   grandTotalAmount: number;
   grandTotalAllocatedAmount: number;
+  grandTotalDiscountAmount?: number;
   grandTotalExcessDeposit: number;
 }
 
@@ -175,7 +177,7 @@ export interface RekapPiutangSummary {
   bucketOver90Count: number;
 }
 
-export type StatementItemType = 'KEGIATAN' | 'SPH' | 'INVOICE' | 'PAYMENT' | 'DEPOSIT';
+export type StatementItemType = 'KEGIATAN' | 'SPH' | 'INVOICE' | 'PAYMENT' | 'WRITE_OFF' | 'DEPOSIT';
 
 export interface CustomerStatementItem {
   date: string;
@@ -207,6 +209,7 @@ export interface CustomerStatement {
   totalInvoiceCount: number;
   totalInvoiceAmount: number;
   totalPaidAmount: number;
+  totalDiscountAmount?: number;
   totalOutstandingAmount: number;
   items: CustomerStatementItem[];
 }
@@ -255,6 +258,7 @@ export interface InvoiceSettlementAllocation {
   paymentNumber: string;
   paymentDate: string;
   allocatedAmount: number;
+  discountAmount?: number;
   paymentMethod: string;
   destinationAccount: string | null;
   paymentStatus: string;

@@ -459,7 +459,12 @@ export const RekapSettlementsView: React.FC<RekapSettlementsViewProps> = ({
                                             {formatDate(alloc.paymentDate)}
                                           </td>
                                           <td className="py-2.5 px-3 text-right font-semibold text-emerald-600 dark:text-emerald-400">
-                                            {formatCurrency(alloc.allocatedAmount)}
+                                            <div>{formatCurrency(alloc.allocatedAmount)}</div>
+                                            {Number(alloc.discountAmount || 0) > 0 && (
+                                              <div className="text-[10.5px] font-semibold text-teal-700 dark:text-teal-400 tabular-nums mt-0.5">
+                                                + Potongan {formatCurrency(alloc.discountAmount || 0)}
+                                              </div>
+                                            )}
                                           </td>
                                           <td className="py-2.5 px-3">
                                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-navy-800 text-slate-700 dark:text-slate-300 text-[11px]">

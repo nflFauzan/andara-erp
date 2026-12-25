@@ -4,6 +4,8 @@ import com.andara.erp.dto.rekap.CustomerStatementDTO;
 import com.andara.erp.dto.rekap.CustomerStatementItemDTO;
 import com.andara.erp.dto.rekap.InvoiceSettlementSummaryDTO;
 import com.andara.erp.dto.rekap.MonthlyTrendItemDTO;
+import com.andara.erp.dto.rekap.RekapPaymentDTO;
+import com.andara.erp.dto.rekap.RekapPaymentSummaryDTO;
 import com.andara.erp.dto.rekap.RekapPiutangDTO;
 import com.andara.erp.dto.rekap.RekapPiutangSummaryDTO;
 import com.andara.erp.dto.rekap.RekapUnbilledSphDTO;
@@ -407,5 +409,112 @@ class RekapServiceTest {
         assertEquals(new BigDecimal("30000000"), trend.getTotalSphAmount());
         assertEquals(new BigDecimal("10000000"), trend.getTotalInvoiceAmount());
         assertEquals(new BigDecimal("4000000"), trend.getTotalPaymentAmount());
+    }
+
+    @Test
+    @DisplayName("Customer Statement - Write-off discount credits runningBalance to match zero outstanding")
+    void testCustomerStatement_WithWriteOffCreditsRunningBalanceToZero() {
+        when(customerRepository.findById(10L)).thenReturn(Optional.of(sampleCustomer));
+        when(depositTransactionRepository.calculateCurrentBalanceByCustomerId(10L)).thenReturn(BigDecimal.ZERO);
+        when(kegiatanRepository.findByCustomerIdAndDeletedAtIsNullOrderByCreatedAtDesc(10L)).thenReturn(Collections.emptyList());
+        when(depositTransactionRepository.findByCustomerIdOrderByCreatedAtDesc(10L)).thenReturn(Collections.emptyList());
+        when(penawaranRepository.findByCustomerIdOrderByDateDesc(10L)).thenReturn(Collections.emptyList());
+
+        Invoice inv = new Invoice();
+        inv.setId(901L);
+        inv.setNumber("INV-901");
+        inv.setCustomer(sampleCustomer);
+        inv.setDate(LocalDate.of(2026, 4, 5));
+        inv.setTotalAmount(new BigDecimal("7030000"));
+        inv.setPaidAmount(new BigDecimal("7030000"));
+        inv.setStatus(InvoiceStatus.ISSUED);
+        inv.setPaymentStatus(InvoicePaymentStatus.PAID);
+
+        Payment pay = new Payment();
+        pay.setId(902L);
+        pay.setNumber("PAY-902");
+        pay.setCustomer(sampleCustomer);
+        pay.setDate(LocalDate.of(2026, 4, 10));
+        pay.setAmount(new BigDecimal("7000000"));
+        pay.setPaymentMethod(PaymentMethod.BANK_TRANSFER);
+        pay.setStatus(PaymentStatus.CONFIRMED);
+
+        PaymentAllocation alloc = new PaymentAllocation(
+                pay, inv, new BigDecimal("7000000"), new BigDecimal("30000"), "Ikhlaskan sisa", "operator"
+        );
+        pay.addAllocation(alloc);
+
+        when(invoiceRepository.findByCustomerIdOrderByDateDesc(10L)).thenReturn(List.of(inv));
+        when(paymentRepository.findByCustomerIdOrderByDateDesc(10L)).thenReturn(List.of(pay));
+
+        CustomerStatementDTO statement = rekapService.getCustomerStatement(
+                10L, LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30)
+        );
+
+        assertEquals(0, new BigDecimal("7030000").compareTo(statement.getTotalInvoiceAmount()));
+        assertEquals(0, new BigDecimal("7030000").compareTo(statement.getTotalPaidAmount()));
+        assertEquals(0, new BigDecimal("30000").compareTo(statement.getTotalDiscountAmount()));
+        assertEquals(0, BigDecimal.ZERO.compareTo(statement.getTotalOutstandingAmount()));
+        assertEquals(3, statement.getItems().size());
+
+        CustomerStatementItemDTO invoiceItem = statement.getItems().get(0);
+        assertEquals("INVOICE", invoiceItem.getType());
+        assertEquals(0, new BigDecimal("7030000").compareTo(invoiceItem.getRunningBalance()));
+
+        CustomerStatementItemDTO paymentItem = statement.getItems().get(1);
+        assertEquals("PAYMENT", paymentItem.getType());
+        assertEquals(0, new BigDecimal("7000000").compareTo(paymentItem.getCredit()));
+        assertEquals(0, new BigDecimal("30000").compareTo(paymentItem.getRunningBalance()));
+
+        CustomerStatementItemDTO writeOffItem = statement.getItems().get(2);
+        assertEquals("WRITE_OFF", writeOffItem.getType());
+        assertEquals(0, new BigDecimal("30000").compareTo(writeOffItem.getCredit()));
+        assertEquals(0, BigDecimal.ZERO.compareTo(writeOffItem.getRunningBalance()));
+    }
+
+    @Test
+    @DisplayName("Rekap Payments - Exposes per-payment totalDiscountAmount and summary grandTotalDiscountAmount")
+    void testRekapPayments_ExposesTotalDiscountAmountAndGrandTotalDiscount() {
+        Invoice inv = new Invoice();
+        inv.setId(951L);
+        inv.setNumber("INV-951");
+        inv.setCustomer(sampleCustomer);
+        inv.setTotalAmount(new BigDecimal("7030000"));
+
+        Payment pay = new Payment();
+        pay.setId(952L);
+        pay.setNumber("PAY-952");
+        pay.setCustomer(sampleCustomer);
+        pay.setDate(LocalDate.of(2026, 4, 12));
+        pay.setAmount(new BigDecimal("7000000"));
+        pay.setPaymentMethod(PaymentMethod.BANK_TRANSFER);
+        pay.setStatus(PaymentStatus.CONFIRMED);
+        pay.addAllocation(new PaymentAllocation(
+                pay, inv, new BigDecimal("7000000"), new BigDecimal("30000"), "Bonus pelunasan", "operator"
+        ));
+
+        Pageable pageable = PageRequest.of(0, 10);
+        when(paymentRepository.findWithFilters(any(), any(), any(), any(), any(), any(), eq(pageable)))
+                .thenReturn(new org.springframework.data.domain.PageImpl<>(List.of(pay), pageable, 1));
+        when(paymentRepository.sumAmountConfirmedByDateRange(any(), any()))
+                .thenReturn(new BigDecimal("7000000"));
+        when(paymentAllocationRepository.sumAllocatedConfirmedByDateRange(any(), any()))
+                .thenReturn(new BigDecimal("7000000"));
+        when(paymentAllocationRepository.sumDiscountConfirmedByDateRange(any(), any()))
+                .thenReturn(new BigDecimal("30000"));
+
+        RekapPaymentSummaryDTO summary = rekapService.getRekapPayments(
+                LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 30), null, null, null, null, pageable
+        );
+
+        assertNotNull(summary);
+        assertEquals(0, new BigDecimal("7000000").compareTo(summary.getGrandTotalAmount()));
+        assertEquals(0, new BigDecimal("7000000").compareTo(summary.getGrandTotalAllocatedAmount()));
+        assertEquals(0, new BigDecimal("30000").compareTo(summary.getGrandTotalDiscountAmount()));
+        assertEquals(1, summary.getPage().getContent().size());
+        RekapPaymentDTO item = summary.getPage().getContent().get(0);
+        assertEquals(0, new BigDecimal("7000000").compareTo(item.getAmount()));
+        assertEquals(0, new BigDecimal("7000000").compareTo(item.getAllocatedAmount()));
+        assertEquals(0, new BigDecimal("30000").compareTo(item.getTotalDiscountAmount()));
     }
 }

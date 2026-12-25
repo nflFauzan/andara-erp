@@ -47,4 +47,24 @@ public interface PaymentAllocationRepository extends JpaRepository<PaymentAlloca
             @Param("startDate") java.time.LocalDate startDate,
             @Param("endDate") java.time.LocalDate endDate
     );
+
+    @Query("SELECT COALESCE(SUM(a.discountAmount), 0) FROM PaymentAllocation a " +
+            "WHERE a.payment.deletedAt IS NULL " +
+            "AND a.payment.status = 'CONFIRMED' " +
+            "AND a.payment.date BETWEEN :startDate AND :endDate")
+    BigDecimal sumDiscountConfirmedByDateRange(
+            @Param("startDate") java.time.LocalDate startDate,
+            @Param("endDate") java.time.LocalDate endDate
+    );
+
+    @Query("SELECT COALESCE(SUM(a.discountAmount), 0) FROM PaymentAllocation a " +
+            "WHERE a.payment.deletedAt IS NULL " +
+            "AND a.payment.status = 'CONFIRMED' " +
+            "AND a.payment.customer.id = :customerId " +
+            "AND a.payment.date BETWEEN :startDate AND :endDate")
+    BigDecimal sumDiscountConfirmedByCustomerIdAndDateRange(
+            @Param("customerId") Long customerId,
+            @Param("startDate") java.time.LocalDate startDate,
+            @Param("endDate") java.time.LocalDate endDate
+    );
 }

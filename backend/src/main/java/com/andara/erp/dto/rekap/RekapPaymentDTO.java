@@ -13,6 +13,7 @@ public class RekapPaymentDTO {
     private String companyName;
     private BigDecimal amount;
     private BigDecimal allocatedAmount;
+    private BigDecimal totalDiscountAmount = BigDecimal.ZERO;
     private BigDecimal excessDeposit;
     private String paymentMethod;
     private String destinationAccount;
@@ -60,6 +61,10 @@ public class RekapPaymentDTO {
     public void setAmount(BigDecimal amount) { this.amount = amount; }
     public BigDecimal getAllocatedAmount() { return allocatedAmount; }
     public void setAllocatedAmount(BigDecimal allocatedAmount) { this.allocatedAmount = allocatedAmount; }
+    public BigDecimal getTotalDiscountAmount() { return totalDiscountAmount; }
+    public void setTotalDiscountAmount(BigDecimal totalDiscountAmount) {
+        this.totalDiscountAmount = totalDiscountAmount != null ? totalDiscountAmount : BigDecimal.ZERO;
+    }
     public BigDecimal getExcessDeposit() { return excessDeposit; }
     public void setExcessDeposit(BigDecimal excessDeposit) { this.excessDeposit = excessDeposit; }
     public String getPaymentMethod() { return paymentMethod; }

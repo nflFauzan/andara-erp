@@ -8,6 +8,7 @@ public class RekapPaymentSummaryDTO {
     private long totalPayments;
     private BigDecimal grandTotalAmount;
     private BigDecimal grandTotalAllocatedAmount;
+    private BigDecimal grandTotalDiscountAmount = BigDecimal.ZERO;
     private BigDecimal grandTotalExcessDeposit;
 
     public RekapPaymentSummaryDTO() {
@@ -30,6 +31,10 @@ public class RekapPaymentSummaryDTO {
     public void setGrandTotalAmount(BigDecimal grandTotalAmount) { this.grandTotalAmount = grandTotalAmount; }
     public BigDecimal getGrandTotalAllocatedAmount() { return grandTotalAllocatedAmount; }
     public void setGrandTotalAllocatedAmount(BigDecimal grandTotalAllocatedAmount) { this.grandTotalAllocatedAmount = grandTotalAllocatedAmount; }
+    public BigDecimal getGrandTotalDiscountAmount() { return grandTotalDiscountAmount; }
+    public void setGrandTotalDiscountAmount(BigDecimal grandTotalDiscountAmount) {
+        this.grandTotalDiscountAmount = grandTotalDiscountAmount != null ? grandTotalDiscountAmount : BigDecimal.ZERO;
+    }
     public BigDecimal getGrandTotalExcessDeposit() { return grandTotalExcessDeposit; }
     public void setGrandTotalExcessDeposit(BigDecimal grandTotalExcessDeposit) { this.grandTotalExcessDeposit = grandTotalExcessDeposit; }
 }

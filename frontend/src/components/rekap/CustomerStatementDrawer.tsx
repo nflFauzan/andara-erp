@@ -152,6 +152,12 @@ export const CustomerStatementDrawer: React.FC<CustomerStatementDrawerProps> = (
             <CreditCard className="w-3.5 h-3.5" /> Kas Masuk
           </span>
         );
+      case 'WRITE_OFF':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+            <Sparkles className="w-3.5 h-3.5" /> Potongan Pelunasan
+          </span>
+        );
       case 'DEPOSIT':
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
@@ -361,7 +367,7 @@ export const CustomerStatementDrawer: React.FC<CustomerStatementDrawerProps> = (
                 {/* Pilar 2: Kas Masuk / Realisasi Pembayaran */}
                 <div className="p-5 rounded-2xl bg-gradient-to-br from-emerald-50/70 via-teal-50/40 to-white dark:from-slate-800 dark:to-slate-800/60 border border-emerald-100 dark:border-slate-700 shadow-xs relative overflow-hidden">
                   <div className="flex items-center justify-between text-slate-600 dark:text-slate-400 text-xs font-semibold mb-2">
-                    <span className="uppercase tracking-wider">Kas Masuk (Terbayar)</span>
+                    <span className="uppercase tracking-wider">Total Pelunasan Faktur</span>
                     <span className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                       <TrendingUp className="w-4 h-4" />
                     </span>
@@ -369,12 +375,18 @@ export const CustomerStatementDrawer: React.FC<CustomerStatementDrawerProps> = (
                   <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono tracking-tight">
                     {formatCurrency(totalPaid)}
                   </div>
-                  <div className="flex items-center gap-1.5 mt-2 text-xs">
+                  <div className="flex items-center gap-1.5 mt-2 text-xs flex-wrap">
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">
                       <CheckCircle2 className="w-3 h-3" />
                       Realisasi {realizationPct}%
                     </span>
-                    <span className="text-slate-500 dark:text-slate-400">dari total nilai tagihan</span>
+                    {Number(statement?.totalDiscountAmount || 0) > 0 ? (
+                      <span className="text-teal-700 dark:text-teal-400 font-semibold tabular-nums">
+                        (Termasuk potongan {formatCurrency(statement?.totalDiscountAmount || 0)})
+                      </span>
+                    ) : (
+                      <span className="text-slate-500 dark:text-slate-400">dari total nilai tagihan</span>
+                    )}
                   </div>
                 </div>
 

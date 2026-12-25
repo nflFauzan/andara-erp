@@ -924,7 +924,12 @@ export const RekapPage: React.FC = () => {
                           {formatCurrency(row.amount)}
                         </td>
                         <td className="py-3 px-4 text-right font-bold text-slate-800 dark:text-slate-200 font-mono">
-                          {formatCurrency(row.allocatedAmount)}
+                          <div>{formatCurrency(row.allocatedAmount)}</div>
+                          {Number(row.totalDiscountAmount || 0) > 0 && (
+                            <div className="text-[10.5px] font-semibold text-teal-700 dark:text-teal-400 tabular-nums mt-0.5">
+                              + Potongan {formatCurrency(row.totalDiscountAmount || 0)}
+                            </div>
+                          )}
                         </td>
                         <td className="py-3 px-4 text-right font-bold text-purple-600 dark:text-purple-400 font-mono">
                           {formatCurrency(row.excessDeposit)}

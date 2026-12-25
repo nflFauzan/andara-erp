@@ -51,7 +51,7 @@ export const PaymentFormPage: React.FC = () => {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loadingInvoices, setLoadingInvoices] = useState(false);
   const [allocations, setAllocations] = useState<
-    Record<number, { amount: string; discountAmount: string; notes: string }>
+    Record<number, { amount: string; discountAmount: string; showDiscount: boolean; notes: string }>
   >({});
 
   // Auto-allocation mode (True by default, auto-distributes FIFO when amount changes)
@@ -136,9 +136,9 @@ export const PaymentFormPage: React.FC = () => {
 
       setInvoices(unSettled);
 
-      const initialMap: Record<number, { amount: string; discountAmount: string; notes: string }> = {};
+      const initialMap: Record<number, { amount: string; discountAmount: string; showDiscount: boolean; notes: string }> = {};
       unSettled.forEach((inv) => {
-        initialMap[inv.id] = { amount: '', discountAmount: '', notes: '' };
+        initialMap[inv.id] = { amount: '', discountAmount: '', showDiscount: false, notes: '' };
       });
 
       if (targetInvoiceId && !targetApplied) {
@@ -147,6 +147,7 @@ export const PaymentFormPage: React.FC = () => {
           initialMap[targetInvoiceId] = {
             amount: found.outstanding.toString(),
             discountAmount: '',
+            showDiscount: false,
             notes: `Pelunasan Faktur ${found.number}`,
           };
           setAutoAllocMode(false);
@@ -166,21 +167,36 @@ export const PaymentFormPage: React.FC = () => {
     }
   };
 
+  // Integer-sen helpers to avoid IEEE 754 float drift on currency comparisons
+  const toSen = (val: number) => Math.round(val * 100);
+  const roundCurrency = (val: number) => Math.round(val * 100) / 100;
+
   // Calculations
   const currentCustomer = customers.find((c) => c.id === Number(selectedCustomerId));
   const cashNum = useExternal ? (parseFloat(cashAmount) || 0) : 0;
   const depositNum = useDeposit ? (parseFloat(depositAmount) || 0) : 0;
-  const totalPaymentNum = cashNum + depositNum;
+  const totalPaymentNum = roundCurrency(cashNum + depositNum);
 
-  const totalAllocatedNum = Object.values(allocations).reduce((acc, curr) => {
-    return acc + (parseFloat(curr.amount) || 0);
-  }, 0);
-  const totalDiscountNum = Object.values(allocations).reduce((acc, curr) => {
-    return acc + (parseFloat(curr.discountAmount) || 0);
-  }, 0);
-  const totalSettledNum = totalAllocatedNum + totalDiscountNum;
-  const excessNum = Math.max(0, totalPaymentNum - totalAllocatedNum);
-  const isOverAllocated = totalAllocatedNum > totalPaymentNum;
+  const totalAllocatedNum = roundCurrency(
+    Object.values(allocations).reduce((acc, curr) => {
+      return acc + (parseFloat(curr.amount) || 0);
+    }, 0)
+  );
+  const totalDiscountNum = roundCurrency(
+    Object.values(allocations).reduce((acc, curr) => {
+      return acc + (parseFloat(curr.discountAmount) || 0);
+    }, 0)
+  );
+  const totalSettledNum = roundCurrency(totalAllocatedNum + totalDiscountNum);
+  const excessNum = roundCurrency(Math.max(0, totalPaymentNum - totalAllocatedNum));
+  const isOverAllocated = toSen(totalAllocatedNum) > toSen(totalPaymentNum);
+  const hasOverSettledInvoice = invoices.some((inv) => {
+    const a = allocations[inv.id];
+    if (!a) return false;
+    const allocVal = parseFloat(a.amount) || 0;
+    const discVal = parseFloat(a.discountAmount) || 0;
+    return toSen(allocVal + discVal) > toSen(inv.outstanding);
+  });
 
   // Toggle External Kas/Bank
   const handleToggleExternal = () => {
@@ -317,16 +333,17 @@ export const PaymentFormPage: React.FC = () => {
     if (!autoAllocMode || invoices.length === 0) return;
 
     let remaining = totalPaymentNum;
-    const newAlloc: Record<number, { amount: string; discountAmount: string; notes: string }> = {};
+    const newAlloc: Record<number, { amount: string; discountAmount: string; showDiscount: boolean; notes: string }> = {};
 
     for (const inv of invoices) {
-      const fill = Math.min(inv.outstanding, remaining);
+      const fill = roundCurrency(Math.min(inv.outstanding, remaining));
       newAlloc[inv.id] = {
         amount: fill > 0 ? fill.toString() : '',
         discountAmount: '',
+        showDiscount: false,
         notes: allocations[inv.id]?.notes || '',
       };
-      remaining = Math.max(0, remaining - fill);
+      remaining = roundCurrency(Math.max(0, remaining - fill));
     }
 
     setAllocations(newAlloc);
@@ -339,16 +356,26 @@ export const PaymentFormPage: React.FC = () => {
     const newAlloc = Math.max(0, parseFloat(val) || 0);
 
     setAllocations((prev) => {
-      const cur = prev[invoiceId] || { amount: '', discountAmount: '', notes: '' };
+      const cur = prev[invoiceId] || { amount: '', discountAmount: '', showDiscount: false, notes: '' };
       const curDisc = parseFloat(cur.discountAmount) || 0;
       let nextDiscStr = cur.discountAmount || '';
-      if (curDisc > 0 && inv) {
-        if (!val || newAlloc >= inv.outstanding) {
+      let nextShowDisc = cur.showDiscount;
+
+      if (inv && toSen(newAlloc) >= toSen(inv.outstanding)) {
+        nextDiscStr = '';
+        nextShowDisc = false;
+      } else if (!val && curDisc === 0) {
+        nextDiscStr = '';
+        nextShowDisc = false;
+      } else if (curDisc > 0 && inv) {
+        if (!val) {
           nextDiscStr = '';
+          nextShowDisc = false;
         } else {
-          const maxDisc = Math.max(0, inv.outstanding - newAlloc);
-          const clamped = Math.min(curDisc, maxDisc);
-          nextDiscStr = clamped > 0 ? clamped.toString() : '';
+          const maxDisc = roundCurrency(Math.max(0, inv.outstanding - newAlloc));
+          const clamped = toSen(curDisc) > toSen(maxDisc) ? maxDisc : curDisc;
+          nextDiscStr = toSen(clamped) > 0 ? clamped.toString() : '';
+          nextShowDisc = toSen(clamped) > 0;
         }
       }
       return {
@@ -357,6 +384,7 @@ export const PaymentFormPage: React.FC = () => {
           ...cur,
           amount: val,
           discountAmount: nextDiscStr,
+          showDiscount: nextShowDisc,
         },
       };
     });
@@ -366,21 +394,36 @@ export const PaymentFormPage: React.FC = () => {
   const handleToggleWriteOffRemainder = (invoice: Invoice) => {
     setAutoAllocMode(false);
     setAllocations((prev) => {
-      const cur = prev[invoice.id] || { amount: '', discountAmount: '', notes: '' };
+      const cur = prev[invoice.id] || { amount: '', discountAmount: '', showDiscount: false, notes: '' };
       const allocVal = Math.max(0, parseFloat(cur.amount) || 0);
       const curDisc = parseFloat(cur.discountAmount) || 0;
-      if (curDisc > 0) {
+      if (cur.showDiscount || toSen(curDisc) > 0) {
         return {
           ...prev,
-          [invoice.id]: { ...cur, discountAmount: '' },
+          [invoice.id]: { ...cur, discountAmount: '', showDiscount: false },
         };
       }
-      const rem = Math.max(0, invoice.outstanding - allocVal);
+      const rem = roundCurrency(Math.max(0, invoice.outstanding - allocVal));
       return {
         ...prev,
         [invoice.id]: {
           ...cur,
-          discountAmount: rem > 0 ? rem.toString() : '',
+          discountAmount: toSen(rem) > 0 ? rem.toString() : '',
+          showDiscount: toSen(rem) > 0,
+        },
+      };
+    });
+  };
+
+  const handleOpenEmptyDiscountEditor = (invoiceId: number) => {
+    setAutoAllocMode(false);
+    setAllocations((prev) => {
+      const cur = prev[invoiceId] || { amount: '', discountAmount: '', showDiscount: false, notes: '' };
+      return {
+        ...prev,
+        [invoiceId]: {
+          ...cur,
+          showDiscount: true,
         },
       };
     });
@@ -389,12 +432,13 @@ export const PaymentFormPage: React.FC = () => {
   const handleDiscountChange = (invoiceId: number, val: string) => {
     setAutoAllocMode(false);
     setAllocations((prev) => {
-      const cur = prev[invoiceId] || { amount: '', discountAmount: '', notes: '' };
+      const cur = prev[invoiceId] || { amount: '', discountAmount: '', showDiscount: false, notes: '' };
       return {
         ...prev,
         [invoiceId]: {
           ...cur,
           discountAmount: val,
+          showDiscount: true,
         },
       };
     });
@@ -404,7 +448,7 @@ export const PaymentFormPage: React.FC = () => {
     setAllocations((prev) => ({
       ...prev,
       [invoiceId]: {
-        ...(prev[invoiceId] || { amount: '', discountAmount: '', notes: '' }),
+        ...(prev[invoiceId] || { amount: '', discountAmount: '', showDiscount: false, notes: '' }),
         notes: val,
       },
     }));
@@ -414,16 +458,17 @@ export const PaymentFormPage: React.FC = () => {
   const handleResetToAuto = () => {
     setAutoAllocMode(true);
     let remaining = totalPaymentNum;
-    const newAlloc: Record<number, { amount: string; discountAmount: string; notes: string }> = {};
+    const newAlloc: Record<number, { amount: string; discountAmount: string; showDiscount: boolean; notes: string }> = {};
 
     for (const inv of invoices) {
-      const fill = Math.min(inv.outstanding, remaining);
+      const fill = roundCurrency(Math.min(inv.outstanding, remaining));
       newAlloc[inv.id] = {
         amount: fill > 0 ? fill.toString() : '',
         discountAmount: '',
+        showDiscount: false,
         notes: allocations[inv.id]?.notes || '',
       };
-      remaining = Math.max(0, remaining - fill);
+      remaining = roundCurrency(Math.max(0, remaining - fill));
     }
 
     setAllocations(newAlloc);
@@ -432,9 +477,9 @@ export const PaymentFormPage: React.FC = () => {
   // Clear all allocations (e.g. if user wants full amount to go to Deposit Customer)
   const handleClearAllocations = () => {
     setAutoAllocMode(false);
-    const cleared: Record<number, { amount: string; discountAmount: string; notes: string }> = {};
+    const cleared: Record<number, { amount: string; discountAmount: string; showDiscount: boolean; notes: string }> = {};
     invoices.forEach((inv) => {
-      cleared[inv.id] = { amount: '', discountAmount: '', notes: allocations[inv.id]?.notes || '' };
+      cleared[inv.id] = { amount: '', discountAmount: '', showDiscount: false, notes: allocations[inv.id]?.notes || '' };
     });
     setAllocations(cleared);
   };
@@ -459,11 +504,12 @@ export const PaymentFormPage: React.FC = () => {
       setCashAmount(needed.toString());
     }
 
-    const newMap: Record<number, { amount: string; discountAmount: string; notes: string }> = {};
+    const newMap: Record<number, { amount: string; discountAmount: string; showDiscount: boolean; notes: string }> = {};
     invoices.forEach((inv) => {
       newMap[inv.id] = {
         amount: inv.id === invoice.id ? invoice.outstanding.toString() : '',
         discountAmount: '',
+        showDiscount: false,
         notes: allocations[inv.id]?.notes || '',
       };
     });
@@ -501,13 +547,13 @@ export const PaymentFormPage: React.FC = () => {
 
     if (useDeposit) {
       const depositBalance = currentCustomer?.depositBalance || 0;
-      if (depositNum > depositBalance) {
+      if (toSen(depositNum) > toSen(depositBalance)) {
         setErrorMessage(
           `Nominal potongan deposit (Rp ${depositNum.toLocaleString('id-ID')}) melebihi saldo deposit tersedia (Rp ${depositBalance.toLocaleString('id-ID')})`
         );
         return;
       }
-      if (depositNum > totalAllocatedNum) {
+      if (toSen(depositNum) > toSen(totalAllocatedNum)) {
         setErrorMessage(
           `Nominal potongan saldo deposit (Rp ${depositNum.toLocaleString('id-ID')}) tidak boleh melebihi total faktur yang dialokasikan (Rp ${totalAllocatedNum.toLocaleString('id-ID')})`
         );
@@ -519,14 +565,14 @@ export const PaymentFormPage: React.FC = () => {
     for (const [invId, data] of Object.entries(allocations)) {
       const val = parseFloat(data.amount) || 0;
       const discVal = parseFloat(data.discountAmount) || 0;
-      if (val < 0 || discVal < 0) {
+      if (toSen(val) < 0 || toSen(discVal) < 0) {
         setErrorMessage('Nominal alokasi dan potongan pelunasan tidak boleh negatif');
         return;
       }
       const inv = invoices.find((i) => i.id === Number(invId));
-      if (inv && val + discVal > inv.outstanding) {
+      if (inv && toSen(val + discVal) > toSen(inv.outstanding)) {
         setErrorMessage(
-          `Total alokasi + potongan untuk Faktur ${inv.number} (Rp ${(val + discVal).toLocaleString('id-ID')}) melebihi sisa tagihan (Rp ${inv.outstanding.toLocaleString('id-ID')})`
+          `Total alokasi + potongan untuk Faktur ${inv.number} (Rp ${roundCurrency(val + discVal).toLocaleString('id-ID')}) melebihi sisa tagihan (Rp ${inv.outstanding.toLocaleString('id-ID')})`
         );
         return;
       }
@@ -597,7 +643,7 @@ export const PaymentFormPage: React.FC = () => {
   }
 
   return (
-    <form onSubmit={handleOpenConfirmModal} className="max-w-5xl mx-auto space-y-6 pb-12">
+    <form onSubmit={handleOpenConfirmModal} noValidate className="max-w-5xl mx-auto space-y-6 pb-12">
       {/* Clean Page Header */}
       <div className="flex items-start gap-3">
         <button
@@ -1034,19 +1080,27 @@ export const PaymentFormPage: React.FC = () => {
                 {/* Mobile View (< 640px) */}
                 <div className="block sm:hidden space-y-3">
                   {invoices.map((inv) => {
-                    const allocData = allocations[inv.id] || { amount: '', discountAmount: '', notes: '' };
+                    const allocData = allocations[inv.id] || { amount: '', discountAmount: '', showDiscount: false, notes: '' };
                     const allocNum = parseFloat(allocData.amount) || 0;
                     const discNum = parseFloat(allocData.discountAmount) || 0;
-                    const settledNum = allocNum + discNum;
-                    const remainingGap = Math.max(0, inv.outstanding - allocNum);
-                    const exceeds = settledNum > inv.outstanding;
-                    const isFullyCovered = settledNum === inv.outstanding && settledNum > 0;
-                    const isPartiallyCovered = settledNum > 0 && settledNum < inv.outstanding;
+                    const settledNum = roundCurrency(allocNum + discNum);
+                    const remainingGap = roundCurrency(Math.max(0, inv.outstanding - allocNum));
+                    const exceeds = toSen(settledNum) > toSen(inv.outstanding);
+                    const isFullyCovered = toSen(settledNum) === toSen(inv.outstanding) && toSen(settledNum) > 0;
+                    const isPartiallyCovered = toSen(settledNum) > 0 && toSen(settledNum) < toSen(inv.outstanding);
+                    const showDiscountEditor = allocData.showDiscount || toSen(discNum) > 0;
                     const canOfferWriteOff =
                       !exceeds &&
-                      discNum === 0 &&
-                      remainingGap > 0 &&
-                      (allocNum > 0 || (allocNum === 0 && totalAllocatedNum > 0));
+                      !showDiscountEditor &&
+                      toSen(remainingGap) > 0 &&
+                      toSen(allocNum) > 0 &&
+                      toSen(allocNum) < toSen(inv.outstanding);
+                    const canOfferQuietWriteOff =
+                      !exceeds &&
+                      !showDiscountEditor &&
+                      toSen(remainingGap) > 0 &&
+                      toSen(allocNum) === 0 &&
+                      toSen(totalAllocatedNum) > 0;
 
                     return (
                       <div
@@ -1145,12 +1199,32 @@ export const PaymentFormPage: React.FC = () => {
                               </button>
                             )}
 
-                            {discNum > 0 && (
-                              <div className="mt-1.5 p-2 rounded-lg bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-900 space-y-1">
+                            {canOfferQuietWriteOff && (
+                              <div className="mt-1 flex justify-end">
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEmptyDiscountEditor(inv.id)}
+                                  className="text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-teal-700 dark:hover:text-teal-400 hover:underline underline-offset-2 transition-colors"
+                                >
+                                  + Tambah potongan
+                                </button>
+                              </div>
+                            )}
+
+                            {showDiscountEditor && (
+                              <div
+                                className={`mt-1.5 p-2 rounded-lg border space-y-1 ${
+                                  exceeds
+                                    ? 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800'
+                                    : 'bg-teal-50/70 dark:bg-teal-950/30 border-teal-200 dark:border-teal-900'
+                                }`}
+                              >
                                 <div className="flex items-center justify-between gap-2">
                                   <label
                                     htmlFor={`mobile-disc-${inv.id}`}
-                                    className="text-[11px] font-medium text-teal-800 dark:text-teal-300"
+                                    className={`text-[11px] font-medium ${
+                                      exceeds ? 'text-rose-800 dark:text-rose-300' : 'text-teal-800 dark:text-teal-300'
+                                    }`}
                                   >
                                     Potongan / Diikhlaskan (Rp)
                                   </label>
@@ -1169,10 +1243,20 @@ export const PaymentFormPage: React.FC = () => {
                                   min="0"
                                   max={remainingGap}
                                   step="any"
+                                  aria-invalid={exceeds}
                                   value={allocData.discountAmount}
                                   onChange={(e) => handleDiscountChange(inv.id, e.target.value)}
-                                  className="w-full px-2.5 py-1 text-right tabular-nums font-semibold text-xs rounded-md border border-teal-300 dark:border-teal-800 bg-white dark:bg-slate-900 text-teal-900 dark:text-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                                  className={`w-full px-2.5 py-1 text-right tabular-nums font-semibold text-xs rounded-md border bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 ${
+                                    exceeds
+                                      ? 'border-rose-500 text-rose-700 dark:text-rose-300 focus:ring-rose-500/20'
+                                      : 'border-teal-300 dark:border-teal-800 text-teal-900 dark:text-teal-200 focus:ring-teal-500/20'
+                                  }`}
                                 />
+                                {exceeds && (
+                                  <p className="text-[10.5px] font-medium text-rose-700 dark:text-rose-400 tabular-nums">
+                                    Melebihi sisa tagihan (maks {formatCurrency(remainingGap)})
+                                  </p>
+                                )}
                               </div>
                             )}
                           </div>
@@ -1205,19 +1289,27 @@ export const PaymentFormPage: React.FC = () => {
                     </thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                       {invoices.map((inv) => {
-                        const allocData = allocations[inv.id] || { amount: '', discountAmount: '', notes: '' };
+                        const allocData = allocations[inv.id] || { amount: '', discountAmount: '', showDiscount: false, notes: '' };
                         const allocNum = parseFloat(allocData.amount) || 0;
                         const discNum = parseFloat(allocData.discountAmount) || 0;
-                        const settledNum = allocNum + discNum;
-                        const remainingGap = Math.max(0, inv.outstanding - allocNum);
-                        const exceeds = settledNum > inv.outstanding;
-                        const isFullyCovered = settledNum === inv.outstanding && settledNum > 0;
-                        const isPartiallyCovered = settledNum > 0 && settledNum < inv.outstanding;
+                        const settledNum = roundCurrency(allocNum + discNum);
+                        const remainingGap = roundCurrency(Math.max(0, inv.outstanding - allocNum));
+                        const exceeds = toSen(settledNum) > toSen(inv.outstanding);
+                        const isFullyCovered = toSen(settledNum) === toSen(inv.outstanding) && toSen(settledNum) > 0;
+                        const isPartiallyCovered = toSen(settledNum) > 0 && toSen(settledNum) < toSen(inv.outstanding);
+                        const showDiscountEditor = allocData.showDiscount || toSen(discNum) > 0;
                         const canOfferWriteOff =
                           !exceeds &&
-                          discNum === 0 &&
-                          remainingGap > 0 &&
-                          (allocNum > 0 || (allocNum === 0 && totalAllocatedNum > 0));
+                          !showDiscountEditor &&
+                          toSen(remainingGap) > 0 &&
+                          toSen(allocNum) > 0 &&
+                          toSen(allocNum) < toSen(inv.outstanding);
+                        const canOfferQuietWriteOff =
+                          !exceeds &&
+                          !showDiscountEditor &&
+                          toSen(remainingGap) > 0 &&
+                          toSen(allocNum) === 0 &&
+                          toSen(totalAllocatedNum) > 0;
 
                         return (
                           <tr key={inv.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
@@ -1300,12 +1392,35 @@ export const PaymentFormPage: React.FC = () => {
                                   </div>
                                 )}
 
-                                {discNum > 0 && (
-                                  <div className="p-1.5 rounded-lg bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-900 space-y-1">
+                                {canOfferQuietWriteOff && (
+                                  <div className="flex justify-end">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleOpenEmptyDiscountEditor(inv.id)}
+                                      className="text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-teal-700 dark:hover:text-teal-400 hover:underline underline-offset-2 transition-colors"
+                                    >
+                                      + Tambah potongan
+                                    </button>
+                                  </div>
+                                )}
+
+                                {showDiscountEditor && (
+                                  <div
+                                    className={`p-1.5 rounded-lg border space-y-1 ${
+                                      exceeds
+                                        ? 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800'
+                                        : 'bg-teal-50/70 dark:bg-teal-950/30 border-teal-200 dark:border-teal-900'
+                                    }`}
+                                  >
                                     <div className="flex items-center justify-between gap-1 text-[10.5px]">
-                                      <span className="font-medium text-teal-800 dark:text-teal-300">
+                                      <label
+                                        htmlFor={`desktop-disc-${inv.id}`}
+                                        className={`font-medium ${
+                                          exceeds ? 'text-rose-800 dark:text-rose-300' : 'text-teal-800 dark:text-teal-300'
+                                        }`}
+                                      >
                                         Diikhlaskan (Rp)
-                                      </span>
+                                      </label>
                                       <button
                                         type="button"
                                         onClick={() => handleToggleWriteOffRemainder(inv)}
@@ -1316,15 +1431,26 @@ export const PaymentFormPage: React.FC = () => {
                                       </button>
                                     </div>
                                     <input
+                                      id={`desktop-disc-${inv.id}`}
                                       type="number"
                                       min="0"
                                       max={remainingGap}
                                       step="any"
+                                      aria-invalid={exceeds}
                                       aria-label={`Potongan pelunasan untuk ${inv.number}`}
                                       value={allocData.discountAmount}
                                       onChange={(e) => handleDiscountChange(inv.id, e.target.value)}
-                                      className="w-full px-2 py-1 text-right tabular-nums font-semibold text-xs rounded-md border border-teal-300 dark:border-teal-800 bg-white dark:bg-slate-900 text-teal-900 dark:text-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                                      className={`w-full px-2 py-1 text-right tabular-nums font-semibold text-xs rounded-md border bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 ${
+                                        exceeds
+                                          ? 'border-rose-500 text-rose-700 dark:text-rose-300 focus:ring-rose-500/20'
+                                          : 'border-teal-300 dark:border-teal-800 text-teal-900 dark:text-teal-200 focus:ring-teal-500/20'
+                                      }`}
                                     />
+                                    {exceeds && (
+                                      <p className="text-[10px] font-medium text-rose-700 dark:text-rose-400 tabular-nums text-right">
+                                        Maks {formatCurrency(remainingGap)}
+                                      </p>
+                                    )}
                                   </div>
                                 )}
                               </div>
@@ -1435,6 +1561,15 @@ export const PaymentFormPage: React.FC = () => {
                 </div>
               )}
 
+              {hasOverSettledInvoice && (
+                <div className="p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-lg text-rose-800 dark:text-rose-300 text-xs flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
+                  <span>
+                    Ada faktur dengan total alokasi + potongan melebihi sisa tagihannya. Sesuaikan nominal terlebih dahulu.
+                  </span>
+                </div>
+              )}
+
               {/* Primary Action Row */}
               <div className="pt-3 mt-1 border-t border-slate-200 dark:border-slate-800 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
                 <button
@@ -1446,7 +1581,7 @@ export const PaymentFormPage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmitting || isOverAllocated || !selectedCustomerId || totalPaymentNum <= 0}
+                  disabled={isSubmitting || isOverAllocated || hasOverSettledInvoice || !selectedCustomerId || totalPaymentNum <= 0}
                   className="w-full sm:w-auto px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap text-center"
                 >
                   Simpan Pembayaran
@@ -1626,12 +1761,20 @@ export const PaymentFormPage: React.FC = () => {
                   </span>
                 </div>
                 {totalDiscountNum > 0 && (
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="text-teal-700 dark:text-teal-400 font-medium">Potongan / Diikhlaskan</span>
-                    <span className="font-semibold text-teal-700 dark:text-teal-400 tabular-nums text-right">
-                      {formatCurrency(totalDiscountNum)}
-                    </span>
-                  </div>
+                  <>
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-teal-700 dark:text-teal-400 font-medium">Potongan / Diikhlaskan</span>
+                      <span className="font-semibold text-teal-700 dark:text-teal-400 tabular-nums text-right">
+                        {formatCurrency(totalDiscountNum)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 text-slate-500 dark:text-slate-400">
+                      <span>Total Tagihan Terselesaikan</span>
+                      <span className="font-semibold text-slate-800 dark:text-slate-200 tabular-nums text-right">
+                        {formatCurrency(totalSettledNum)}
+                      </span>
+                    </div>
+                  </>
                 )}
                 {excessNum > 0 && (
                   <div className="flex items-center justify-between gap-4">

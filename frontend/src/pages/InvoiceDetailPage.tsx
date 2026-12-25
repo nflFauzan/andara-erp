@@ -677,7 +677,7 @@ export const InvoiceDetailPage: React.FC = () => {
                         <td className="py-3 px-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
                           <div>{formatCurrency(p.amount)}</div>
                           {Number(p.discountAmount || 0) > 0 && (
-                            <div className="text-[10.5px] font-semibold text-teal-600 dark:text-teal-400 mt-0.5">
+                            <div className="text-[10.5px] font-semibold text-teal-700 dark:text-teal-400 mt-0.5">
                               + Potongan {formatCurrency(p.discountAmount || 0)}
                             </div>
                           )}
