@@ -23,6 +23,9 @@ public class PaymentAllocation {
     @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal amount = BigDecimal.ZERO;
 
+    @Column(name = "discount_amount", nullable = false, precision = 15, scale = 2)
+    private BigDecimal discountAmount = BigDecimal.ZERO;
+
     @Column(columnDefinition = "TEXT")
     private String notes;
 
@@ -36,9 +39,14 @@ public class PaymentAllocation {
     }
 
     public PaymentAllocation(Payment payment, Invoice invoice, BigDecimal amount, String notes, String createdBy) {
+        this(payment, invoice, amount, BigDecimal.ZERO, notes, createdBy);
+    }
+
+    public PaymentAllocation(Payment payment, Invoice invoice, BigDecimal amount, BigDecimal discountAmount, String notes, String createdBy) {
         this.payment = payment;
         this.invoice = invoice;
-        this.amount = amount;
+        this.amount = amount != null ? amount : BigDecimal.ZERO;
+        this.discountAmount = discountAmount != null ? discountAmount : BigDecimal.ZERO;
         this.notes = notes;
         this.createdBy = createdBy;
     }
@@ -48,6 +56,18 @@ public class PaymentAllocation {
         if (createdAt == null) {
             createdAt = OffsetDateTime.now();
         }
+        if (amount == null) {
+            amount = BigDecimal.ZERO;
+        }
+        if (discountAmount == null) {
+            discountAmount = BigDecimal.ZERO;
+        }
+    }
+
+    public BigDecimal getTotalSettled() {
+        BigDecimal base = amount != null ? amount : BigDecimal.ZERO;
+        BigDecimal disc = discountAmount != null ? discountAmount : BigDecimal.ZERO;
+        return base.add(disc);
     }
 
     // Getters and Setters
@@ -81,7 +101,15 @@ public class PaymentAllocation {
     }
 
     public void setAmount(BigDecimal amount) {
-        this.amount = amount;
+        this.amount = amount != null ? amount : BigDecimal.ZERO;
+    }
+
+    public BigDecimal getDiscountAmount() {
+        return discountAmount != null ? discountAmount : BigDecimal.ZERO;
+    }
+
+    public void setDiscountAmount(BigDecimal discountAmount) {
+        this.discountAmount = discountAmount != null ? discountAmount : BigDecimal.ZERO;
     }
 
     public String getNotes() {

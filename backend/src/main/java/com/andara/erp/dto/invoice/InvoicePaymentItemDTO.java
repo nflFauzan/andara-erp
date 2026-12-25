@@ -13,6 +13,7 @@ public class InvoicePaymentItemDTO {
     private PaymentMethod paymentMethod;
     private String paymentMethodLabel;
     private BigDecimal amount;
+    private BigDecimal discountAmount = BigDecimal.ZERO;
     private String notes;
 
     public InvoicePaymentItemDTO() {
@@ -72,6 +73,14 @@ public class InvoicePaymentItemDTO {
 
     public void setAmount(BigDecimal amount) {
         this.amount = amount;
+    }
+
+    public BigDecimal getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(BigDecimal discountAmount) {
+        this.discountAmount = discountAmount != null ? discountAmount : BigDecimal.ZERO;
     }
 
     public String getNotes() {

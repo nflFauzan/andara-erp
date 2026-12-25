@@ -10,8 +10,11 @@ public class AllocationItemRequest {
     private Long invoiceId;
 
     @NotNull(message = "Nominal alokasi wajib diisi")
-    @DecimalMin(value = "0.01", message = "Nominal alokasi minimal 0.01")
+    @DecimalMin(value = "0.00", message = "Nominal alokasi tidak boleh negatif")
     private BigDecimal amount;
+
+    @DecimalMin(value = "0.00", message = "Nominal potongan pelunasan tidak boleh negatif")
+    private BigDecimal discountAmount = BigDecimal.ZERO;
 
     private String notes;
 
@@ -29,6 +32,13 @@ public class AllocationItemRequest {
         this.notes = notes;
     }
 
+    public AllocationItemRequest(Long invoiceId, BigDecimal amount, BigDecimal discountAmount, String notes) {
+        this.invoiceId = invoiceId;
+        this.amount = amount;
+        this.discountAmount = discountAmount != null ? discountAmount : BigDecimal.ZERO;
+        this.notes = notes;
+    }
+
     public Long getInvoiceId() {
         return invoiceId;
     }
@@ -43,6 +53,14 @@ public class AllocationItemRequest {
 
     public void setAmount(BigDecimal amount) {
         this.amount = amount;
+    }
+
+    public BigDecimal getDiscountAmount() {
+        return discountAmount != null ? discountAmount : BigDecimal.ZERO;
+    }
+
+    public void setDiscountAmount(BigDecimal discountAmount) {
+        this.discountAmount = discountAmount != null ? discountAmount : BigDecimal.ZERO;
     }
 
     public String getNotes() {

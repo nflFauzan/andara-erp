@@ -10,6 +10,7 @@ public class InvoiceSettlementAllocationDTO {
     private LocalDate paymentDate;
     private BigDecimal paymentAmount;
     private BigDecimal allocatedAmount;
+    private BigDecimal discountAmount = BigDecimal.ZERO;
     private String paymentMethod;
     private String destinationAccount;
     private String notes;
@@ -29,11 +30,26 @@ public class InvoiceSettlementAllocationDTO {
             String destinationAccount,
             String notes
     ) {
+        this(paymentId, paymentNumber, paymentDate, paymentAmount, allocatedAmount, BigDecimal.ZERO, paymentMethod, destinationAccount, notes);
+    }
+
+    public InvoiceSettlementAllocationDTO(
+            Long paymentId,
+            String paymentNumber,
+            LocalDate paymentDate,
+            BigDecimal paymentAmount,
+            BigDecimal allocatedAmount,
+            BigDecimal discountAmount,
+            String paymentMethod,
+            String destinationAccount,
+            String notes
+    ) {
         this.paymentId = paymentId;
         this.paymentNumber = paymentNumber;
         this.paymentDate = paymentDate;
         this.paymentAmount = paymentAmount != null ? paymentAmount : BigDecimal.ZERO;
         this.allocatedAmount = allocatedAmount != null ? allocatedAmount : BigDecimal.ZERO;
+        this.discountAmount = discountAmount != null ? discountAmount : BigDecimal.ZERO;
         this.paymentMethod = paymentMethod;
         this.destinationAccount = destinationAccount;
         this.notes = notes;
@@ -53,6 +69,9 @@ public class InvoiceSettlementAllocationDTO {
 
     public BigDecimal getAllocatedAmount() { return allocatedAmount; }
     public void setAllocatedAmount(BigDecimal allocatedAmount) { this.allocatedAmount = allocatedAmount; }
+
+    public BigDecimal getDiscountAmount() { return discountAmount; }
+    public void setDiscountAmount(BigDecimal discountAmount) { this.discountAmount = discountAmount != null ? discountAmount : BigDecimal.ZERO; }
 
     public String getPaymentMethod() { return paymentMethod; }
     public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }

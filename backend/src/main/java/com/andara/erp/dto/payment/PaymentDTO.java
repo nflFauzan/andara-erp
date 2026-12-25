@@ -21,6 +21,7 @@ public class PaymentDTO {
     private BigDecimal cashAmount;
     private BigDecimal depositAmount;
     private BigDecimal allocatedAmount;
+    private BigDecimal totalDiscountAmount = BigDecimal.ZERO;
     private BigDecimal excessAmount;
     private PaymentMethod paymentMethod;
     private String destinationAccount;
@@ -114,6 +115,14 @@ public class PaymentDTO {
 
     public void setAllocatedAmount(BigDecimal allocatedAmount) {
         this.allocatedAmount = allocatedAmount;
+    }
+
+    public BigDecimal getTotalDiscountAmount() {
+        return totalDiscountAmount;
+    }
+
+    public void setTotalDiscountAmount(BigDecimal totalDiscountAmount) {
+        this.totalDiscountAmount = totalDiscountAmount != null ? totalDiscountAmount : BigDecimal.ZERO;
     }
 
     public BigDecimal getExcessAmount() {

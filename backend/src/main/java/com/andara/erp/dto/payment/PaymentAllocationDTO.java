@@ -16,6 +16,7 @@ public class PaymentAllocationDTO {
     private BigDecimal invoicePaidAmount;
     private BigDecimal invoiceOutstanding;
     private BigDecimal allocatedAmount;
+    private BigDecimal discountAmount = BigDecimal.ZERO;
     private String notes;
     private OffsetDateTime createdAt;
     private String createdBy;
@@ -101,6 +102,14 @@ public class PaymentAllocationDTO {
 
     public void setAllocatedAmount(BigDecimal allocatedAmount) {
         this.allocatedAmount = allocatedAmount;
+    }
+
+    public BigDecimal getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(BigDecimal discountAmount) {
+        this.discountAmount = discountAmount != null ? discountAmount : BigDecimal.ZERO;
     }
 
     public String getNotes() {

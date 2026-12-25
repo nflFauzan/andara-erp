@@ -109,6 +109,15 @@ public class Payment {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
+    public BigDecimal getTotalDiscountAmount() {
+        if (allocations == null || allocations.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+        return allocations.stream()
+                .map(PaymentAllocation::getDiscountAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
     public BigDecimal getExcessAmount() {
         if (amount == null) return BigDecimal.ZERO;
         return amount.subtract(getAllocatedAmount()).max(BigDecimal.ZERO);
