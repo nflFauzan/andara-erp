@@ -1077,6 +1077,7 @@ public class RekapService {
                             pay.getDate(),
                             pay.getAmount(),
                             pa.getAmount(),
+                            pa.getDiscountAmount(),
                             pay.getPaymentMethod() != null ? pay.getPaymentMethod().name() : "OTHER",
                             pay.getDestinationAccount(),
                             pa.getNotes()

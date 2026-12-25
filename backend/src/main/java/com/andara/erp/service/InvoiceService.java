@@ -105,6 +105,7 @@ public class InvoiceService {
                     pDto.setPaymentMethod(alloc.getPayment().getPaymentMethod());
                     pDto.setPaymentMethodLabel(alloc.getPayment().getPaymentMethod() != null ? alloc.getPayment().getPaymentMethod().getLabel() : "Transfer");
                     pDto.setAmount(alloc.getAmount());
+                    pDto.setDiscountAmount(alloc.getDiscountAmount());
                     pDto.setNotes(alloc.getNotes());
                     paymentDTOs.add(pDto);
                 }

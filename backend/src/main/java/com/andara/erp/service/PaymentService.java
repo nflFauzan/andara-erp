@@ -20,7 +20,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -128,13 +130,31 @@ public class PaymentService {
 
         // 1. Calculate and validate allocations
         BigDecimal totalAllocated = BigDecimal.ZERO;
+        BigDecimal totalDiscount = BigDecimal.ZERO;
         List<AllocationItemRequest> allocationRequests = request.getAllocations() != null ? request.getAllocations() : new ArrayList<>();
+        Set<Long> seenInvoiceIds = new HashSet<>();
 
         for (AllocationItemRequest item : allocationRequests) {
-            if (item.getAmount() == null || item.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
-                throw new AppException(ErrorCode.INVALID_REQUEST, "Nominal alokasi harus lebih dari 0");
+            if (item.getInvoiceId() == null) {
+                throw new AppException(ErrorCode.INVALID_REQUEST, "Invoice wajib dipilih untuk alokasi");
             }
-            totalAllocated = totalAllocated.add(item.getAmount());
+            if (!seenInvoiceIds.add(item.getInvoiceId())) {
+                throw new AppException(ErrorCode.INVALID_REQUEST, "Faktur yang sama tidak boleh dialokasikan lebih dari satu kali dalam satu pembayaran");
+            }
+            BigDecimal itemAmount = item.getAmount() != null ? item.getAmount() : BigDecimal.ZERO;
+            BigDecimal itemDiscount = item.getDiscountAmount() != null ? item.getDiscountAmount() : BigDecimal.ZERO;
+
+            if (itemAmount.compareTo(BigDecimal.ZERO) < 0) {
+                throw new AppException(ErrorCode.INVALID_REQUEST, "Nominal alokasi tidak boleh negatif");
+            }
+            if (itemDiscount.compareTo(BigDecimal.ZERO) < 0) {
+                throw new AppException(ErrorCode.INVALID_REQUEST, "Nominal potongan pelunasan tidak boleh negatif");
+            }
+            if (itemAmount.add(itemDiscount).compareTo(BigDecimal.ZERO) <= 0) {
+                throw new AppException(ErrorCode.INVALID_REQUEST, "Nominal alokasi atau potongan pelunasan harus lebih dari 0");
+            }
+            totalAllocated = totalAllocated.add(itemAmount);
+            totalDiscount = totalDiscount.add(itemDiscount);
         }
 
         // Invariant: SUM(payment allocations) <= payment.amount
@@ -220,11 +240,15 @@ public class PaymentService {
                 throw new AppException(ErrorCode.INVOICE_ALREADY_PAID, "Faktur " + invoice.getNumber() + " sudah lunas");
             }
 
+            BigDecimal itemAmount = item.getAmount() != null ? item.getAmount() : BigDecimal.ZERO;
+            BigDecimal itemDiscount = item.getDiscountAmount() != null ? item.getDiscountAmount() : BigDecimal.ZERO;
+            BigDecimal totalSettled = itemAmount.add(itemDiscount);
+
             BigDecimal outstanding = invoice.getOutstanding();
-            if (item.getAmount().compareTo(outstanding) > 0) {
+            if (totalSettled.compareTo(outstanding) > 0) {
                 throw new AppException(
                         ErrorCode.INVALID_REQUEST,
-                        "Alokasi untuk Faktur " + invoice.getNumber() + " (Rp " + item.getAmount() + ") melebihi sisa tagihan (Rp " + outstanding + ")"
+                        "Total alokasi dan potongan untuk Faktur " + invoice.getNumber() + " (Rp " + totalSettled + ") melebihi sisa tagihan (Rp " + outstanding + ")"
                 );
             }
 
@@ -232,14 +256,15 @@ public class PaymentService {
             PaymentAllocation allocation = new PaymentAllocation(
                     savedPayment,
                     invoice,
-                    item.getAmount(),
+                    itemAmount,
+                    itemDiscount,
                     item.getNotes(),
                     username
             );
             savedPayment.addAllocation(allocation);
 
-            // Update invoice paidAmount and derived status
-            invoice.setPaidAmount(invoice.getPaidAmount().add(item.getAmount()));
+            // Update invoice paidAmount (settled amount = cash/deposit allocation + write-off discount) and derived status
+            invoice.setPaidAmount(invoice.getPaidAmount().add(totalSettled));
             invoice.updatePaymentStatus();
             invoiceRepository.save(invoice);
         }
@@ -271,14 +296,17 @@ public class PaymentService {
         }
 
         Payment finalPayment = paymentRepository.save(savedPayment);
+        String discountSuffix = totalDiscount.compareTo(BigDecimal.ZERO) > 0
+                ? ", Potongan/Write-off: Rp" + totalDiscount
+                : "";
         String auditDesc;
         if (cashAmount.compareTo(BigDecimal.ZERO) > 0 && depositAmount.compareTo(BigDecimal.ZERO) > 0) {
             auditDesc = "Pembayaran kombinasi dibuat: " + finalPayment.getNumber() + " total Rp" + finalPayment.getAmount() +
-                    " (Kas: Rp" + cashAmount + ", Potong Deposit: Rp" + depositAmount + ", Alokasi: Rp" + totalAllocated + ")";
+                    " (Kas: Rp" + cashAmount + ", Potong Deposit: Rp" + depositAmount + ", Alokasi: Rp" + totalAllocated + discountSuffix + ")";
         } else if (depositAmount.compareTo(BigDecimal.ZERO) > 0) {
-            auditDesc = "Pembayaran via Saldo Deposit dibuat: " + finalPayment.getNumber() + " nominal Rp" + finalPayment.getAmount() + " (Alokasi: Rp" + totalAllocated + ")";
+            auditDesc = "Pembayaran via Saldo Deposit dibuat: " + finalPayment.getNumber() + " nominal Rp" + finalPayment.getAmount() + " (Alokasi: Rp" + totalAllocated + discountSuffix + ")";
         } else {
-            auditDesc = "Pembayaran kas dibuat: " + finalPayment.getNumber() + " nominal Rp" + finalPayment.getAmount() + " (Alokasi: Rp" + totalAllocated + ", Surplus Deposit: Rp" + excess + ")";
+            auditDesc = "Pembayaran kas dibuat: " + finalPayment.getNumber() + " nominal Rp" + finalPayment.getAmount() + " (Alokasi: Rp" + totalAllocated + discountSuffix + ", Surplus Deposit: Rp" + excess + ")";
         }
         auditLogService.log("CREATE_PAYMENT", "PAYMENT", finalPayment.getId(), null, auditDesc);
         return mapToDTO(finalPayment);
@@ -329,12 +357,12 @@ public class PaymentService {
             );
         }
 
-        // Roll back invoice payments
+        // Roll back invoice payments (both real allocated amount and write-off discountAmount)
         for (PaymentAllocation allocation : payment.getAllocations()) {
             Invoice invoice = invoiceRepository.findByIdForUpdate(allocation.getInvoice().getId())
                     .orElseThrow(() -> new AppException(ErrorCode.INVOICE_NOT_FOUND, "Faktur tidak ditemukan"));
 
-            BigDecimal newPaid = invoice.getPaidAmount().subtract(allocation.getAmount()).max(BigDecimal.ZERO);
+            BigDecimal newPaid = invoice.getPaidAmount().subtract(allocation.getTotalSettled()).max(BigDecimal.ZERO);
             invoice.setPaidAmount(newPaid);
             invoice.updatePaymentStatus();
             invoiceRepository.save(invoice);
@@ -381,6 +409,7 @@ public class PaymentService {
 
         BigDecimal allocated = entity.getAllocatedAmount();
         dto.setAllocatedAmount(allocated);
+        dto.setTotalDiscountAmount(entity.getTotalDiscountAmount());
         dto.setExcessAmount(entity.getExcessAmount());
 
         List<PaymentAllocationDTO> allocationDTOs = entity.getAllocations().stream().map(a -> {
@@ -389,6 +418,7 @@ public class PaymentService {
             aDto.setPaymentId(entity.getId());
             aDto.setPaymentNumber(entity.getNumber());
             aDto.setAllocatedAmount(a.getAmount());
+            aDto.setDiscountAmount(a.getDiscountAmount());
             aDto.setNotes(a.getNotes());
             aDto.setCreatedAt(a.getCreatedAt());
             aDto.setCreatedBy(a.getCreatedBy());

@@ -68,6 +68,7 @@ class PaymentControllerTest {
 
     private Customer testCustomer;
     private Invoice testInvoice;
+    private final List<Invoice> extraTestInvoices = new ArrayList<>();
     private Set<Long> initialPaymentIds;
     private Set<Long> initialReceiptIds;
     private Set<Long> initialDepositTxIds;
@@ -80,6 +81,14 @@ class PaymentControllerTest {
             paymentAllocationRepository.deleteAll(allocs);
             invoiceRepository.deleteById(testInvoice.getId());
         }
+        for (Invoice extra : extraTestInvoices) {
+            if (extra != null && extra.getId() != null && invoiceRepository.existsById(extra.getId())) {
+                List<PaymentAllocation> allocs = paymentAllocationRepository.findByInvoiceId(extra.getId());
+                paymentAllocationRepository.deleteAll(allocs);
+                invoiceRepository.deleteById(extra.getId());
+            }
+        }
+        extraTestInvoices.clear();
 
         // Only delete receipts created during the test run
         if (initialReceiptIds != null) {
@@ -470,5 +479,185 @@ class PaymentControllerTest {
         assertEquals(InvoicePaymentStatus.PAID, updatedInvoice.getPaymentStatus());
         assertEquals(new BigDecimal("10000000.00"), updatedInvoice.getPaidAmount());
         assertEquals(BigDecimal.ZERO.setScale(2), updatedInvoice.getOutstanding());
+    }
+
+    private Invoice createExtraInvoice(BigDecimal total) {
+        Invoice inv = new Invoice();
+        inv.setCustomer(testCustomer);
+        inv.setDate(LocalDate.now());
+        inv.setDueDate(LocalDate.now().plusDays(30));
+        inv.setStatus(InvoiceStatus.ISSUED);
+        inv.setPaymentStatus(InvoicePaymentStatus.UNPAID);
+        inv.setNumber("INV-WO-" + System.nanoTime());
+        inv.setNotes("Invoice test write-off");
+
+        InvoiceDetail d = new InvoiceDetail();
+        d.setDescription("Pekerjaan Write-Off");
+        d.setQuantity(BigDecimal.ONE);
+        d.setUnit("paket");
+        d.setUnitPrice(total);
+        d.setSortOrder(1);
+        inv.addDetail(d);
+
+        Invoice saved = invoiceRepository.save(inv);
+        extraTestInvoices.add(saved);
+        return saved;
+    }
+
+    @Test
+    @WithMockUser(username = "operator", roles = {"OPERATOR"})
+    void createPayment_WithWriteOff_MarksInvoiceLunasAndKeepsCashAccurate() throws Exception {
+        Invoice inv7030 = createExtraInvoice(new BigDecimal("7030000.00"));
+        BigDecimal depositBefore = depositTransactionRepository.calculateCurrentBalanceByCustomerId(testCustomer.getId());
+        if (depositBefore == null) depositBefore = BigDecimal.ZERO;
+
+        CreatePaymentRequest req = new CreatePaymentRequest();
+        req.setCustomerId(testCustomer.getId());
+        req.setPaymentDate(LocalDate.now());
+        req.setAmount(new BigDecimal("7000000.00"));
+        req.setCashAmount(new BigDecimal("7000000.00"));
+        req.setDepositAmount(BigDecimal.ZERO);
+        req.setPaymentMethod(PaymentMethod.BANK_TRANSFER);
+        req.setReference("TRF-WO-7000");
+        req.setNotes("Pelunasan dengan pembulatan Rp 30.000");
+
+        AllocationItemRequest alloc = new AllocationItemRequest(
+                inv7030.getId(),
+                new BigDecimal("7000000.00"),
+                new BigDecimal("30000.00"),
+                "Bonus pembulatan Rp 30.000"
+        );
+        req.setAllocations(List.of(alloc));
+
+        mockMvc.perform(post("/api/pembayaran")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(req)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.amount").value(7000000.0))
+                .andExpect(jsonPath("$.data.allocatedAmount").value(7000000.0))
+                .andExpect(jsonPath("$.data.totalDiscountAmount").value(30000.0))
+                .andExpect(jsonPath("$.data.excessAmount").value(0.0))
+                .andExpect(jsonPath("$.data.allocations[0].allocatedAmount").value(7000000.0))
+                .andExpect(jsonPath("$.data.allocations[0].discountAmount").value(30000.0))
+                .andExpect(jsonPath("$.data.allocations[0].invoicePaidAmount").value(7030000.0))
+                .andExpect(jsonPath("$.data.allocations[0].invoiceOutstanding").value(0.0));
+
+        Invoice reloaded = invoiceRepository.findById(inv7030.getId()).orElseThrow();
+        assertEquals(InvoicePaymentStatus.PAID, reloaded.getPaymentStatus());
+        assertEquals(new BigDecimal("7030000.00"), reloaded.getPaidAmount());
+        assertEquals(BigDecimal.ZERO.setScale(2), reloaded.getOutstanding());
+
+        BigDecimal depositAfter = depositTransactionRepository.calculateCurrentBalanceByCustomerId(testCustomer.getId());
+        if (depositAfter == null) depositAfter = BigDecimal.ZERO;
+        assertEquals(0, depositBefore.compareTo(depositAfter));
+    }
+
+    @Test
+    @WithMockUser(username = "operator", roles = {"OPERATOR"})
+    void createPayment_WithWriteOffExceedingOutstanding_ShouldReturn400() throws Exception {
+        CreatePaymentRequest req = new CreatePaymentRequest();
+        req.setCustomerId(testCustomer.getId());
+        req.setPaymentDate(LocalDate.now());
+        req.setAmount(new BigDecimal("9500000.00"));
+        req.setPaymentMethod(PaymentMethod.BANK_TRANSFER);
+
+        AllocationItemRequest alloc = new AllocationItemRequest(
+                testInvoice.getId(),
+                new BigDecimal("9500000.00"),
+                new BigDecimal("600000.00"), // 9.5jt + 600rb = 10.1jt > 10jt outstanding
+                "Potongan melebihi sisa tagihan"
+        );
+        req.setAllocations(List.of(alloc));
+
+        mockMvc.perform(post("/api/pembayaran")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(req)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    @WithMockUser(username = "operator", roles = {"OPERATOR"})
+    void createPayment_MultiInvoiceWithPureWriteOffLine_ShouldSucceed() throws Exception {
+        Invoice smallRem = createExtraInvoice(new BigDecimal("30000.00"));
+
+        CreatePaymentRequest req = new CreatePaymentRequest();
+        req.setCustomerId(testCustomer.getId());
+        req.setPaymentDate(LocalDate.now());
+        req.setAmount(new BigDecimal("5000000.00"));
+        req.setPaymentMethod(PaymentMethod.BANK_TRANSFER);
+
+        AllocationItemRequest allocMain = new AllocationItemRequest(
+                testInvoice.getId(),
+                new BigDecimal("5000000.00"),
+                BigDecimal.ZERO,
+                "Bayar sebagian faktur utama"
+        );
+        AllocationItemRequest allocPureWriteOff = new AllocationItemRequest(
+                smallRem.getId(),
+                BigDecimal.ZERO,
+                new BigDecimal("30000.00"),
+                "Ikhlaskan sisa receh faktur lama"
+        );
+        req.setAllocations(List.of(allocMain, allocPureWriteOff));
+
+        mockMvc.perform(post("/api/pembayaran")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(req)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.amount").value(5000000.0))
+                .andExpect(jsonPath("$.data.allocatedAmount").value(5000000.0))
+                .andExpect(jsonPath("$.data.totalDiscountAmount").value(30000.0));
+
+        Invoice reloadedSmall = invoiceRepository.findById(smallRem.getId()).orElseThrow();
+        assertEquals(InvoicePaymentStatus.PAID, reloadedSmall.getPaymentStatus());
+        assertEquals(new BigDecimal("30000.00"), reloadedSmall.getPaidAmount());
+    }
+
+    @Test
+    @WithMockUser(username = "operator", roles = {"OPERATOR"})
+    void cancelPayment_WithWriteOff_ShouldReverseFullSettledAmount() throws Exception {
+        CreatePaymentRequest req = new CreatePaymentRequest();
+        req.setCustomerId(testCustomer.getId());
+        req.setPaymentDate(LocalDate.now());
+        req.setAmount(new BigDecimal("9950000.00"));
+        req.setPaymentMethod(PaymentMethod.BANK_TRANSFER);
+
+        AllocationItemRequest alloc = new AllocationItemRequest(
+                testInvoice.getId(),
+                new BigDecimal("9950000.00"),
+                new BigDecimal("50000.00"),
+                "Pembulatan Rp 50.000"
+        );
+        req.setAllocations(List.of(alloc));
+
+        String createBody = mockMvc.perform(post("/api/pembayaran")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(req)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+
+        Long paymentId = objectMapper.readTree(createBody).path("data").path("id").asLong();
+
+        Invoice afterPay = invoiceRepository.findById(testInvoice.getId()).orElseThrow();
+        assertEquals(InvoicePaymentStatus.PAID, afterPay.getPaymentStatus());
+        assertEquals(new BigDecimal("10000000.00"), afterPay.getPaidAmount());
+
+        mockMvc.perform(post("/api/pembayaran/" + paymentId + "/cancel")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("CANCELLED"));
+
+        Invoice afterCancel = invoiceRepository.findById(testInvoice.getId()).orElseThrow();
+        assertEquals(InvoicePaymentStatus.UNPAID, afterCancel.getPaymentStatus());
+        assertEquals(BigDecimal.ZERO.setScale(2), afterCancel.getPaidAmount());
+        assertEquals(new BigDecimal("10000000.00"), afterCancel.getOutstanding());
     }
 }
