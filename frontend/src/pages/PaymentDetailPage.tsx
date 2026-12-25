@@ -275,7 +275,14 @@ export const PaymentDetailPage: React.FC = () => {
             <div className="mt-2 text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
               {formatCurrency(payment.allocatedAmount)}
             </div>
-            <div className="text-[11px] text-slate-400 mt-1 font-medium">{payment.allocations?.length || 0} faktur diselesaikan</div>
+            <div className="text-[11px] text-slate-400 mt-1 font-medium">
+              {payment.allocations?.length || 0} faktur diselesaikan
+              {Number(payment.totalDiscountAmount || 0) > 0 && (
+                <span className="block text-teal-600 dark:text-teal-400 font-semibold tabular-nums mt-0.5">
+                  + Potongan {formatCurrency(payment.totalDiscountAmount)}
+                </span>
+              )}
+            </div>
           </div>
           <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/20">
             <ArrowUpRight className="w-6 h-6" />
@@ -449,7 +456,12 @@ export const PaymentDetailPage: React.FC = () => {
                       {formatCurrency(alloc.invoiceOutstanding)}
                     </td>
                     <td className="px-4 py-3.5 text-right font-bold font-mono text-slate-900 dark:text-white bg-emerald-500/5">
-                      {formatCurrency(alloc.allocatedAmount)}
+                      <div>{formatCurrency(alloc.allocatedAmount)}</div>
+                      {Number(alloc.discountAmount || 0) > 0 && (
+                        <div className="text-[11px] font-semibold text-teal-600 dark:text-teal-400 mt-0.5">
+                          + Potongan {formatCurrency(alloc.discountAmount)}
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-3.5 text-xs text-slate-500 dark:text-slate-400">
                       {alloc.notes || '-'}

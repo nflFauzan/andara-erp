@@ -98,6 +98,7 @@ export interface InvoicePaymentItem {
   paymentMethod: string;
   paymentMethodLabel?: string;
   amount: number;
+  discountAmount?: number;
   notes?: string;
 }
 

@@ -50,7 +50,9 @@ export const PaymentFormPage: React.FC = () => {
   // Billable Invoices for Selected Customer
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loadingInvoices, setLoadingInvoices] = useState(false);
-  const [allocations, setAllocations] = useState<Record<number, { amount: string; notes: string }>>({});
+  const [allocations, setAllocations] = useState<
+    Record<number, { amount: string; discountAmount: string; notes: string }>
+  >({});
 
   // Auto-allocation mode (True by default, auto-distributes FIFO when amount changes)
   const [autoAllocMode, setAutoAllocMode] = useState<boolean>(true);
@@ -134,9 +136,9 @@ export const PaymentFormPage: React.FC = () => {
 
       setInvoices(unSettled);
 
-      const initialMap: Record<number, { amount: string; notes: string }> = {};
+      const initialMap: Record<number, { amount: string; discountAmount: string; notes: string }> = {};
       unSettled.forEach((inv) => {
-        initialMap[inv.id] = { amount: '', notes: '' };
+        initialMap[inv.id] = { amount: '', discountAmount: '', notes: '' };
       });
 
       if (targetInvoiceId && !targetApplied) {
@@ -144,6 +146,7 @@ export const PaymentFormPage: React.FC = () => {
         if (found) {
           initialMap[targetInvoiceId] = {
             amount: found.outstanding.toString(),
+            discountAmount: '',
             notes: `Pelunasan Faktur ${found.number}`,
           };
           setAutoAllocMode(false);
@@ -172,6 +175,10 @@ export const PaymentFormPage: React.FC = () => {
   const totalAllocatedNum = Object.values(allocations).reduce((acc, curr) => {
     return acc + (parseFloat(curr.amount) || 0);
   }, 0);
+  const totalDiscountNum = Object.values(allocations).reduce((acc, curr) => {
+    return acc + (parseFloat(curr.discountAmount) || 0);
+  }, 0);
+  const totalSettledNum = totalAllocatedNum + totalDiscountNum;
   const excessNum = Math.max(0, totalPaymentNum - totalAllocatedNum);
   const isOverAllocated = totalAllocatedNum > totalPaymentNum;
 
@@ -310,12 +317,13 @@ export const PaymentFormPage: React.FC = () => {
     if (!autoAllocMode || invoices.length === 0) return;
 
     let remaining = totalPaymentNum;
-    const newAlloc: Record<number, { amount: string; notes: string }> = {};
+    const newAlloc: Record<number, { amount: string; discountAmount: string; notes: string }> = {};
 
     for (const inv of invoices) {
       const fill = Math.min(inv.outstanding, remaining);
       newAlloc[inv.id] = {
         amount: fill > 0 ? fill.toString() : '',
+        discountAmount: '',
         notes: allocations[inv.id]?.notes || '',
       };
       remaining = Math.max(0, remaining - fill);
@@ -324,23 +332,79 @@ export const PaymentFormPage: React.FC = () => {
     setAllocations(newAlloc);
   }, [totalPaymentNum, invoices, autoAllocMode]);
 
-  // When user edits allocation manually, disable auto-fill mode
+  // When user edits allocation manually, disable auto-fill mode and clamp any existing write-off
   const handleAllocationChange = (invoiceId: number, val: string) => {
     setAutoAllocMode(false);
-    setAllocations((prev) => ({
-      ...prev,
-      [invoiceId]: {
-        ...prev[invoiceId],
-        amount: val,
-      },
-    }));
+    const inv = invoices.find((i) => i.id === invoiceId);
+    const newAlloc = Math.max(0, parseFloat(val) || 0);
+
+    setAllocations((prev) => {
+      const cur = prev[invoiceId] || { amount: '', discountAmount: '', notes: '' };
+      const curDisc = parseFloat(cur.discountAmount) || 0;
+      let nextDiscStr = cur.discountAmount || '';
+      if (curDisc > 0 && inv) {
+        if (!val || newAlloc >= inv.outstanding) {
+          nextDiscStr = '';
+        } else {
+          const maxDisc = Math.max(0, inv.outstanding - newAlloc);
+          const clamped = Math.min(curDisc, maxDisc);
+          nextDiscStr = clamped > 0 ? clamped.toString() : '';
+        }
+      }
+      return {
+        ...prev,
+        [invoiceId]: {
+          ...cur,
+          amount: val,
+          discountAmount: nextDiscStr,
+        },
+      };
+    });
+  };
+
+  // Toggle 1-click write-off ("Ikhlaskan sisa") for an invoice
+  const handleToggleWriteOffRemainder = (invoice: Invoice) => {
+    setAutoAllocMode(false);
+    setAllocations((prev) => {
+      const cur = prev[invoice.id] || { amount: '', discountAmount: '', notes: '' };
+      const allocVal = Math.max(0, parseFloat(cur.amount) || 0);
+      const curDisc = parseFloat(cur.discountAmount) || 0;
+      if (curDisc > 0) {
+        return {
+          ...prev,
+          [invoice.id]: { ...cur, discountAmount: '' },
+        };
+      }
+      const rem = Math.max(0, invoice.outstanding - allocVal);
+      return {
+        ...prev,
+        [invoice.id]: {
+          ...cur,
+          discountAmount: rem > 0 ? rem.toString() : '',
+        },
+      };
+    });
+  };
+
+  const handleDiscountChange = (invoiceId: number, val: string) => {
+    setAutoAllocMode(false);
+    setAllocations((prev) => {
+      const cur = prev[invoiceId] || { amount: '', discountAmount: '', notes: '' };
+      return {
+        ...prev,
+        [invoiceId]: {
+          ...cur,
+          discountAmount: val,
+        },
+      };
+    });
   };
 
   const handleNotesChange = (invoiceId: number, val: string) => {
     setAllocations((prev) => ({
       ...prev,
       [invoiceId]: {
-        ...prev[invoiceId],
+        ...(prev[invoiceId] || { amount: '', discountAmount: '', notes: '' }),
         notes: val,
       },
     }));
@@ -350,12 +414,13 @@ export const PaymentFormPage: React.FC = () => {
   const handleResetToAuto = () => {
     setAutoAllocMode(true);
     let remaining = totalPaymentNum;
-    const newAlloc: Record<number, { amount: string; notes: string }> = {};
+    const newAlloc: Record<number, { amount: string; discountAmount: string; notes: string }> = {};
 
     for (const inv of invoices) {
       const fill = Math.min(inv.outstanding, remaining);
       newAlloc[inv.id] = {
         amount: fill > 0 ? fill.toString() : '',
+        discountAmount: '',
         notes: allocations[inv.id]?.notes || '',
       };
       remaining = Math.max(0, remaining - fill);
@@ -367,9 +432,9 @@ export const PaymentFormPage: React.FC = () => {
   // Clear all allocations (e.g. if user wants full amount to go to Deposit Customer)
   const handleClearAllocations = () => {
     setAutoAllocMode(false);
-    const cleared: Record<number, { amount: string; notes: string }> = {};
+    const cleared: Record<number, { amount: string; discountAmount: string; notes: string }> = {};
     invoices.forEach((inv) => {
-      cleared[inv.id] = { amount: '', notes: allocations[inv.id]?.notes || '' };
+      cleared[inv.id] = { amount: '', discountAmount: '', notes: allocations[inv.id]?.notes || '' };
     });
     setAllocations(cleared);
   };
@@ -394,10 +459,11 @@ export const PaymentFormPage: React.FC = () => {
       setCashAmount(needed.toString());
     }
 
-    const newMap: Record<number, { amount: string; notes: string }> = {};
+    const newMap: Record<number, { amount: string; discountAmount: string; notes: string }> = {};
     invoices.forEach((inv) => {
       newMap[inv.id] = {
         amount: inv.id === invoice.id ? invoice.outstanding.toString() : '',
+        discountAmount: '',
         notes: allocations[inv.id]?.notes || '',
       };
     });
@@ -449,13 +515,18 @@ export const PaymentFormPage: React.FC = () => {
       }
     }
 
-    // Validate that no item exceeds outstanding
+    // Validate that no item exceeds outstanding (including write-off discountAmount)
     for (const [invId, data] of Object.entries(allocations)) {
       const val = parseFloat(data.amount) || 0;
+      const discVal = parseFloat(data.discountAmount) || 0;
+      if (val < 0 || discVal < 0) {
+        setErrorMessage('Nominal alokasi dan potongan pelunasan tidak boleh negatif');
+        return;
+      }
       const inv = invoices.find((i) => i.id === Number(invId));
-      if (inv && val > inv.outstanding) {
+      if (inv && val + discVal > inv.outstanding) {
         setErrorMessage(
-          `Alokasi untuk Faktur ${inv.number} (Rp ${val.toLocaleString('id-ID')}) melebihi sisa tagihan (Rp ${inv.outstanding.toLocaleString('id-ID')})`
+          `Total alokasi + potongan untuk Faktur ${inv.number} (Rp ${(val + discVal).toLocaleString('id-ID')}) melebihi sisa tagihan (Rp ${inv.outstanding.toLocaleString('id-ID')})`
         );
         return;
       }
@@ -471,9 +542,10 @@ export const PaymentFormPage: React.FC = () => {
       .map(([invoiceId, data]) => ({
         invoiceId: Number(invoiceId),
         amount: parseFloat(data.amount) || 0,
+        discountAmount: parseFloat(data.discountAmount) || 0,
         notes: data.notes?.trim() || undefined,
       }))
-      .filter((item) => item.amount > 0);
+      .filter((item) => item.amount > 0 || (item.discountAmount || 0) > 0);
 
     setIsSubmitting(true);
     setErrorMessage(null);
@@ -962,11 +1034,19 @@ export const PaymentFormPage: React.FC = () => {
                 {/* Mobile View (< 640px) */}
                 <div className="block sm:hidden space-y-3">
                   {invoices.map((inv) => {
-                    const allocData = allocations[inv.id] || { amount: '', notes: '' };
+                    const allocData = allocations[inv.id] || { amount: '', discountAmount: '', notes: '' };
                     const allocNum = parseFloat(allocData.amount) || 0;
-                    const exceeds = allocNum > inv.outstanding;
-                    const isFullyCovered = allocNum === inv.outstanding && allocNum > 0;
-                    const isPartiallyCovered = allocNum > 0 && allocNum < inv.outstanding;
+                    const discNum = parseFloat(allocData.discountAmount) || 0;
+                    const settledNum = allocNum + discNum;
+                    const remainingGap = Math.max(0, inv.outstanding - allocNum);
+                    const exceeds = settledNum > inv.outstanding;
+                    const isFullyCovered = settledNum === inv.outstanding && settledNum > 0;
+                    const isPartiallyCovered = settledNum > 0 && settledNum < inv.outstanding;
+                    const canOfferWriteOff =
+                      !exceeds &&
+                      discNum === 0 &&
+                      remainingGap > 0 &&
+                      (allocNum > 0 || (allocNum === 0 && totalAllocatedNum > 0));
 
                     return (
                       <div
@@ -988,7 +1068,7 @@ export const PaymentFormPage: React.FC = () => {
                               {inv.date} · Total {formatCurrency(inv.totalAmount)}
                             </div>
                           </div>
-                          <div className="shrink-0">
+                          <div className="shrink-0 text-right">
                             {exceeds ? (
                               <span className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 rounded-md border border-rose-200 dark:border-rose-900">
                                 Lebih
@@ -1002,6 +1082,11 @@ export const PaymentFormPage: React.FC = () => {
                                 Sebagian
                               </span>
                             ) : null}
+                            {discNum > 0 && (
+                              <div className="text-[10px] font-medium text-teal-700 dark:text-teal-400 tabular-nums mt-0.5">
+                                Potongan {formatCurrency(discNum)}
+                              </div>
+                            )}
                           </div>
                         </div>
 
@@ -1023,10 +1108,14 @@ export const PaymentFormPage: React.FC = () => {
 
                         <div className="space-y-2">
                           <div>
-                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                            <label
+                              htmlFor={`mobile-alloc-${inv.id}`}
+                              className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1"
+                            >
                               Alokasi Bayar (Rp)
                             </label>
                             <input
+                              id={`mobile-alloc-${inv.id}`}
                               type="number"
                               min="0"
                               max={inv.outstanding}
@@ -1042,9 +1131,54 @@ export const PaymentFormPage: React.FC = () => {
                                   : 'border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-blue-500/20 focus:border-blue-500'
                               }`}
                             />
+
+                            {canOfferWriteOff && (
+                              <button
+                                type="button"
+                                onClick={() => handleToggleWriteOffRemainder(inv)}
+                                className="mt-1.5 w-full px-2.5 py-1.5 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:border-emerald-500 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center justify-between gap-2 transition-colors tabular-nums"
+                              >
+                                <span>Ikhlaskan sisa {formatCurrency(remainingGap)}</span>
+                                <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                                  Jadikan Lunas
+                                </span>
+                              </button>
+                            )}
+
+                            {discNum > 0 && (
+                              <div className="mt-1.5 p-2 rounded-lg bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-900 space-y-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <label
+                                    htmlFor={`mobile-disc-${inv.id}`}
+                                    className="text-[11px] font-medium text-teal-800 dark:text-teal-300"
+                                  >
+                                    Potongan / Diikhlaskan (Rp)
+                                  </label>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleWriteOffRemainder(inv)}
+                                    aria-label={`Batalkan potongan untuk ${inv.number}`}
+                                    className="text-[11px] font-medium text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition-colors"
+                                  >
+                                    Batal
+                                  </button>
+                                </div>
+                                <input
+                                  id={`mobile-disc-${inv.id}`}
+                                  type="number"
+                                  min="0"
+                                  max={remainingGap}
+                                  step="any"
+                                  value={allocData.discountAmount}
+                                  onChange={(e) => handleDiscountChange(inv.id, e.target.value)}
+                                  className="w-full px-2.5 py-1 text-right tabular-nums font-semibold text-xs rounded-md border border-teal-300 dark:border-teal-800 bg-white dark:bg-slate-900 text-teal-900 dark:text-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                                />
+                              </div>
+                            )}
                           </div>
                           <input
                             type="text"
+                            aria-label={`Catatan untuk faktur ${inv.number}`}
                             placeholder="Catatan faktur (opsional)"
                             value={allocData.notes}
                             onChange={(e) => handleNotesChange(inv.id, e.target.value)}
@@ -1065,17 +1199,25 @@ export const PaymentFormPage: React.FC = () => {
                         <th className="px-3 py-2.5">Tanggal</th>
                         <th className="px-3 py-2.5 text-right">Sisa Tagihan</th>
                         <th className="px-3 py-2.5 text-center">Status</th>
-                        <th className="px-3 py-2.5 text-right w-52">Alokasi Bayar (Rp)</th>
+                        <th className="px-3 py-2.5 text-right w-56">Alokasi Bayar (Rp)</th>
                         <th className="px-3 py-2.5 w-36">Catatan</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                       {invoices.map((inv) => {
-                        const allocData = allocations[inv.id] || { amount: '', notes: '' };
+                        const allocData = allocations[inv.id] || { amount: '', discountAmount: '', notes: '' };
                         const allocNum = parseFloat(allocData.amount) || 0;
-                        const exceeds = allocNum > inv.outstanding;
-                        const isFullyCovered = allocNum === inv.outstanding && allocNum > 0;
-                        const isPartiallyCovered = allocNum > 0 && allocNum < inv.outstanding;
+                        const discNum = parseFloat(allocData.discountAmount) || 0;
+                        const settledNum = allocNum + discNum;
+                        const remainingGap = Math.max(0, inv.outstanding - allocNum);
+                        const exceeds = settledNum > inv.outstanding;
+                        const isFullyCovered = settledNum === inv.outstanding && settledNum > 0;
+                        const isPartiallyCovered = settledNum > 0 && settledNum < inv.outstanding;
+                        const canOfferWriteOff =
+                          !exceeds &&
+                          discNum === 0 &&
+                          remainingGap > 0 &&
+                          (allocNum > 0 || (allocNum === 0 && totalAllocatedNum > 0));
 
                         return (
                           <tr key={inv.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
@@ -1109,38 +1251,88 @@ export const PaymentFormPage: React.FC = () => {
                               ) : (
                                 <span className="text-xs text-slate-400">-</span>
                               )}
+                              {discNum > 0 && (
+                                <div className="text-[10px] font-medium text-teal-700 dark:text-teal-400 tabular-nums mt-1 whitespace-nowrap">
+                                  Potongan {formatCurrency(discNum)}
+                                </div>
+                              )}
                             </td>
                             <td className="px-3 py-3 align-top">
-                              <div className="flex items-center justify-end gap-1.5">
-                                <input
-                                  type="number"
-                                  min="0"
-                                  max={inv.outstanding}
-                                  step="any"
-                                  placeholder="0"
-                                  value={allocData.amount}
-                                  onChange={(e) => handleAllocationChange(inv.id, e.target.value)}
-                                  className={`w-full min-w-[110px] px-2.5 py-1.5 text-right tabular-nums font-semibold text-xs rounded-lg focus:outline-none focus:ring-2 transition-colors ${
-                                    exceeds
-                                      ? 'border border-rose-500 text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/30 focus:ring-rose-500/20'
-                                      : isFullyCovered
-                                      ? 'border border-emerald-400 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20 text-emerald-800 dark:text-emerald-300 focus:ring-emerald-500/20'
-                                      : 'border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-blue-500/20 focus:border-blue-500'
-                                  }`}
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => handlePayInvoiceFull(inv)}
-                                  className="px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0"
-                                  title="Isi nominal sesuai sisa tagihan faktur ini"
-                                >
-                                  Lunasi
-                                </button>
+                              <div className="space-y-1.5">
+                                <div className="flex items-center justify-end gap-1.5">
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    max={inv.outstanding}
+                                    step="any"
+                                    placeholder="0"
+                                    aria-label={`Alokasi bayar untuk ${inv.number}`}
+                                    value={allocData.amount}
+                                    onChange={(e) => handleAllocationChange(inv.id, e.target.value)}
+                                    className={`w-full min-w-[110px] px-2.5 py-1.5 text-right tabular-nums font-semibold text-xs rounded-lg focus:outline-none focus:ring-2 transition-colors ${
+                                      exceeds
+                                        ? 'border border-rose-500 text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/30 focus:ring-rose-500/20'
+                                        : isFullyCovered
+                                        ? 'border border-emerald-400 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20 text-emerald-800 dark:text-emerald-300 focus:ring-emerald-500/20'
+                                        : 'border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-blue-500/20 focus:border-blue-500'
+                                    }`}
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handlePayInvoiceFull(inv)}
+                                    className="px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                                    title="Isi nominal sesuai sisa tagihan faktur ini"
+                                  >
+                                    Lunasi
+                                  </button>
+                                </div>
+
+                                {canOfferWriteOff && (
+                                  <div className="flex justify-end">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleToggleWriteOffRemainder(inv)}
+                                      className="px-2 py-1 rounded-md border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:border-emerald-500 hover:bg-emerald-50/60 dark:hover:bg-emerald-950/30 text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors tabular-nums text-right"
+                                      title="Lunasi selisih sisa tagihan ini sebagai potongan / bonus yang diikhlaskan"
+                                    >
+                                      Ikhlaskan sisa {formatCurrency(remainingGap)}
+                                    </button>
+                                  </div>
+                                )}
+
+                                {discNum > 0 && (
+                                  <div className="p-1.5 rounded-lg bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-900 space-y-1">
+                                    <div className="flex items-center justify-between gap-1 text-[10.5px]">
+                                      <span className="font-medium text-teal-800 dark:text-teal-300">
+                                        Diikhlaskan (Rp)
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleToggleWriteOffRemainder(inv)}
+                                        aria-label={`Batalkan potongan untuk ${inv.number}`}
+                                        className="font-medium text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition-colors"
+                                      >
+                                        Batal
+                                      </button>
+                                    </div>
+                                    <input
+                                      type="number"
+                                      min="0"
+                                      max={remainingGap}
+                                      step="any"
+                                      aria-label={`Potongan pelunasan untuk ${inv.number}`}
+                                      value={allocData.discountAmount}
+                                      onChange={(e) => handleDiscountChange(inv.id, e.target.value)}
+                                      className="w-full px-2 py-1 text-right tabular-nums font-semibold text-xs rounded-md border border-teal-300 dark:border-teal-800 bg-white dark:bg-slate-900 text-teal-900 dark:text-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                                    />
+                                  </div>
+                                )}
                               </div>
                             </td>
                             <td className="px-3 py-3 align-top">
                               <input
                                 type="text"
+                                aria-label={`Catatan untuk faktur ${inv.number}`}
                                 placeholder="Catatan..."
                                 value={allocData.notes}
                                 onChange={(e) => handleNotesChange(inv.id, e.target.value)}
@@ -1188,6 +1380,23 @@ export const PaymentFormPage: React.FC = () => {
                   {formatCurrency(totalAllocatedNum)}
                 </span>
               </div>
+
+              {totalDiscountNum > 0 && (
+                <>
+                  <div className="flex items-center justify-between gap-4 text-sm">
+                    <span className="text-teal-700 dark:text-teal-400 font-medium">Potongan / Diikhlaskan</span>
+                    <span className="font-semibold text-teal-700 dark:text-teal-400 tabular-nums text-right">
+                      {formatCurrency(totalDiscountNum)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+                    <span>Total Tagihan Terselesaikan</span>
+                    <span className="font-semibold text-slate-800 dark:text-slate-200 tabular-nums text-right">
+                      {formatCurrency(totalSettledNum)}
+                    </span>
+                  </div>
+                </>
+              )}
 
               {excessNum > 0 && !isOverAllocated && (
                 <div className="flex items-center justify-between gap-4 text-sm">
@@ -1320,12 +1529,19 @@ export const PaymentFormPage: React.FC = () => {
                 <div className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center justify-between">
                   <span>Rincian Faktur</span>
                   <span className="text-slate-500 dark:text-slate-400 tabular-nums">
-                    {Object.values(allocations).filter((a) => (parseFloat(a.amount) || 0) > 0).length} faktur
+                    {
+                      Object.values(allocations).filter(
+                        (a) => (parseFloat(a.amount) || 0) + (parseFloat(a.discountAmount) || 0) > 0
+                      ).length
+                    }{' '}
+                    faktur
                   </span>
                 </div>
 
                 <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden divide-y divide-slate-200 dark:divide-slate-800">
-                  {Object.entries(allocations).filter(([, d]) => (parseFloat(d.amount) || 0) > 0).length === 0 ? (
+                  {Object.entries(allocations).filter(
+                    ([, d]) => (parseFloat(d.amount) || 0) + (parseFloat(d.discountAmount) || 0) > 0
+                  ).length === 0 ? (
                     <div className="p-4 text-center text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-950">
                       <Info className="w-4 h-4 mx-auto mb-1 text-slate-400" />
                       Tidak ada alokasi ke faktur. Seluruh pembayaran akan dicatat sebagai{' '}
@@ -1333,10 +1549,17 @@ export const PaymentFormPage: React.FC = () => {
                     </div>
                   ) : (
                     invoices
-                      .filter((inv) => (parseFloat(allocations[inv.id]?.amount) || 0) > 0)
+                      .filter(
+                        (inv) =>
+                          (parseFloat(allocations[inv.id]?.amount) || 0) +
+                            (parseFloat(allocations[inv.id]?.discountAmount) || 0) >
+                          0
+                      )
                       .map((inv) => {
                         const allocAmount = parseFloat(allocations[inv.id]?.amount) || 0;
-                        const isLunas = allocAmount >= inv.outstanding;
+                        const discAmount = parseFloat(allocations[inv.id]?.discountAmount) || 0;
+                        const settledAmount = allocAmount + discAmount;
+                        const isLunas = settledAmount >= inv.outstanding;
 
                         return (
                           <div key={inv.id} className="p-3 flex items-center justify-between gap-3 text-xs">
@@ -1350,12 +1573,17 @@ export const PaymentFormPage: React.FC = () => {
                               <div className="font-semibold text-slate-900 dark:text-white tabular-nums">
                                 {formatCurrency(allocAmount)}
                               </div>
+                              {discAmount > 0 && (
+                                <div className="text-[11px] font-medium text-teal-700 dark:text-teal-400 tabular-nums">
+                                  + Potongan {formatCurrency(discAmount)}
+                                </div>
+                              )}
                               <div className="text-[11px]">
                                 {isLunas ? (
                                   <span className="text-emerald-700 dark:text-emerald-400 font-medium">Lunas</span>
                                 ) : (
                                   <span className="text-amber-700 dark:text-amber-400 tabular-nums">
-                                    Sisa {formatCurrency(inv.outstanding - allocAmount)}
+                                    Sisa {formatCurrency(inv.outstanding - settledAmount)}
                                   </span>
                                 )}
                               </div>
@@ -1397,6 +1625,14 @@ export const PaymentFormPage: React.FC = () => {
                     {formatCurrency(totalAllocatedNum)}
                   </span>
                 </div>
+                {totalDiscountNum > 0 && (
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-teal-700 dark:text-teal-400 font-medium">Potongan / Diikhlaskan</span>
+                    <span className="font-semibold text-teal-700 dark:text-teal-400 tabular-nums text-right">
+                      {formatCurrency(totalDiscountNum)}
+                    </span>
+                  </div>
+                )}
                 {excessNum > 0 && (
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-amber-700 dark:text-amber-400 font-medium">Kelebihan → Deposit</span>

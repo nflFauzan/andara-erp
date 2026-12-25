@@ -675,7 +675,12 @@ export const InvoiceDetailPage: React.FC = () => {
                           {p.paymentMethodLabel || p.paymentMethod}
                         </td>
                         <td className="py-3 px-3 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                          {formatCurrency(p.amount)}
+                          <div>{formatCurrency(p.amount)}</div>
+                          {Number(p.discountAmount || 0) > 0 && (
+                            <div className="text-[10.5px] font-semibold text-teal-600 dark:text-teal-400 mt-0.5">
+                              + Potongan {formatCurrency(p.discountAmount || 0)}
+                            </div>
+                          )}
                         </td>
                         <td className="py-3 px-3 text-slate-500 italic max-w-xs truncate">
                           {p.notes || '-'}

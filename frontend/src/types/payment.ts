@@ -12,6 +12,7 @@ export interface PaymentAllocation {
   invoicePaidAmount: number;
   invoiceOutstanding: number;
   allocatedAmount: number;
+  discountAmount?: number;
   notes?: string;
   createdAt: string;
   createdBy?: string;
@@ -28,6 +29,7 @@ export interface Payment {
   cashAmount?: number;
   depositAmount?: number;
   allocatedAmount: number;
+  totalDiscountAmount?: number;
   excessAmount: number;
   paymentMethod: PaymentMethod;
   destinationAccount?: string;
@@ -44,6 +46,7 @@ export interface Payment {
 export interface AllocationItemInput {
   invoiceId: number;
   amount: number;
+  discountAmount?: number;
   notes?: string;
 }
 
